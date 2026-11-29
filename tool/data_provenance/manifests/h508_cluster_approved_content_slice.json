@@ -1,0 +1,253 @@
+{
+  "format_version": 5,
+  "batch_id": "RESHET-EC-H508-CLUSTER-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/h508_approval_20261128/00_user_approval.json",
+    "document_sha256": "b573b5081b780f1567cd57999bbe010919f5a4893d3a0276eafd3fab6a2a7492"
+  },
+  "target": {
+    "expected_work_sha256": "f89f32dff2d3d6db9d26f4edb1b3a4f11a0af8780d04101d726bac3879b8bca2",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [
+    {
+      "word_id": "H0508_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "엘바알 (인)"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "엘바알·엘-파알 (인)"
+        }
+      ]
+    },
+    {
+      "word_id": "H6466_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "하다, 행하다, 만들다"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "하다"
+        },
+        {
+          "seq": 2,
+          "meaning": "만들다"
+        }
+      ]
+    },
+    {
+      "word_id": "H6467_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "행위, 일, 행하거나 일한 것"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "일"
+        },
+        {
+          "seq": 2,
+          "meaning": "만든 것"
+        },
+        {
+          "seq": 3,
+          "meaning": "품삯"
+        }
+      ]
+    },
+    {
+      "word_id": "H6468_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "일, 삯, 보수, 보응"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "일"
+        },
+        {
+          "seq": 2,
+          "meaning": "대가(代價)"
+        }
+      ]
+    },
+    {
+      "word_id": "H4659_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "일, 만든 것, 행위"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "일"
+        }
+      ]
+    },
+    {
+      "word_id": "H6469_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "브울래대 Peulthai"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "브울래대·페울레타이 (인)"
+        }
+      ]
+    }
+  ],
+  "meaning_approvals": [],
+  "word_note_replacements": [
+    {
+      "word_id": "H0508_0000",
+      "before": null,
+      "after": "대상 8:11–12에서는 후심에게서 난 엘바알과 그의 자손을, 8:18에서는 같은 이름의 인물 아래 자손을 기록한다. 두 목록의 정확한 계보 연결은 본문에서 더 설명되지 않는다. 엘바알은 개역개정·개역한글·새번역 표기이고, 엘-파알은 신명 אֵל(H0410)과 פעל(H6466) 어근의 경계를 보이는 교재식 한글 근사다. 민 23:23과 욥 33:29의 두 요소가 함께 쓰인 문장은 ‘하나님이 행하셨다’라는 이름 풀이를 뒷받침한다. Strong은 하나님과 일의 결합으로 풀이하고 BDB는 페니키아 이름과 비교하여 ‘행함의 하나님?’을 제시한다. 정확한 이름 문법과 명명 동기는 미확정이다."
+    },
+    {
+      "word_id": "H6466_0000",
+      "before": null,
+      "after": "일을 하거나 무엇을 만드는 칼형 동사다. 목적어에 따라 의를 실천하다, 악을 행하다, 구원을 이루다 등으로 옮긴다. 악을 행하는 자와 나를 지으신 이라는 표현에는 이 동사의 분사가 쓰인다. 출 15:17의 거처, 시 7:16의 구덩이, 사 44:12·15의 제작 문맥을 보라. 사 44:12 첫 용례는 제작 과정의 작업을 가리켜 두 뜻이 겹친다. H6467의 ‘일’과 ‘만든 것’에 이어지는 두 용법이며, H6213의 일반 행위와 제작 용법에도 겹친다."
+    },
+    {
+      "word_id": "H6467_0000",
+      "before": null,
+      "after": "H6466에서 나온 명사다. ‘일’은 사람이 하거나 한 행동·노동과 하나님이 하신 일을 가리킨다. 사 45:9에서는 토기장이가 빚은 물건을 가리킨다. 사 1:31은 행위·만든 것·만든 이로 해석이 갈리고, 사 45:11의 ‘내 손의 일’은 창조 행위와 만들어 낸 대상 양쪽으로 읽을 수 있다. 욥 7:2와 렘 22:13에서는 품꾼이 받을 품삯이다. 욥 37:12는 OSHB의 Strong 번호와 동사 형태 표지가 엇갈려 뜻 배정을 유보한다."
+    },
+    {
+      "word_id": "H6468_0000",
+      "before": null,
+      "after": "H6466에서 나온 명사다. 사람이 하거나 한 일과 하나님이 하신 일을 가리킨다. 일에 돌아오는 대가에는 레 19:13의 품삯, 사 61:8의 보상, 시 109:20의 징벌이 들어간다. 품삯의 용법은 H6467과 겹친다. 대하 15:7과 렘 31:16에서는 일과 상급을 따로 말한다. 잠 10:16·11:18, 사 65:7, 겔 29:20에서는 일과 대가 중 무엇에 초점을 두는지 해석이 갈린다. 사 40:10·62:11의 대가는 되찾은 백성으로 이해되기도 한다."
+    },
+    {
+      "word_id": "H4659_0000",
+      "before": null,
+      "after": "H6466에서 나온 명사다. 시 46:9와 66:5에서는 하나님이 하신 일을 가리킨다. 잠 8:22의 태초에 하신 일은 창조 행위와 그 결과를 포함할 수 있다. Strong과 BDB는 잠언과 두 시편의 명사 형태를 구별한다. 시 46:9의 개역 계열 절 번호는 46:8이다."
+    },
+    {
+      "word_id": "H6469_0000",
+      "before": null,
+      "after": "대상 26:5에 나오는 오벧에돔의 여덟째 아들이다. 브울래대는 개역개정·개역한글·새번역의 관용명이고, 페울레타이는 히브리어 이름의 교재식 한글 근사다. Strong은 H6468에서 온 이름으로 보고 ‘수고가 많은’으로 풀이한다. 일이나 보상과의 연관은 참고할 수 있으며 이름의 끝 요소와 전체 뜻은 미확정이다."
+    }
+  ],
+  "relation_creates": [
+    {
+      "word_id_1": "H0410_0000",
+      "word_id_2": "H0508_0000",
+      "category_code": "morphological",
+      "relation_type": "compound",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "대상 8:11–12·18의 인명에서 신명 אֵל을 첫 요소로 확인한다. 이름의 전체 해석은 비고에 남긴다.",
+      "source": "H0508 R2 관계 평가 · H0410 → H0508"
+    },
+    {
+      "word_id_1": "H0508_0000",
+      "word_id_2": "H6466_0000",
+      "category_code": "morphological",
+      "relation_type": "compound",
+      "status_code": "asserted",
+      "direction_code": "w2_to_w1",
+      "description": null,
+      "relation_group_id": null,
+      "note": "같은 이름의 둘째 요소가 פעל이다. H6466은 이 동사 어근의 대표 표제이며 이름 안의 정확한 문법은 유보한다.",
+      "source": "H0508 R2 관계 평가 · H6466 → H0508"
+    },
+    {
+      "word_id_1": "H4659_0000",
+      "word_id_2": "H6466_0000",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w2_to_w1",
+      "description": null,
+      "relation_group_id": null,
+      "note": "פעל의 ‘일’을 가리키는 명사형 두 가지의 공통 파생 근거다.",
+      "source": "H0508 R2 관계 평가 · H6466 → H4659"
+    },
+    {
+      "word_id_1": "H6466_0000",
+      "word_id_2": "H6467_0000",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "시 44:2와 합 1:5에서 같은 어근의 명사 ‘일’과 ‘하다’ 동사가 결합한다.",
+      "source": "H0508 R2 관계 평가 · H6466 → H6467"
+    },
+    {
+      "word_id_1": "H6466_0000",
+      "word_id_2": "H6468_0000",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "Strong이 설명한 여성 수동분사형과 어휘화된 명사의 관계다. 본문에서 뜻은 일과 그 대가다.",
+      "source": "H0508 R2 관계 평가 · H6466 → H6468"
+    },
+    {
+      "word_id_1": "H6468_0000",
+      "word_id_2": "H6469_0000",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "인명의 어간은 פְּעֻלָּה에 대응한다. 이름의 끝 형태와 전체 어원 풀이에는 불확실성이 남는다.",
+      "source": "H0508 R2 관계 평가 · H6468 → H6469"
+    },
+    {
+      "word_id_1": "G2038_0000",
+      "word_id_2": "H6466_0000",
+      "category_code": "translation",
+      "relation_type": "literal_translation",
+      "status_code": "asserted",
+      "direction_code": "w2_to_w1",
+      "description": null,
+      "relation_group_id": null,
+      "note": "해당 LXX 구절에서 פעל을 ἐργάζομαι의 굴절형으로 옮긴다. 행 13:41은 합 1:5를 인용하며 그 동사를 보존한다. 그 밖의 H6466 용례에는 ποιέω·πράσσω 등의 대응도 있다.",
+      "source": "H0508 R2 관계 평가 · H6466 → G2038"
+    },
+    {
+      "word_id_1": "G2041_0000",
+      "word_id_2": "H6467_0000",
+      "category_code": "translation",
+      "relation_type": "literal_translation",
+      "status_code": "asserted",
+      "direction_code": "w2_to_w1",
+      "description": null,
+      "relation_group_id": null,
+      "note": "해당 LXX 구절에서 ἔργον이 직접 대응하며 행 13:41과 히 3:9에서도 같은 명사를 확인한다. 욥 7:2·렘 22:13의 품삯은 μισθός로 옮긴다.",
+      "source": "H0508 R2 관계 평가 · H6467 → G2041"
+    }
+  ],
+  "relation_replacements": [],
+  "supersedes": []
+}
