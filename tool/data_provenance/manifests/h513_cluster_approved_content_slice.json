@@ -1,0 +1,145 @@
+{
+  "format_version": 5,
+  "batch_id": "RESHET-EC-H513-CLUSTER-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/h513_approval_20261204/00_user_approval.json",
+    "document_sha256": "cf0ed62512b573f3a6c5f9dd717a517fa90bad350858dc2778a17b0cc0a10534"
+  },
+  "target": {
+    "expected_work_sha256": "2651b8bc77fd15264de010307439a365bd6c46ab2402093a3f5473622c65e0ff",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [
+    {
+      "word_id": "H0513_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "엘돌랏 (지)"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "엘돌랏·엘-톨라드 (지)"
+        }
+      ]
+    },
+    {
+      "word_id": "H8434_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "돌랏 Tolad"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "돌랏·톨라드 (지)"
+        }
+      ]
+    },
+    {
+      "word_id": "H8435_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "출생, 후손, 결과, 역사"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "계보(系譜)"
+        },
+        {
+          "seq": 2,
+          "meaning": "내력(來歷)"
+        }
+      ]
+    }
+  ],
+  "word_note_replacements": [
+    {
+      "word_id": "H0513_0000",
+      "before": null,
+      "after": "유다 남부의 성읍으로 수 15:30의 유다 성읍 목록과 수 19:4의 시므온 분배 목록에 나온다. 대상 4:29의 돌랏(H8434)은 같은 성읍의 이름형이다. 엘돌랏은 개역 계열과 새번역의 표기이며 가톨릭 성경은 엘톨랏으로 적는다. 엘-톨라드는 교재식 한글 근사이며 붙임표는 역대상의 돌랏형과 비교할 때 드러나는 앞부분의 경계를 표시한다. Strong은 엘(H0410)과 H8435의 남성 대응형이 결합한 이름으로 추정해 ‘신은 낳는 분이다’로 풀이한다. 정확한 작명 뜻과 오늘날의 위치는 미확정이다."
+    },
+    {
+      "word_id": "H8434_0000",
+      "before": null,
+      "after": "대상 4:29의 시므온 거주지 이름이다. 수 19:3–5와 대상 4:29–30에서 에셈 뒤에 놓이고 호르마와 시글락이 이어져 엘돌랏(H0513)과 같은 성읍을 가리킨다. 돌랏은 개역 계열과 새번역의 표기이며 가톨릭 성경은 톨랏으로 적는다. 톨라드는 표제 תּוֹלָד의 교재식 한글 근사다. Strong은 יָלַד(H3205) ‘낳다’에서 유래한 이름으로 보고 자손으로 풀이한다."
+    },
+    {
+      "word_id": "H8435_0000",
+      "before": null,
+      "after": "יָלַד(H3205) ‘낳다’에서 파생된 여성명사로, 성경에서는 תּוֹלְדוֹת 계열의 복수형만 나온다. 조상과 후손이 세대를 이어 가는 계통이나 그 기록을 가리킨다. 창세기의 머리말에서는 그 계통에 이어 벌어진 일들의 내력도 소개하며, 창 2:4는 천지의 내력에 쓰인다. 창 25:13과 출 28:10의 이름 배열은 태어난 차례를 나타내는 것으로 읽을 수 있다."
+    }
+  ],
+  "relation_creates": [
+    {
+      "word_id_1": "H0513_0000",
+      "word_id_2": "H8434_0000",
+      "category_code": "morphological",
+      "relation_type": "variant",
+      "status_code": "asserted",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "시므온 성읍 명단의 에셈 다음 자리를 공유하는 두 히브리어 지명형이다. 어느 형태가 먼저 형성됐는지는 미확정이다.",
+      "source": "H0513 R1 관계 평가 · 수 19:3–5와 대상 4:29–30"
+    },
+    {
+      "word_id_1": "H0410_0000",
+      "word_id_2": "H0513_0000",
+      "category_code": "morphological",
+      "relation_type": "compound",
+      "status_code": "hypothesized",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "Strong은 지명 앞부분을 신명 엘에서 온 것으로 추정한다.",
+      "source": "H0513 R1 관계 평가 · H0513의 probably from H0410"
+    },
+    {
+      "word_id_1": "H0513_0000",
+      "word_id_2": "H8435_0000",
+      "category_code": "morphological",
+      "relation_type": "compound",
+      "status_code": "hypothesized",
+      "direction_code": "w2_to_w1",
+      "description": null,
+      "relation_group_id": null,
+      "note": "Strong은 지명의 뒤 요소를 H8435의 남성 대응형으로 추정한다. 형태와 작명 해석은 미확정이다.",
+      "source": "H0513 R1 관계 평가 · H0513의 masculine form of H8435"
+    },
+    {
+      "word_id_1": "H3205_0000",
+      "word_id_2": "H8434_0000",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "Strong이 H3205로 거슬러 올라가는 이름으로 풀이하고 BDB도 ילד 어근 아래 다룬다.",
+      "source": "H0513 R1 관계 평가 · H8434의 from H3205"
+    },
+    {
+      "word_id_1": "H3205_0000",
+      "word_id_2": "H8435_0000",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "낳다의 어근에서 세대의 이어짐과 내력을 가리키는 명사로 형성됐다.",
+      "source": "H0513 R1 관계 평가 · H8435의 from H3205 및 룻 4:18"
+    }
+  ],
+  "supersedes": [],
+  "relation_replacements": [],
+  "meaning_approvals": []
+}
