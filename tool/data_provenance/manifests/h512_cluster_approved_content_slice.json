@@ -1,0 +1,40 @@
+{
+  "format_version": 5,
+  "batch_id": "RESHET-EC-H512-CLUSTER-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/h512_approval_20261203/00_user_approval.json",
+    "document_sha256": "69daa3580afcf824ca1ca14a7ae1ab99dbcfc192a20b7f0b2afffb7b0c3dc0cb"
+  },
+  "target": {
+    "expected_work_sha256": "b5155140d7cb57f7421a7de9987c26cdea1a28b20e4940cd5e16d08d1e8ff8aa",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [
+    {
+      "word_id": "H0512_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "엘고스 (지)"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "엘고스·엘코쉬 사람"
+        }
+      ]
+    }
+  ],
+  "word_note_replacements": [
+    {
+      "word_id": "H0512_0000",
+      "before": null,
+      "after": "나훔 1:1에서 나훔의 출신을 나타내는 소속형이다. 개역개정·개역한글·새번역은 엘고스, 가톨릭 성경과 공동번역은 엘코스로 표기한다. 엘코쉬는 표제 전체 ʾelqōšî에서 소속형 어미 ־ִי(-î)를 뺀 기반 부분 ʾelqōš의 교재식 한글 근사다. 기반 지명은 히브리어 성경에 따로 나오지 않으며 정확한 위치와 어원은 미확정이다."
+    }
+  ],
+  "relation_creates": [],
+  "supersedes": [],
+  "relation_replacements": [],
+  "meaning_approvals": []
+}
