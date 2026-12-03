@@ -40,6 +40,7 @@
 
 | 결정 단위 | 대상 | 상태 | 복원 수준 | 결정/최초 적용일 | 기록 |
 |---|---|---|---|---|---|
+| H0511 엘가나와 קנה 어휘군 | R2 8어휘·뜻 11개·비고 8건·신규 관계 8건·교체 1건, 새 hold 0건 | active | 높음 | 2026-12-03 | [결정 기록](h511_cluster_approved_content_slice.md) |
 | H0509 다그치다 | R1 뜻 1개·비고 1건, 관계·hold 0건 | active | 높음 | 2026-12-03 | [결정 기록](h509_cluster_approved_content_slice.md) |
 | H508 엘바알과 פעל 어휘군 | R2 6어휘·뜻 10개·비고 6건·신규 관계 8건, 새 hold 0건 | active | 높음 | 2026-11-29 | [결정 기록](h508_cluster_approved_content_slice.md) |
 | H501 엘르아사와 하다·만들다 어휘군 | R2 13어휘·뜻 16개·비고 13건·신규 관계 17건·교체 1건, 새 hold 0건 | active | 높음 | 2026-11-28 | [결정 기록](h501_cluster_approved_content_slice.md) |

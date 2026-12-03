@@ -1,0 +1,319 @@
+{
+  "format_version": 5,
+  "batch_id": "RESHET-EC-H511-CLUSTER-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/h511_approval_20261203/00_user_approval.json",
+    "document_sha256": "ef363749ed2df3e55445188eff1db7849fa0ecd809d5ae36f595d8db7f7fbb48"
+  },
+  "target": {
+    "expected_work_sha256": "3fd495e231aa8346b6de638da36d22f0684421fb15259f8a05144243015010ae",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [
+    {
+      "word_id": "H0511_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "엘가나 (인)"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "엘가나·엘-카나 (인)"
+        }
+      ]
+    },
+    {
+      "word_id": "H4735_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "가축 cattle"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "가축(家畜)"
+        },
+        {
+          "seq": 2,
+          "meaning": "매입(買入)"
+        }
+      ]
+    },
+    {
+      "word_id": "H4736_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "구입(매), 구입물"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "매입(買入)"
+        },
+        {
+          "seq": 2,
+          "meaning": "사들인 것"
+        },
+        {
+          "seq": 3,
+          "meaning": "매입가(買入價)"
+        }
+      ]
+    },
+    {
+      "word_id": "H4737_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "믹네야 Mikneiah"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "믹네야·미크네-야후 (인)"
+        }
+      ]
+    },
+    {
+      "word_id": "H7066_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "구입하다, 사다"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "사다"
+        }
+      ]
+    },
+    {
+      "word_id": "H7069_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "얻다/가지다[낳다]"
+        },
+        {
+          "seq": 2,
+          "meaning": "사다"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "얻다"
+        }
+      ]
+    },
+    {
+      "word_id": "H7075_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "얻거나 취득한 것, 취득(획득)물"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "얻어 가진 것"
+        }
+      ]
+    },
+    {
+      "word_id": "H7079_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "그낫 Kenath"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "그낫·케나트 (지)"
+        }
+      ]
+    }
+  ],
+  "meaning_approvals": [],
+  "word_note_replacements": [
+    {
+      "word_id": "H0511_0000",
+      "before": null,
+      "after": "엘가나는 한국어 성경의 관용명이고, 엘-카나는 신명 אֵל(H0410)과 동사 קָנָה(H7069)의 경계를 보여 주는 한글 근사다. 사무엘의 아버지와 고라 가문의 인물, 궤 문지기 등 여러 남자의 이름이다. Strong은 ‘하나님이 얻으셨다’로 풀이하고 비교 인명 연구에는 ‘하나님이 지으셨다’라는 풀이도 있다. 구체적인 명명 동기는 본문에서 설명되지 않는다."
+    },
+    {
+      "word_id": "H4735_0000",
+      "before": null,
+      "after": "사람이 기르는 짐승을 집합적으로 가리키며 소와 양, 말과 나귀, 낙타도 포함한다(출 9:3, 창 47:17). 겔 38:12–13은 가축과 그 밖의 소유 재산을 나란히 든다. 창 49:32의 마소라 본문은 이 명사의 남성 연계형으로 밭과 굴의 매입을 가리킨다. 이곳을 여성 명사 H4736의 연계형으로 고쳐 읽는 분석도 있다. 욥 36:33에는 가축, 소유, 다른 어근의 독법이 경쟁한다."
+    },
+    {
+      "word_id": "H4736_0000",
+      "before": null,
+      "after": "קָנָה(H7069)의 매입 용법과 연결된 여성 명사다. 예레미야의 밭을 매입한 증서는 거래 사실을 기록하고, 창 23:18에서는 사들인 땅을, 레 25:16에서는 매입가를 가리킨다. 창 17장과 출 12:44의 돈으로 사들인 사람도 이 명사가 가리킬 수 있다."
+    },
+    {
+      "word_id": "H4737_0000",
+      "before": null,
+      "after": "다윗 때 언약궤를 옮길 때 수금을 연주한 레위인이다(대상 15:18·21). 믹네야는 한국어 성경의 관용명이고, 미크네-야후는 מִקְנֵיָהוּ의 첫 요소와 장형 신명 -yāhû를 드러낸 한글 근사다. Strong과 BDB는 ‘야의 소유’로 풀이한다. 첫 요소는 H4735의 연계형에 대응하고, 이름 풀이에서는 소유의 의미를 살린다."
+    },
+    {
+      "word_id": "H7066_0000",
+      "before": null,
+      "after": "아람어 동사다. 에스라 7:17에서 지급받은 돈으로 제물에 쓸 짐승과 필요한 것을 사라는 조서에 한 번 쓰인다. 페알 미완료형 תִקְנֵא로 쓰였으며 히브리어 קָנָה(H7069)의 매입 용법에 대응한다."
+    },
+    {
+      "word_id": "H7069_0000",
+      "before": null,
+      "after": "대가를 치르고 얻는 거래에도 흔히 쓰인다. 그 문맥에서는 ‘사다’로, 구매자를 가리키는 분사는 ‘사는 사람’으로 옮긴다(렘 32:9, 잠 20:14). 무언가를 얻어 자기 몫으로 삼는 말로, 지혜를 얻거나(잠 4:5) 남은 백성을 다시 자기 백성으로 삼는 경우(사 11:11)에도 쓰인다. 분사는 임자를 가리키기도 한다(사 1:3). 창 14:19·22, 신 32:6, 시 139:13, 잠 8:22는 획득·소유와 형성·창조 풀이가 경쟁한다. 시 139:13의 내장과 태중 문맥은 ‘지으시다’로 옮기는 근거가 된다. 창 4:1에서는 가인 이름과의 말놀이가 나타난다. 룻 4:5의 기록형과 낭독형, 겔 8:3과 슥 13:5의 이례 사역형은 해당 본문에서 별도로 해석한다."
+    },
+    {
+      "word_id": "H7075_0000",
+      "before": null,
+      "after": "얻어 자기 것으로 가진 재산이나 대상을 가리킨다. 잠 4:7은 이미 얻은 것을 써서라도 분별력을 얻으라는 문맥이고, 겔 38:12–13은 가축과 그 밖의 재물을 나란히 든다. 레 22:11에서는 돈으로 사들인 사람을 가리킨다. 시 104:24의 지시 대상은 하나님이 지으신 세계이며, 칠십인역은 하나님께 속한 것을 뜻하는 κτῆσις로 옮긴다."
+    },
+    {
+      "word_id": "H7079_0000",
+      "before": null,
+      "after": "요단 동쪽 성읍이다. 노바가 그낫과 딸린 마을들을 차지하여 그곳에 자기 이름을 붙였다(민 32:42). 대상 2:23에도 그낫과 딸린 마을들이 나온다. 그낫은 한국어 성경의 관용명이고 케나트는 קְנָת의 교재식 한글 근사다. Strong은 H7069에 연결해 ‘소유’로 풀이한다. 두 본문은 성읍을 식별할 근거를 제공하며 지명의 명명 동기에는 별도 증거가 필요하다."
+    }
+  ],
+  "relation_creates": [
+    {
+      "word_id_1": "H0410_0000",
+      "word_id_2": "H0511_0000",
+      "category_code": "morphological",
+      "relation_type": "compound",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "엘가나 이름의 신명 요소 אֵל.",
+      "source": "H0511 R2 관계 평가 · H0410 → H0511 · Strong H0511, 삼상 1:1"
+    },
+    {
+      "word_id_1": "H0511_0000",
+      "word_id_2": "H7069_0000",
+      "category_code": "morphological",
+      "relation_type": "compound",
+      "status_code": "asserted",
+      "direction_code": "w2_to_w1",
+      "description": null,
+      "relation_group_id": null,
+      "note": "이름의 동사 요소 קנה. 이름 전체 풀이에는 두 견해가 있다.",
+      "source": "H0511 R2 관계 평가 · H7069 → H0511 · Strong H0511, Abraham 인명 비교"
+    },
+    {
+      "word_id_1": "H4735_0000",
+      "word_id_2": "H7069_0000",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w2_to_w1",
+      "description": null,
+      "relation_group_id": null,
+      "note": "취득과 연결되며 주로 소유하는 가축을 가리키는 명사.",
+      "source": "H0511 R2 관계 평가 · H7069 → H4735 · Strong H4735, 창 49:30·32"
+    },
+    {
+      "word_id_1": "H4736_0000",
+      "word_id_2": "H7069_0000",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w2_to_w1",
+      "description": null,
+      "relation_group_id": null,
+      "note": "매입 행위·결과·값을 가리키는 명사.",
+      "source": "H0511 R2 관계 평가 · H7069 → H4736 · BDB 889쪽, 렘 32:9·11"
+    },
+    {
+      "word_id_1": "H4735_0000",
+      "word_id_2": "H4737_0000",
+      "category_code": "morphological",
+      "relation_type": "compound",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "미크네-야후의 명사 요소 מִקְנֵה, 이름에서는 소유 풀이.",
+      "source": "H0511 R2 관계 평가 · H4735 → H4737 · Strong H4737, 대상 15:18·21"
+    },
+    {
+      "word_id_1": "H3050_0000",
+      "word_id_2": "H4737_0000",
+      "category_code": "morphological",
+      "relation_type": "compound",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "야 계열 신명의 장형이 이름 끝에 나타난다.",
+      "source": "H0511 R2 관계 평가 · H3050 → H4737 · Strong H4737 및 H0452 관계 ID 6053 선례"
+    },
+    {
+      "word_id_1": "H7066_0000",
+      "word_id_2": "H7069_0000",
+      "category_code": "etymological",
+      "relation_type": "root_shared",
+      "status_code": "asserted",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "아람어와 히브리어의 매입 동사 대응.",
+      "source": "H0511 R2 관계 평가 · H7066 ↔ H7069 · Strong H7066, 스 7:17"
+    },
+    {
+      "word_id_1": "H7069_0000",
+      "word_id_2": "H7075_0000",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "얻는 행위를 나타내는 동사와 얻어 가진 것을 가리키는 명사.",
+      "source": "H0511 R2 관계 평가 · H7069 → H7075 · Strong H7075, 잠 4:7"
+    }
+  ],
+  "relation_replacements": [
+    {
+      "relation_id": 712,
+      "word_id_1": "H7014_0000",
+      "word_id_2": "H7069_0000",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "related",
+        "status_code": "inferred",
+        "direction_code": "unknown",
+        "description": null,
+        "relation_group_id": null,
+        "note": null,
+        "source": "WORD_TABLE.관련1"
+      },
+      "after": {
+        "category_code": "phonological",
+        "relation_type": "sound_similar",
+        "status_code": "asserted",
+        "direction_code": "undirected",
+        "description": null,
+        "relation_group_id": null,
+        "note": "창 4:1의 קַיִן과 קָנִיתִי 사이의 음성 말놀이. 이름의 역사적 어원은 미확정.",
+        "source": "H0511 R2 관계 평가 · H7014 ↔ H7069 · OSHB 창 4:1 및 Strong H7014"
+      }
+    }
+  ],
+  "supersedes": []
+}
