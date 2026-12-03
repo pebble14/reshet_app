@@ -1,0 +1,40 @@
+{
+  "format_version": 5,
+  "batch_id": "RESHET-EC-H509-CLUSTER-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/h509_approval_20261203/00_user_approval.json",
+    "document_sha256": "65a6954694a8a9336ba258cb575090acbf08b41c41e667fe2c4d895c982be71f"
+  },
+  "target": {
+    "expected_work_sha256": "ca8569721fdfe42c257b2b129d041cf32eddd4f7d03fd34377dc9b033f6f9f92",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [
+    {
+      "word_id": "H0509_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "재촉하다"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "다그치다"
+        }
+      ]
+    }
+  ],
+  "word_note_replacements": [
+    {
+      "word_id": "H0509_0000",
+      "before": null,
+      "after": "삿 16:16에서 들릴라가 삼손에게 힘의 비밀을 밝히라고 다그치는 장면이다. 같은 절의 צוּק(H6693)과는 상대에게 압력을 가한다는 점에서 뜻이 겹친다."
+    }
+  ],
+  "relation_creates": [],
+  "supersedes": [],
+  "relation_replacements": [],
+  "meaning_approvals": []
+}
