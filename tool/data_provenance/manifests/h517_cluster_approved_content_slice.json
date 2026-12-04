@@ -1,0 +1,266 @@
+{
+  "format_version": 5,
+  "batch_id": "RESHET-EC-H517-CLUSTER-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/h517_approval_20261204/00_user_approval.json",
+    "document_sha256": "78060c72794c0b5691aae80f40ad98e138c47d2ad5bb5d414246080bd899e687"
+  },
+  "target": {
+    "expected_work_sha256": "25ad5cad311cf7c0f58fdeac64a5b43e022dad68331141747db59dba2c014efb",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [
+    {
+      "word_id": "H0520_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "팔꿈치부터 중지 끝까지의 길이"
+        },
+        {
+          "seq": 2,
+          "meaning": "규빗/큐빗"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "규빗·큐빗·암마"
+        },
+        {
+          "seq": 2,
+          "meaning": "문틀 받침"
+        }
+      ]
+    },
+    {
+      "word_id": "H0521_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "규빗"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "규빗·큐빗·암마"
+        }
+      ]
+    },
+    {
+      "word_id": "H0523_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "종족, 민족, 백성"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "족속(族屬)"
+        }
+      ]
+    },
+    {
+      "word_id": "H0524_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "민족, 백성"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "족속(族屬)"
+        }
+      ]
+    },
+    {
+      "word_id": "H4964_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "굴레, 재갈 bridle"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "재갈"
+        }
+      ]
+    },
+    {
+      "word_id": "H4965_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "메덱암마Metheg-ammah"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "메덱암마·메테그-하암마"
+        }
+      ]
+    }
+  ],
+  "word_note_replacements": [
+    {
+      "word_id": "H0517_0000",
+      "before": null,
+      "after": "사람의 어머니와 동물의 어미를 가리킨다. 창 3:20의 하와는 모든 산 자의 어머니로, 왕상 15:10·13과 대하 15:16의 마아가는 왕의 윗대 여성을 어머니로 부르는 예로 읽힌다. 마아가를 할머니로 옮긴 판본도 있다. 지도자 드보라, 중심 성읍과 공동체에도 어머니의 비유를 쓴다. 겔 21:26(한국어 성경 21:21)의 ‘길의 어머니’는 두 길이 갈라지는 어귀를 가리킨다."
+    },
+    {
+      "word_id": "H0520_0000",
+      "before": null,
+      "after": "‘암마’는 규빗을 가리키는 성경 히브리어 단위명 אַמָּה의 읽기를 한글로 옮긴 표기다. 이 단위는 팔꿈치에서 가운데 손가락 끝까지의 길이를 기준으로 한다. 한국어 성경에서는 ‘규빗’이라 부르며, ‘큐빗’은 영어 cubit을 옮긴 이름이다. 영어 cubit은 팔꿈치와 그 거리를 기준으로 한 단위를 뜻하던 라틴어 cubitum에서 중세 영어로 들어왔다. 신 3:11은 사람의 규빗을, 겔 40:5와 43:13은 한 손바닥 너비를 더한 규빗을 말한다. 렘 51:13은 분량이나 한계를 나타내는 비유로 풀이할 수 있다. 사 6:4의 동형어는 출입구의 받침을 가리킨다. 한국어 역본은 문지방의 터로, 칠십인역은 문 위쪽 구조로 옮겨 정확한 부재는 미확정이다. 겔 42:16에는 אמות를 적고 מֵאוֹת(백의 복수형)로 읽는 전승이 있다. Strong은 ‘어머니’ אֵם(H0517)에서 파생했다고 보았다. 아카드어 ammatu에는 아래팔과 그 길이 단위가 모두 확인되며, 히브리어의 직접 파생 경로는 미확정이다."
+    },
+    {
+      "word_id": "H0521_0000",
+      "before": null,
+      "after": "‘암마’는 규빗을 가리키는 성경 아람어 단위명 אַמָּה의 읽기를 한글로 옮긴 표기다. 히브리어 H0520의 길이 단위에 대응한다. 한국어 성경에서는 ‘규빗’이라 부르며, ‘큐빗’은 영어 cubit을 옮긴 이름이다. 영어 cubit은 팔꿈치와 팔꿈치에서 가운데 손가락 끝까지를 기준으로 한 길이 단위를 뜻하던 라틴어 cubitum에서 중세 영어로 들어왔다. 스 6:3에서 성전의 높이와 너비를, 단 3:1에서 금 신상의 높이와 너비를 잰다."
+    },
+    {
+      "word_id": "H0522_0000",
+      "before": null,
+      "after": "삼하 2:24에서 기브온 광야로 가는 길의 기아 맞은편에 있는 암마 언덕을 가리킨다. 암마는 개역 계열과 새번역의 표기이며 히브리어 교재식 읽기의 한글 근사와 같다. 길이 단위 H0520과 형태가 같지만 이름의 어원과 오늘날의 위치는 확정하기 어렵다."
+    },
+    {
+      "word_id": "H0523_0000",
+      "before": null,
+      "after": "창 25:16의 이스마엘 자손의 여러 집단, 민 25:15의 미디안 집단, 시 117:1의 여러 겨레를 가리킨다. 한 겨레 안의 하위 집단부터 여러 겨레까지 포괄하며 문맥에 따라 범위가 달라진다. 아람어 H0524와 대응한다. Strong은 H0517과 같은 기원을 제안하며 두 어휘의 역사적 관계는 미확정이다."
+    },
+    {
+      "word_id": "H0524_0000",
+      "before": null,
+      "after": "히브리어 H0523에 대응하는 아람어 명사다. 스 4:10의 이주 주민 집단과 다니엘서에서 제국의 통치나 조서의 대상이 되는 여러 출신 집단을 가리킨다. 다니엘서에서는 백성 및 언어 집단과 나란히 쓰이며, 공통 혈통이 명시된 집단에만 한정되지 않는다."
+    },
+    {
+      "word_id": "H0538_0000",
+      "before": null,
+      "after": "수 15:26의 유다 남부 성읍 목록에서 세마와 몰라다와 함께 나오는 지명이다. 아맘은 개역 계열과 새번역의 표기이며 히브리어 교재식 읽기의 한글 근사와 같다. Strong은 H0517과 연결하여 ‘모이는 곳’으로 풀이하나 어원과 현재 위치는 미확정이다."
+    },
+    {
+      "word_id": "H4964_0000",
+      "before": null,
+      "after": "짐승의 입에 물려 움직임을 제어하는 도구다. 시 32:9와 잠 26:3에서는 짐승을 다스리는 재갈을, 왕하 19:28과 평행 본문 사 37:29에서는 아시리아 왕을 제어하는 비유를 나타낸다. 삼하 8:1의 ‘메덱암마’에서 첫 요소로 쓰인다."
+    },
+    {
+      "word_id": "H4965_0000",
+      "before": null,
+      "after": "삼하 8:1에서 다윗이 블레셋에게서 빼앗았다고 서술하는 표현이다. 개역 계열과 새번역은 ‘메덱암마’로 적는다. ‘메테그-하암마’는 히브리어 교재식 읽기의 한글 근사다. 붙임표는 מֶתֶג과 정관사가 붙은 הָאַמָּה 사이의 어절 경계를 나타낸다. 첫 요소는 ‘재갈’(H4964)이고 둘째 요소에는 정관사가 붙는다. 평행 본문 대상 18:1은 가드와 주변 성읍을 명시한다. 중심 성읍을 제어한다는 비유와 가드의 별칭 또는 지명으로 보는 풀이가 있으며 정확한 뜻과 지시 대상은 미확정이다."
+    }
+  ],
+  "relation_creates": [
+    {
+      "word_id_1": "H0520_0000",
+      "word_id_2": "H0521_0000",
+      "category_code": "etymological",
+      "relation_type": "root_shared",
+      "status_code": "asserted",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "히브리어와 아람어의 אַמָּה가 같은 길이 단위를 가리킨다. 히브리어의 규빗 용법과 아람어 스 6:3 및 단 3:1에 근거하며 차용 방향은 미확정이다.",
+      "source": "RESHET-EC-H517-CLUSTER-H520-H521"
+    },
+    {
+      "word_id_1": "H0523_0000",
+      "word_id_2": "H0524_0000",
+      "category_code": "etymological",
+      "relation_type": "root_shared",
+      "status_code": "asserted",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "히브리어 אֻמַּה와 아람어 אֻמָּה가 여러 사람 집단을 가리킨다. 창 25:16과 스 4:10 등의 어형·용례와 Strong의 아람어 대응 설명에 근거하며 차용 방향은 미확정이다.",
+      "source": "RESHET-EC-H517-CLUSTER-H523-H524"
+    },
+    {
+      "word_id_1": "H4964_0000",
+      "word_id_2": "H4965_0000",
+      "category_code": "morphological",
+      "relation_type": "compound",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "삼하 8:1의 מֶתֶג הָאַמָּה 첫 요소가 명사 מֶתֶג과 일치한다. 이 관계는 문구의 첫 구성 요소를 기록하며 전체 표현의 뜻과 지시 대상에는 별도의 해석이 필요하다.",
+      "source": "RESHET-EC-H517-CLUSTER-H4964-H4965"
+    },
+    {
+      "word_id_1": "G2992_0000",
+      "word_id_2": "H0523_0000",
+      "category_code": "translation",
+      "relation_type": "literal_translation",
+      "status_code": "asserted",
+      "direction_code": "w2_to_w1",
+      "description": null,
+      "relation_group_id": null,
+      "note": "칠십인역 시 116:1(히브리 시 117:1) 둘째 행에서 אֻמִּים은 λαοί로 옮겨지고 롬 15:11에도 그 명사구가 인용된다. 창 25:16에서는 ἔθνη를 사용한다.",
+      "source": "RESHET-EC-H517-CLUSTER-H523-G2992"
+    }
+  ],
+  "relation_replacements": [
+    {
+      "relation_id": 2753,
+      "word_id_1": "G4083_0000",
+      "word_id_2": "H0520_0000",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "related",
+        "status_code": "inferred",
+        "direction_code": "unknown",
+        "description": null,
+        "relation_group_id": null,
+        "note": null,
+        "source": "WORD_TABLE.관련1"
+      },
+      "after": {
+        "category_code": "translation",
+        "relation_type": "literal_translation",
+        "status_code": "asserted",
+        "direction_code": "w2_to_w1",
+        "description": null,
+        "relation_group_id": null,
+        "note": "칠십인역은 창 6:15와 출 25:10 등에서 히브리어 אַמָּה의 길이 단위를 헬라어 πῆχυς의 굴절형으로 옮긴다. 이 관계는 확인한 규빗 용법의 번역 대응을 기록한다.",
+        "source": "RESHET-EC-H517-CLUSTER-H520-G4083"
+      }
+    }
+  ],
+  "meaning_approvals": [
+    {
+      "word_id": "H0517_0000",
+      "meanings": [
+        {
+          "seq": 1,
+          "meaning": "어머니"
+        }
+      ]
+    },
+    {
+      "word_id": "H0522_0000",
+      "meanings": [
+        {
+          "seq": 1,
+          "meaning": "암마 (지)"
+        }
+      ]
+    },
+    {
+      "word_id": "H0538_0000",
+      "meanings": [
+        {
+          "seq": 1,
+          "meaning": "아맘 (지)"
+        }
+      ]
+    }
+  ],
+  "supersedes": []
+}
