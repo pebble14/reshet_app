@@ -280,8 +280,7 @@ UI 테스트 안내에는 테스트 목적, 시작 화면, 조작 순서, 사람
 
 ### 어휘 연구 시작과 재개
 
-* Reshet 어휘 연구의 다음 후보·착수 범위 제안, 연구 진행, 보고서 답변 처리, 승인 반영 요청을 받으면 먼저 [공통 지시문](../reshet_research_output/common_instructions/instruction_to_codex_for_reshet_research.md)을 읽고 해당 단계의 절차를 적용한다.
-* 사용자는 채팅에서 시작점·범위를 묻거나 지정하고, 연구 보고서에 의견을 적은 뒤 재개를 요청할 수 있다. 시작 후보·범위 제안, Markdown 검토, 의미 선택과 실제 반영 승인의 기준은 공통 지시문을 따른다.
+* Reshet 어휘 연구의 후보·착수 범위 제안, 연구 진행, 보고서 답변 처리, 승인 반영 요청에서는 [reshet-lexical-research 스킬](.agents/skills/reshet-lexical-research/SKILL.md)의 지침을 먼저 적용한다.
 
 ### 어휘 연구 한국어 표기 정책
 
