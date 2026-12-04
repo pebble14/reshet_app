@@ -3,7 +3,7 @@
 ## 1. 적용 범위
 
 이 문서는 `lib/` 이하 Flutter/Dart 코드 작업에 적용한다.
-승인, 작업 유형, Git, 문서, 검증 주체, 비용 효율 원칙은 루트 `AGENTS.md`를 따른다.
+승인과 공통 작업 원칙은 [루트 AGENTS.md](../AGENTS.md)를, 작업 유형·검증·문서·Git 절차는 [개발 워크플로](../docs/architecture/DEVELOPMENT_WORKFLOW.md)를 따른다.
 이 문서는 `lib/` 전용 구조와 구현 경계만 추가한다.
 
 ## 2. 변경 전 확인
@@ -94,7 +94,7 @@ Flutter 코드 변경 전에는 실제 source와 관련 문서를 확인한다.
 
 ## 7. 검증 기준
 
-검증은 루트 `AGENTS.md`의 작업 유형과 주체 구분을 따른다.
+검증은 [개발 워크플로](../docs/architecture/DEVELOPMENT_WORKFLOW.md#검증)의 작업 범위와 주체 구분을 따른다.
 
 * production code 변경: 관련 analyze/test 등 명령어 기반 검증 필수
 * UI 영향이 있는 기능 변경: 클라이언트 UI 테스트 체크리스트 필요
