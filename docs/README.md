@@ -39,6 +39,7 @@
 
 ## 차기 설계·참고 문서
 
+- [Reshet 단어 언어 체계 개편 설계](architecture/word_language_design.md) — IANA 언어 목록, 단어 DB의 언어 식별, ID 및 그래프 색상에 대한 구현 전 설계다.
 - [Architecture Overview](architecture/ARCHITECTURE.md) — high-level architecture와 historical/current 맥락을 함께 설명하는 reference다.
 - [DATABASE_SCHEMA_v2](database/SCHEMA_v2.md) — relation v2 모델과 lookup metadata의 참고 기준이며 전체 DB schema authority는 아니다.
 - [Relation Model v1](database/RELATION_MODEL_v1.md) — relation category/type/direction 모델의 설계 참고 문서다.
