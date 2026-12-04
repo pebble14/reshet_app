@@ -1,0 +1,113 @@
+{
+  "format_version": 5,
+  "batch_id": "RESHET-EC-H514-H515-CLUSTER-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/h514_h515_approval_20261204/00_user_approval.json",
+    "document_sha256": "b7fc04477a853dcd1e9b31f6533b45936d755a7a136b94bf978dcadf0ad3db95"
+  },
+  "target": {
+    "expected_work_sha256": "8f096a076e7cd9793be9da2a588cbcac6a98db2fb3c1ed1efbe519b27fa74257",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [
+    {
+      "word_id": "H0514_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "엘드게 (지)"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "엘드게·엘테케 (지)"
+        }
+      ]
+    },
+    {
+      "word_id": "H0515_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "엘드곤 (지)"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "엘드곤·엘테콘 (지)"
+        }
+      ]
+    },
+    {
+      "word_id": "H8626_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "똑바르게(곧게) 되다"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "바르게 하다"
+        }
+      ]
+    },
+    {
+      "word_id": "H8627_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "정돈되어 있다, 제자리가 잡혀있다"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "자리가 잡히다"
+        }
+      ]
+    }
+  ],
+  "word_note_replacements": [
+    {
+      "word_id": "H0514_0000",
+      "before": null,
+      "after": "수 19:44의 단 지파 성읍이며, 수 21:23에서 목초지와 함께 레위인 고핫 자손에게 주어졌다. 두 절은 이름 끝을 각각 ה와 א로 적는다. 엘드게는 개역 계열과 새번역의 표기이고, 엘테케는 히브리어 교재식 읽기의 한글 근사다. 가톨릭 성경은 엘트케, 공동번역은 엘드케로 적는다. 이름의 어원과 정확한 위치는 미확정이다."
+    },
+    {
+      "word_id": "H0515_0000",
+      "before": null,
+      "after": "수 15:59에 나오는 유다 산지 성읍이다. 엘드곤은 개역 계열과 새번역의 표기이고, 엘테콘은 히브리어 교재식 읽기의 한글 근사다. 가톨릭 성경은 엘트콘, 공동번역은 엘드콘으로 적는다. Strong은 신명 엘(H0410)과 ‘바르게 하다’의 어근(H8626)이 결합해 ‘신은 바르다’를 뜻한다고 풀이한다. 신명으로 나누기보다 이름 전체를 고대 가나안어의 동사형으로 보는 분석도 있어, 원래 작명 뜻과 구성 경계는 미확정이다."
+    },
+    {
+      "word_id": "H8626_0000",
+      "before": null,
+      "after": "굽거나 흐트러진 것을 곧고 가지런하게 하는 데 쓰인다. 전 1:15의 칼형은 굽은 것이 곧게 되는 일, 전 7:13의 피엘형은 굽은 것을 곧게 하는 일을 가리킨다. 전 12:9에서는 살피고 연구한 잠언을 가다듬어 정리하는 일에 쓰인다. 개역 계열은 ‘지었다’로 옮기며, 새로 지은 범위와 기존 잠언을 정리한 범위는 본문에서 분명하지 않다."
+    },
+    {
+      "word_id": "H8627_0000",
+      "before": null,
+      "after": "단 4:33(개역·KJV 4:36)에서 느부갓네살의 왕권이 회복되어 자리가 다시 잡히는 일을 가리킨다. 마소라 본문의 הָתְקְנַת는 호팔 완료 3인칭 여성 단수로, 왕국을 두고 다시 세워졌다고 이해할 수 있다. 개역·KJV는 왕을 주어로 옮기며, 같은 자음에 הָתְקְנֵת로 모음을 달리 읽는 1인칭 해석도 있다. 히브리어 H8626과 어근을 공유한다."
+    }
+  ],
+  "relation_creates": [
+    {
+      "word_id_1": "H8626_0000",
+      "word_id_2": "H8627_0000",
+      "category_code": "etymological",
+      "relation_type": "root_shared",
+      "status_code": "asserted",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "히브리어 H8626과 아람어 H8627은 어근 תקן을 공유한다. 전도서는 곧게 하거나 잠언에 질서를 잡는 데, 다니엘서는 자리가 다시 세워지는 수동 용법에 쓴다.",
+      "source": "Strong H8627 source, 전 1:15·7:13·12:9, 단 4:33(개역·KJV 4:36), Comprehensive Aramaic Lexicon תקן."
+    }
+  ],
+  "supersedes": [],
+  "relation_replacements": [],
+  "meaning_approvals": []
+}

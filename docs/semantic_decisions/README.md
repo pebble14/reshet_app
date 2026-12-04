@@ -40,6 +40,7 @@
 
 | 결정 단위 | 대상 | 상태 | 복원 수준 | 결정/최초 적용일 | 기록 |
 |---|---|---|---|---|---|
+| H0514 엘드게·H0515 엘드곤과 תקן 어휘군 | R1 4어휘·뜻 4개·비고 4건·관계 1건, 새 hold 0건 | active | 높음 | 2026-12-04 | [결정 기록](h514_h515_cluster_approved_content_slice.md) |
 | H0513 엘돌랏·돌랏과 계보 명사 | R1 3어휘·뜻 4개·비고 3건·관계 5건, 새 hold 0건 | active | 높음 | 2026-12-04 | [결정 기록](h513_cluster_approved_content_slice.md) |
 | H0512 엘고스·엘코쉬 사람 | R2 뜻 1개·비고 1건, 관계·보류 0건 | active | 높음 | 2026-12-03 | [결정 기록](h512_cluster_approved_content_slice.md) |
 | H0511 엘가나와 קנה 어휘군 | R2 8어휘·뜻 11개·비고 8건·신규 관계 8건·교체 1건, 새 hold 0건 | active | 높음 | 2026-12-03 | [결정 기록](h511_cluster_approved_content_slice.md) |
