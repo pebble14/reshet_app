@@ -1,0 +1,40 @@
+{
+  "format_version": 5,
+  "batch_id": "RESHET-EC-H0519-CLUSTER-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/h518_h519_h525_approval_20261205/H0519/00_user_approval.json",
+    "document_sha256": "08d8569a674e84b6ae1f56ffb37d73847fd926c56a6eca22aa6277304f942b94"
+  },
+  "target": {
+    "expected_work_sha256": "7b43813ab1f2c48ca9eaf47054be19f02b1d5795a679a07e0f62793cbc3dec55",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [
+    {
+      "word_id": "H0519_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "여종"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "여종(女종)"
+        }
+      ]
+    }
+  ],
+  "word_note_replacements": [
+    {
+      "word_id": "H0519_0000",
+      "before": null,
+      "after": "다른 사람에게 매여 그를 섬기는 여성을 가리킨다. 율법에서는 매매나 방면 규정이 적용되는 여종을 남종 עֶבֶד와 나란히 다루며, 출 2:5에서는 바로의 딸을 시중드는 여성을 가리킨다. 한나·룻·아비가일은 하나님이나 상대 앞에서 자신을 낮추어 ‘당신의 여종’이라고 부른다. 시 86:16·116:16에서 화자가 자신을 ‘주의 여종의 아들’이라고 부르는 것도 주께 속한 종이라는 표현이다. 하갈·빌하의 서사와 한나·드고아 여인의 말에서 שִׁפְחָה(H8198)와 쓰임이 겹친다. 두 어휘의 고정된 신분 차이는 확인되지 않는다. 출 2:5의 마소라 본문은 ‘그녀의 시녀’로 읽으며, ‘그녀의 팔’로 풀이한 전승은 별도로 전해진다."
+    }
+  ],
+  "relation_creates": [],
+  "relation_replacements": [],
+  "meaning_approvals": [],
+  "supersedes": []
+}
