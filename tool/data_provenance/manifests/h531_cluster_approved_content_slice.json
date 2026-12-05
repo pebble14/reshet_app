@@ -1,0 +1,336 @@
+{
+  "format_version": 5,
+  "batch_id": "RESHET-EC-H0531-CLUSTER-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/h531_approval_20261205/00_user_approval.json",
+    "document_sha256": "8e081bb405fd10b553190aeba3b49f03fef6c893478f6962091d3e0e74c8a476"
+  },
+  "target": {
+    "expected_work_sha256": "066e15955ecd919c5d985ecbe8431142a4173cf5426e33b881a3ec2485466ff2",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [
+    {
+      "word_id": "H0531_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "아모스"
+        },
+        {
+          "seq": 2,
+          "meaning": "뜻풀이: 강한, 담대한/대담한"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "아모스·아모츠 (인)"
+        }
+      ]
+    },
+    {
+      "word_id": "G0301_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "아모스/아모츠[강한, 담대한/대담한]"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "아모스 (인)"
+        }
+      ]
+    },
+    {
+      "word_id": "H0533_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "강한, 견고한"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "강한(強한)"
+        }
+      ]
+    },
+    {
+      "word_id": "H0553_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "강하다"
+        },
+        {
+          "seq": 2,
+          "meaning": "완고하다"
+        },
+        {
+          "seq": 3,
+          "meaning": "담대하다/대담하다"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "강하다(強하다)"
+        },
+        {
+          "seq": 2,
+          "meaning": "담대하다(膽大하다)"
+        }
+      ]
+    },
+    {
+      "word_id": "H0554_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "건장한"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "힘센"
+        }
+      ]
+    },
+    {
+      "word_id": "H0557_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "암시 (인)"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "암시·암치 (인)"
+        }
+      ]
+    },
+    {
+      "word_id": "H0558_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "아마샤 (인)"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "아마샤·아마시야·아마츠-야·아마츠-야후 (인)"
+        }
+      ]
+    },
+    {
+      "word_id": "H3981_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "힘, 세력"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "힘"
+        }
+      ]
+    }
+  ],
+  "word_note_replacements": [
+    {
+      "word_id": "H0531_0000",
+      "before": null,
+      "after": "이사야의 아버지 이름이다. 아모스는 한국어 성경 관용명이고 아모츠는 אָמוֹץ의 히브리어 교재식 근사다. Strong은 ‘강하다’의 H0553과 연결하여 ‘강한’으로 이름을 풀이한다. 칠십인역은 사 1:1 등에서 이 이름을 αμως로 적으며, 드고아 예언자 아모스(H5986 עָמוֹס)도 암 1:1에서 같은 그리스어 표기로 전한다."
+    },
+    {
+      "word_id": "G0301_0000",
+      "before": null,
+      "after": "예수의 족보에 나오는 그리스어 이름이다. 마 1:10의 Ἀμώς는 유다 왕 아몬(H0526)을 가리킨다. 개역 계열과 KJV는 아몬으로 옮기며, 새번역은 아모스로 적고 아몬 사본형을 각주에 둔다. TR과 다수 비잔틴 본문의 Ἀμών은 같은 왕을 가리키는 별도 독법이다. 눅 3:25의 아모스는 맛다디아와 나훔 사이에 나오는 인물이다. 그 히브리어 이름형은 확인되지 않았다. 이사야의 아버지 아모츠(H0531)와 드고아 예언자 아모스(H5986)는 칠십인역 사 1:1과 암 1:1에서 모두 αμως로 전한다."
+    },
+    {
+      "word_id": "H0533_0000",
+      "before": null,
+      "after": "힘이나 기세가 강하다는 형용사다. 삼하 15:12는 압살롬의 반란 세력, 욥 9:4·19와 사 40:26은 하나님의 힘, 사 28:2는 주께 속한 힘 있는 이, 암 2:16은 마음이 강한 사람을 묘사한다. 사 40:26에 대해 BDB는 같은 어근의 명사 H0555로 읽는 가능성을 제시한다."
+    },
+    {
+      "word_id": "H0553_0000",
+      "before": null,
+      "after": "힘이 세거나 강해지는 것을 뜻하며, 사람이나 사물을 강하게 하거나 튼튼하게 하는 데도 쓰인다. 마음이나 뜻을 굳게 하는 용법도 있다. 신 2:30·15:7과 대하 36:13에서는 마음을 닫거나 완고하게 굳히는 데, 룻 1:18에서는 스스로 굳게 결심하는 데 쓰인다. 신 31:6·수 1:9의 권면과 시 27:14·31:24에서는 담대함을 나타낸다. 르호보암이 수레에 오르는 두 평행 구절은 ‘서두르다’와 ‘애써 오르다’로, 사 44:14의 나무는 ‘자기 몫으로 확보하다’와 ‘강하게 자라게 하다’로 해석이 갈린다."
+    },
+    {
+      "word_id": "H0554_0000",
+      "before": null,
+      "after": "슥 6:3·7의 마소라 본문에서 말들을 묘사하는 형용사다. 6:3에서는 털빛을 나타내는 בְּרֻדִּים 옆에서 말의 힘을 묘사하고, 6:7에서는 그 힘센 말들이 땅을 두루 다니려고 한다. 개역 계열과 새번역은 ‘건장한’으로 옮긴다. 칠십인역의 ψαροί는 회색 계열이며, 아퀼라와 페쉬타의 6:7에는 붉은 말 독법이 있다. 첨가된 형용사가 어느 말 무리까지 가리키는지와 H0553에서의 파생은 확실하지 않다."
+    },
+    {
+      "word_id": "H0555_0000",
+      "before": null,
+      "after": "욥 17:9에서 손이 깨끗한 사람이 올바른 길을 붙들며 더해 가는 힘을 가리킨다. ‘더하다’는 함께 쓰인 동사 יֹסִיף가 나타낸다. 칠십인역의 θάρσος는 이 문맥에서 힘이 용기나 기세로 나타나는 방식을 보여 준다."
+    },
+    {
+      "word_id": "H0556_0000",
+      "before": null,
+      "after": "슥 12:5에서 유다 지도자들이 말하는 힘이다. 마소라 본문의 לִי에 무게를 두면 예루살렘 주민이 지도자에게 힘이 된다는 풀이가 가능하다. 개역 계열과 새번역은 주민이 그들의 하나님에게서 힘을 얻는다고 읽는다. 칠십인역은 ‘우리 자신을 위해 찾다’라는 동사를 쓴 문장으로 전한다."
+    },
+    {
+      "word_id": "H0557_0000",
+      "before": null,
+      "after": "바니의 아들로 므라리 레위 계보에 나오는 암시와, 스가랴의 아들로 느헤미야의 제사장 계보에 나오는 암시의 이름이다. 대상 6:46은 마소라 본문 6:31에 해당한다. 암시는 성경 관용명이고, 암치는 אַמְצִי를 ʾam-ṣî로 읽는 교재식 근사다. 원전분해와 기존 음역은 아므치로 적는다. Strong은 H0553과 연결해 이름을 ‘강한’으로 풀이한다. 한국어 참고 사전의 ‘나의 힘’은 이름 말미를 소유형으로 해석한 것이다."
+    },
+    {
+      "word_id": "H0558_0000",
+      "before": null,
+      "after": "유다 왕 요아스의 아들, 시므온 계보의 인물, 므라리 레위 계보의 인물, 벧엘 제사장의 이름이다. 개역 계열은 주로 아마샤, 대상 4:34와 6:45에서는 아마시야로 적는다. 새번역의 두 계보는 아마쟈다. 아마츠-야와 아마츠-야후는 אֲמַצְיָה와 אֲמַצְיָהוּ의 교재식 근사이며, H0553의 강함과 H3050의 신명 요소 경계를 드러낸다. Strong은 ‘야의 힘’으로, 다른 사전은 ‘야께서 강하시다’의 문장형으로 풀이한다. 장형은 검토한 정본에서 유다 왕에게 확인된다. 대하 17:16의 아마시야는 별개 히브리어 이름 H6007이다."
+    },
+    {
+      "word_id": "H3981_0000",
+      "before": null,
+      "after": "욥 36:19의 מַאֲמַצֵּי־כֹחַ에서 כֹחַ와 연결되는 복수 연계형이다. 곤경에서 벗어나기 위해 동원할 수 있는 힘이나 발휘하는 힘을 뜻한다. 개역개정은 능력, 개역한글은 세력으로 옮긴다. NET은 힘을 들여 하는 노력에 무게를 두며, 칠십인역은 힘을 쓰는 사람들에 해당하는 표현을 쓴다."
+    }
+  ],
+  "relation_creates": [
+    {
+      "word_id_1": "H0533_0000",
+      "word_id_2": "H0553_0000",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w2_to_w1",
+      "description": null,
+      "relation_group_id": null,
+      "note": "‘강한’ 형용사의 어근",
+      "source": "Strong XML H0553·H0533 · H0531 R2"
+    },
+    {
+      "word_id_1": "H0553_0000",
+      "word_id_2": "H0555_0000",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "힘을 더하는 욥 17:9의 명사",
+      "source": "Strong XML H0553·H0555 · H0531 R2"
+    },
+    {
+      "word_id_1": "H0553_0000",
+      "word_id_2": "H0556_0000",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "MT의 여성 명사 힘, 슥 12:5의 문장 해석은 별도",
+      "source": "Strong XML H0553·H0556 · H0531 R2"
+    },
+    {
+      "word_id_1": "H0553_0000",
+      "word_id_2": "H0557_0000",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "같은 자음과 힘을 바탕으로 한 인명. 말미의 정확한 풀이는 미확정",
+      "source": "Strong XML H0553·H0557 · H0531 R2"
+    },
+    {
+      "word_id_1": "H0553_0000",
+      "word_id_2": "H0558_0000",
+      "category_code": "morphological",
+      "relation_type": "compound",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "이름 앞부분의 강함",
+      "source": "Strong XML H0553·H0558 · H0531 R2"
+    },
+    {
+      "word_id_1": "H0558_0000",
+      "word_id_2": "H3050_0000",
+      "category_code": "morphological",
+      "relation_type": "compound",
+      "status_code": "asserted",
+      "direction_code": "w2_to_w1",
+      "description": null,
+      "relation_group_id": null,
+      "note": "-야와 -야후 신명 요소",
+      "source": "Strong XML H3050·H0558 · H0531 R2"
+    },
+    {
+      "word_id_1": "H0553_0000",
+      "word_id_2": "H3981_0000",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "욥 36:19의 힘·자원 연계형과 m- 명사 형성",
+      "source": "Strong XML H0553·H3981 · H0531 R2"
+    }
+  ],
+  "relation_replacements": [
+    {
+      "relation_id": 3933,
+      "word_id_1": "H0531_0000",
+      "word_id_2": "H0553_0000",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "related",
+        "status_code": "inferred",
+        "direction_code": "unknown",
+        "description": null,
+        "relation_group_id": null,
+        "note": null,
+        "source": "WORD_TABLE.관련1"
+      },
+      "after": {
+        "category_code": "morphological",
+        "relation_type": "derived",
+        "status_code": "asserted",
+        "direction_code": "w2_to_w1",
+        "description": null,
+        "relation_group_id": null,
+        "note": "강함 어근의 인명 형성이라는 전통 사전 분석",
+        "source": "Strong XML H0553·H0531 · H0531 R2"
+      }
+    }
+  ],
+  "meaning_approvals": [
+    {
+      "word_id": "H0555_0000",
+      "meanings": [
+        {
+          "seq": 1,
+          "meaning": "힘"
+        }
+      ]
+    },
+    {
+      "word_id": "H0556_0000",
+      "meanings": [
+        {
+          "seq": 1,
+          "meaning": "힘"
+        }
+      ]
+    }
+  ],
+  "supersedes": []
+}
