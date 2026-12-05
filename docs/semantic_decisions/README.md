@@ -43,6 +43,7 @@
 | H0518 접속사 임 | R1 1어휘·비고 1건 | active | 높음 | 2026-12-05 | [결정 기록](h518_cluster_approved_content_slice.md) |
 | H0519 여종 | R1 1어휘·비고 1건 | active | 높음 | 2026-12-05 | [결정 기록](h519_cluster_approved_content_slice.md) |
 | H0525 장인과 양육·신뢰 관련 어휘군 | R2 23어휘·비고 23건 | active | 높음 | 2026-12-05 | [결정 기록](h525_cluster_approved_content_slice.md) |
+| H0527 무리와 소리·동요 어휘군 | R2 및 후속 13어휘·비고 13건·보류 1건 | active | 높음 | 2026-12-05 | [결정 기록](h527_cluster_approved_content_slice.md) |
 | H0517 어머니와 관련 어휘군 | R4 9어휘·비고 9건·관계 신규 4건 및 교체 1건 | active | 높음 | 2026-12-04 | [결정 기록](h517_cluster_approved_content_slice.md) |
 | H0514 엘드게·H0515 엘드곤과 תקן 어휘군 | R1 4어휘·뜻 4개·비고 4건·관계 1건, 새 hold 0건 | active | 높음 | 2026-12-04 | [결정 기록](h514_h515_cluster_approved_content_slice.md) |
 | H0513 엘돌랏·돌랏과 계보 명사 | R1 3어휘·뜻 4개·비고 3건·관계 5건, 새 hold 0건 | active | 높음 | 2026-12-04 | [결정 기록](h513_cluster_approved_content_slice.md) |

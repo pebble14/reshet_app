@@ -74,6 +74,17 @@
         "reshet_research_output/H0468_cluster_20261117_fb21ed7f/17_followup_review_R2.md"
       ],
       "reopen_condition": "본문의 ר/ד 읽기와 형태·어근을 직접 본문비평·사본 근거로 판별하거나, 사용자가 현행 Strong의 사자 분석을 채택하고 경쟁 독법은 비고에 보존하는 범위를 명시적으로 결정할 때 재검토한다."
+    },
+    {
+      "strong_number": "H1991",
+      "status": "hold",
+      "reason": "겔 7:11의 유일 용례에서 재물, 소란이나 울음, 앞 구문의 반복 분석이 경쟁하여 독립 어휘의 뜻과 어원 확정을 보류한다.",
+      "evidence_refs": [
+        "docs/semantic_decisions/h527_cluster_approved_content_slice.md",
+        "reshet_research_output/H0527_cluster_20261205_8136592d/core/H1991_review.md",
+        "reshet_research_output/H0527_cluster_20261205_8136592d/00_cluster_summary.md"
+      ],
+      "reopen_condition": "겔 7:11의 경쟁 독법을 구분할 사본 근거 또는 해당 형태의 독립 평행 용례를 확보할 때 재검토한다."
     }
   ]
 }
