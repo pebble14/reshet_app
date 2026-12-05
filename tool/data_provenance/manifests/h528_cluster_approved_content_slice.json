@@ -1,0 +1,73 @@
+{
+  "format_version": 5,
+  "batch_id": "RESHET-EC-H0528-CLUSTER-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/h528_approval_20261205/00_user_approval.json",
+    "document_sha256": "f5a77a90017cae69293bbc4f7362b078560c859da58cf6f2fce5952ec5574cf3"
+  },
+  "target": {
+    "expected_work_sha256": "ed14fe6520a76c666998deb2286b4fc550720b71a37eac0c59064980b56617d4",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [
+    {
+      "word_id": "H0528_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "아몬"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "아몬·아문 (신명)"
+        }
+      ]
+    },
+    {
+      "word_id": "H4996_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "노 No"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "노·테베 (지)"
+        }
+      ]
+    }
+  ],
+  "word_note_replacements": [
+    {
+      "word_id": "H0528_0000",
+      "before": "테베/이집트[애굽]의 신, 아문이라고도 부름,\n\n테베는 현재의 이집트의 '룩소르', 고대에 현지인들은 '와세트' 또는 '웨세트'로 불렀을 것으로 추정.",
+      "after": "테베에서 섬기던 이집트 신의 이름이다. 렘 46:25에서 ‘노의 아몬’은 벌을 받는 신을 가리킨다. 나 3:8의 ‘노 아몬’에는 테베를 가리키는 도시 이름의 일부로 들어 있다. 아몬은 한국어 성경 관용명과 히브리어 교재식 근사가 같으며, 아문은 이집트 신명 Jmn의 통용 표기 Amun에 대응한다."
+    },
+    {
+      "word_id": "H4996_0000",
+      "before": null,
+      "after": "오늘날 룩소르 일대에 있던 고대 상이집트 도시 테베다. 렘 46:25의 ‘노의 아몬’에서는 신 아몬이 속한 도시이며, 나 3:8에는 ‘노 아몬’이라는 이름으로 나온다. 이 이름은 ‘아몬의 도시’로 풀이된다. 겔 30:14–16에는 지명 ‘노’가 독립해서 쓰인다. 이집트 문헌에는 테베의 다른 이름 Wꜣs.t도 나온다."
+    }
+  ],
+  "relation_creates": [
+    {
+      "word_id_1": "H0528_0000",
+      "word_id_2": "H4996_0000",
+      "category_code": "unspecified",
+      "relation_type": "related",
+      "status_code": "asserted",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "렘 46:25에서 아몬은 ‘노의 아몬’으로 불리며, 나 3:8에서 이 신명은 테베의 이름 ‘노 아몬’에 들어 있다.",
+      "source": "OSHB 렘 46:25·나 3:8"
+    }
+  ],
+  "relation_replacements": [],
+  "meaning_approvals": [],
+  "supersedes": []
+}
