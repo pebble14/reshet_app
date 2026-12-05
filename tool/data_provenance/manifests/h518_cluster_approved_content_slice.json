@@ -1,0 +1,44 @@
+{
+  "format_version": 5,
+  "batch_id": "RESHET-EC-H0518-CLUSTER-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/h518_h519_h525_approval_20261205/H0518/00_user_approval.json",
+    "document_sha256": "f353ca453baf42978c8ad9d6fbcbab2153513096840d2f85834b731515a80c86"
+  },
+  "target": {
+    "expected_work_sha256": "3d664be121c47ec9f44a913a3cdf13141f5eac471abc4d7a5249c4c58f3f9d19",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [
+    {
+      "word_id": "H0518_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "만일 ~이면, ~이므로, 오!"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "~(으)면"
+        },
+        {
+          "seq": 2,
+          "meaning": "~인지"
+        }
+      ]
+    }
+  ],
+  "word_note_replacements": [
+    {
+      "word_id": "H0518_0000",
+      "before": null,
+      "after": "조건을 제시하거나 이미 성립한 사실을 판단의 전제로 삼는다. 반복되는 상황은 ‘~할 때마다’, 예상과 다른 결과는 ‘비록 ~하더라도’로 옮길 수 있다. 사실 여부를 묻거나 이어지는 대안을 제시할 때는 ‘~인지’, ‘~이냐’, ‘아니면’으로 옮기며, 같은 결과에 이르는 두 경우를 ‘~이든 ~이든’으로 잇기도 한다. 결과가 생략된 조건은 소망을 나타낼 수 있다. 약식 맹세나 단언에서 אִם은 강한 부정을, אִם־לֹא는 강한 긍정을 나타낼 수 있다. 일반 조건에서는 אִם־לֹא가 ‘~하지 않으면’에 해당한다. כִּי אִם은 문맥에 따라 조건, 예외·한정, 앞말의 정정이나 강조를 나타낸다. 욥 14:5·렘 23:38은 이미 성립한 전제를 근거처럼 옮길 수 있다. 시 139:19의 소망과 단언, 겔 3:6의 반사실 조건과 확언은 해석이 갈린다."
+    }
+  ],
+  "relation_creates": [],
+  "relation_replacements": [],
+  "meaning_approvals": [],
+  "supersedes": []
+}
