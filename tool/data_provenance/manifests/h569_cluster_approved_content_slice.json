@@ -1,0 +1,40 @@
+{
+  "format_version": 5,
+  "batch_id": "RESHET-EC-H0569-CLUSTER-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/h535_h574_approval_20261206/00_user_approval.json",
+    "document_sha256": "346e6610b9db2e1dbbf00ecb2df56fd8d78d5dc51799afd87281d52a14c43498"
+  },
+  "target": {
+    "expected_work_sha256": "21034ca66c39ac3b6346f4fead2a511da13536b2693a3497c18c4e942c0e0460",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [
+    {
+      "word_id": "H0569_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "아므라벨 (인)"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "아므라벨·암라펠 (인)"
+        }
+      ]
+    }
+  ],
+  "word_note_replacements": [
+    {
+      "word_id": "H0569_0000",
+      "before": null,
+      "after": "창 14:1·9에서 시날 왕으로 나오며, 엘람 왕 그돌라오멜을 비롯한 네 왕이 소돔 일대의 다섯 왕과 싸울 때 함께한다. 개역개정·개역한글·새번역·공동번역은 아므라벨, 천주교 성경은 아므라펠로 적는다. 암라펠은 마소라 표기의 묵음 셰와를 반영한 히브리어 교재식 근사다. 칠십인역 두 절의 이름형은 Αμαρφαλ이다. 원천 언어와 어원은 미확정이다. 바빌론 왕 함무라비와 동일시한 견해가 있으나 이름의 대응과 역사적 동일성에는 이견이 있다."
+    }
+  ],
+  "relation_creates": [],
+  "relation_replacements": [],
+  "meaning_approvals": [],
+  "supersedes": []
+}
