@@ -1,0 +1,105 @@
+{
+  "format_version": 5,
+  "batch_id": "RESHET-EC-H0535-CLUSTER-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/h535_h574_approval_20261206/00_user_approval.json",
+    "document_sha256": "346e6610b9db2e1dbbf00ecb2df56fd8d78d5dc51799afd87281d52a14c43498"
+  },
+  "target": {
+    "expected_work_sha256": "39a69d32d43a1cf3505321f686128d9bd2af5a20111b1f18afe6fcc4fefacf28",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [
+    {
+      "word_id": "H0535_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "쇠약하다, 마르다"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "쇠하다(衰하다)"
+        }
+      ]
+    },
+    {
+      "word_id": "H0536_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "약한, 쇠약한"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "쇠약한(衰弱한)"
+        }
+      ]
+    },
+    {
+      "word_id": "H0537_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "약한"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "약한(弱한)"
+        }
+      ]
+    }
+  ],
+  "word_note_replacements": [
+    {
+      "word_id": "H0535_0000",
+      "before": null,
+      "after": "사람의 기력이나 집단의 활력, 땅과 초목의 생기나 산출이 쇠하는 모습을 나타낸다. 초목이 시들거나 산물이 줄어드는 문맥에도 쓰이며, 무너지는 성문과 성벽에도 의인화되어 쓰인다. 겔 16:30은 전통적으로 마음이 약하거나 병들었다는 뜻으로 읽지만, 칠십인역의 다른 표현과 아카드어·아람어 관용구에 따른 분노 해석이 있어 이 용례의 의미 배정은 열어 둔다."
+    },
+    {
+      "word_id": "H0536_0000",
+      "before": null,
+      "after": "시 6:2(히브리어 본문 6:3)에서 치유를 구하는 화자가 자신의 쇠약한 상태를 나타내는 형용사다. 같은 형태가 욜 1:10에 나오지만 그곳에서는 אָמַל(H0535)의 완료형으로 쓰인다."
+    },
+    {
+      "word_id": "H0537_0000",
+      "before": null,
+      "after": "느 4:2(히브리어 본문 3:34)에서 산발랏이 성벽을 재건하는 유다 사람들의 힘과 역량이 약하다고 조롱할 때 쓰인 형용사다. 개역은 ‘미약한’, 새번역은 ‘힘도 없는’으로 옮긴다."
+    }
+  ],
+  "relation_creates": [
+    {
+      "word_id_1": "H0535_0000",
+      "word_id_2": "H0536_0000",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "H0536은 시 6:3의 형용사다. 욜 1:10의 동형은 H0535의 완료형이다.",
+      "source": "Strong H536 source, OSHB Ps.6.3, BDB אֻמְלַל"
+    },
+    {
+      "word_id_1": "H0535_0000",
+      "word_id_2": "H0537_0000",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "H0537은 느 3:34에서 약함을 나타내는 형용사다.",
+      "source": "Strong H537 source, OSHB Neh.3.34, BDB אֲמֵלָל"
+    }
+  ],
+  "relation_replacements": [],
+  "meaning_approvals": [],
+  "supersedes": []
+}
