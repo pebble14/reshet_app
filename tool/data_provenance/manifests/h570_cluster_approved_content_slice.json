@@ -1,0 +1,53 @@
+{
+  "format_version": 5,
+  "batch_id": "RESHET-EC-H0570-CLUSTER-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/h535_h574_approval_20261206/00_user_approval.json",
+    "document_sha256": "346e6610b9db2e1dbbf00ecb2df56fd8d78d5dc51799afd87281d52a14c43498"
+  },
+  "target": {
+    "expected_work_sha256": "7f27020cd576143a55a8bcea4ef2a3493b820f2af9dd2465c44ba589cfbf3648",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [
+    {
+      "word_id": "H0570_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "어제, 어제 밤"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "어젯밤"
+        }
+      ]
+    }
+  ],
+  "word_note_replacements": [
+    {
+      "word_id": "H0570_0000",
+      "before": null,
+      "after": "발화 시점을 기준으로 바로 앞선 저녁이나 밤을 가리키는 시간 부사다. 창 19:34와 31:29·42가 이에 해당한다. 넓게는 앞선 날 전체를 가리킬 수 있다. 왕하 9:26은 ‘어제’나 ‘최근에’로도 읽으며, 페시타는 ‘저녁에’로 옮긴다. 욥 30:3은 시간 표현과 황무지의 어둠이라는 풀이, 다른 본문 읽기가 갈린다."
+    }
+  ],
+  "relation_creates": [
+    {
+      "word_id_1": "G5504_0000",
+      "word_id_2": "H0570_0000",
+      "category_code": "translation",
+      "relation_type": "literal_translation",
+      "status_code": "asserted",
+      "direction_code": "w2_to_w1",
+      "description": null,
+      "relation_group_id": null,
+      "note": "칠십인역에서 창 19:34·31:29·42와 왕하 9:26의 אֶמֶשׁ를 ἐχθές로 옮긴다. 확인된 이 네 구절의 시간 부사 번역 대응을 기록한다. 욥 30:3의 칠십인역도 ἐχθές를 쓰며, 마소라 본문의 의미 배정은 미확정이다.",
+      "source": "Rahlfs–Hanhart LXX: Gen 19:34; Gen 31:29,42; 4 Regn 9:26; TAGNT G5504"
+    }
+  ],
+  "relation_replacements": [],
+  "meaning_approvals": [],
+  "supersedes": []
+}
