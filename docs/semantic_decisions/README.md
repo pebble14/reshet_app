@@ -40,6 +40,7 @@
 
 | 결정 단위 | 대상 | 상태 | 복원 수준 | 결정/최초 적용일 | 기록 |
 |---|---|---|---|---|---|
+| H0572 자루와 펼침 어휘군 | R1 2어휘·비고 2건·신규 관계 1건 | active | 높음 | 2026-12-06 | [결정 기록](h572_cluster_approved_content_slice.md) |
 | H0570 에메쉬 시간 부사 | R3 1어휘·비고 1건·신규 관계 1건 | active | 높음 | 2026-12-06 | [결정 기록](h570_cluster_approved_content_slice.md) |
 | H0569 아므라벨 인명 | R1 1어휘·비고 1건 | active | 높음 | 2026-12-06 | [결정 기록](h569_cluster_approved_content_slice.md) |
 | H0535 아말과 쇠함 어휘군 | R1 3어휘·비고 3건·신규 관계 2건 | active | 높음 | 2026-12-06 | [결정 기록](h535_cluster_approved_content_slice.md) |

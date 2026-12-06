@@ -1,0 +1,73 @@
+{
+  "format_version": 5,
+  "batch_id": "RESHET-EC-H0572-CLUSTER-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/h535_h574_approval_20261206/00_user_approval.json",
+    "document_sha256": "346e6610b9db2e1dbbf00ecb2df56fd8d78d5dc51799afd87281d52a14c43498"
+  },
+  "target": {
+    "expected_work_sha256": "89c5cfdae3df72fecf8668141d044b4b96dec2a867787a0b40a8a671ed84d7a5",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [
+    {
+      "word_id": "H0572_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "자루, 부대"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "자루"
+        }
+      ]
+    },
+    {
+      "word_id": "H4969_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "펴다, 펼치다"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "펼치다"
+        }
+      ]
+    }
+  ],
+  "word_note_replacements": [
+    {
+      "word_id": "H0572_0000",
+      "before": null,
+      "after": "창 42–44장에서 요셉의 형제들이 양식이나 먹이를 담아 나르며 돈과 은잔도 들어간 자루다. 창 42:27에는 같은 자루를 가리키는 שַׂק(H8242)도 나온다. Strong은 펼치다를 뜻하는 מָתַח(H4969)에서 온 말로 설명한다. 아카드어의 운반 동사와 연결하는 견해도 있어 어원은 미확정이다."
+    },
+    {
+      "word_id": "H4969_0000",
+      "before": null,
+      "after": "사 40:22에서 하늘을 사람이 거처로 삼을 천막처럼 펼치는 행위를 나타낸다. 같은 절 앞부분에서 하늘을 엷은 휘장처럼 펴는 데는 נָטָה(H5186)를 쓴다."
+    }
+  ],
+  "relation_creates": [
+    {
+      "word_id_1": "H0572_0000",
+      "word_id_2": "H4969_0000",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "hypothesized",
+      "direction_code": "w2_to_w1",
+      "description": null,
+      "relation_group_id": null,
+      "note": "Strong은 자루를 뜻하는 H0572를 펼치다를 뜻하는 H4969에서 파생한 말로 설명한다. 자음 배열과 창 42–44장의 용기 문맥이 이 풀이를 지지하며, 아카드어 matāḫu의 운반 의미와 연결하는 견해도 있다.",
+      "source": "Open Scriptures Hebrew Strong H572 source; SAHD אַמְתַּחַת §§1, 6–7"
+    }
+  ],
+  "relation_replacements": [],
+  "meaning_approvals": [],
+  "supersedes": []
+}
