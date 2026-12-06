@@ -1,0 +1,85 @@
+{
+  "format_version": 5,
+  "batch_id": "RESHET-EC-H0574-CLUSTER-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/h535_h574_approval_20261206/00_user_approval.json",
+    "document_sha256": "346e6610b9db2e1dbbf00ecb2df56fd8d78d5dc51799afd87281d52a14c43498"
+  },
+  "target": {
+    "expected_work_sha256": "23e3aad443a84c05c4e73e8f5d915d6ff99a23cff7dfe5d112986736013777e9",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [
+    {
+      "word_id": "H0574_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "놀라운, 강한"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "두렵게 하는"
+        }
+      ]
+    },
+    {
+      "word_id": "H4975_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "허리, 엉덩이 loins, hips"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "허리"
+        }
+      ]
+    }
+  ],
+  "word_note_replacements": [
+    {
+      "word_id": "H0574_0000",
+      "before": null,
+      "after": "단 7:7에서 넷째 짐승이 공포를 일으킨다는 뜻이다. 같은 절에서 앞 형용사와 함께 두려움을 강조하며, 뒤의 형용사구가 짐승의 큰 힘을 나타낸다. BDB는 이 형용사를 타르굼의 공포 계열 및 히브리어 אֵימָה(H0367)와 연결한다. Strong은 מֹתֶן(H4975)의 어근에 대응한다고 풀이하지만 역사적 어원은 미확정이다."
+    },
+    {
+      "word_id": "H4975_0000",
+      "before": null,
+      "after": "허리와 그 양옆을 가리킨다. 성경에서는 쌍수형으로 나타나며, 띠를 두르거나 무기나 물건을 차는 부위로 쓰인다. 허리를 동인다는 표현은 움직이거나 행동할 준비를 나타낼 수 있고, 허리는 힘이나 고통을 드러내기도 한다. 잠 30:31의 זַרְזִיר מָתְנַיִם은 허리 모양이나 차림을 묘사하는 표현으로, 그 동물을 사냥개나 수탉 등으로 달리 풀이한다."
+    }
+  ],
+  "relation_creates": [
+    {
+      "word_id_1": "H0367_0000",
+      "word_id_2": "H0574_0000",
+      "category_code": "etymological",
+      "relation_type": "root_shared",
+      "status_code": "hypothesized",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "BDB는 아람어 형용사 H0574를 타르굼의 공포 계열 및 히브리어 אֵימָה(H0367)와 비교한다. 출 15:16의 히브리어 명사를 온켈로스는 아람어 공포 명사로 옮긴다. 형태와 의미가 공통 어근을 지지하며, 어휘의 역사적 방향은 미확정이다.",
+      "source": "BDB H574, Targum Onkelos Exod 15:16, Gen 14:5"
+    },
+    {
+      "word_id_1": "G3751_0000",
+      "word_id_2": "H4975_0000",
+      "category_code": "translation",
+      "relation_type": "literal_translation",
+      "status_code": "asserted",
+      "direction_code": "w2_to_w1",
+      "description": null,
+      "relation_group_id": null,
+      "note": "칠십인역 창 37:34, 출 12:11·28:42, 왕하 1:8·4:29, 사 11:5, 겔 47:4 등 수동 확인한 41절에서 H4975를 ὀσφύς 계열로 옮긴다. 왕하 1:8의 가죽 띠와 허리 표현은 마 3:4·막 1:6의 복장과 비교할 수 있다. 이 관계의 범위는 확인한 구절의 신체 부위 번역이다.",
+      "source": "LXXStp explicit verse comparison; Rahlfs–Hanhart 4 Regn 1:8; TAGNT G3751"
+    }
+  ],
+  "relation_replacements": [],
+  "meaning_approvals": [],
+  "supersedes": []
+}
