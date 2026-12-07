@@ -1,0 +1,139 @@
+{
+  "format_version": 5,
+  "batch_id": "RESHET-EC-H578-H579-RELATION-FOLLOWUP-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/relation_review_20261207/00_user_approval.json",
+    "document_sha256": "da71d32ae10b0abee813b385882c9da34dc991f55e5673439a6fe3a92e162597"
+  },
+  "target": {
+    "expected_work_sha256": "7cf12548047e1063918ac3d68e80412772731642a68c20365854167e39cb7511",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [],
+  "word_note_replacements": [],
+  "relation_creates": [
+    {
+      "word_id_1": "H0578_0000",
+      "word_id_2": "H0592_0000",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "Strong은 H0592를 ‘탄식하다’ H0578에서 형성된 명사로 설명한다. 사 29:2와 애 2:5는 탄식·슬픔의 명사 용법을 보여 준다.",
+      "source": "HebrewStrong H0592; OSHB Isa 29:2, Lam 2:5"
+    },
+    {
+      "word_id_1": "H0578_0000",
+      "word_id_2": "H8386_0000",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "Strong은 H8386을 H0578에서 형성된 명사로 설명한다. 사 29:2와 애 2:5에서 슬픔에 수반되는 탄식에 쓰인다.",
+      "source": "HebrewStrong H8386; OSHB Isa 29:2, Lam 2:5"
+    },
+    {
+      "word_id_1": "H0578_0000",
+      "word_id_2": "H0593_0000",
+      "category_code": "morphological",
+      "relation_type": "compound",
+      "status_code": "hypothesized",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "Strong과 BDB는 대상 7:19의 아니암을 ‘백성의 탄식’ 계열로 풀이한다. HALOT의 1인칭 분석과 경쟁하므로 H0578을 첫 성분으로 보는 해석은 가설이다.",
+      "source": "HebrewStrong H0593; BDB; HALOT; OSHB 1 Chr 7:19"
+    },
+    {
+      "word_id_1": "H0593_0000",
+      "word_id_2": "H5971_0000",
+      "category_code": "morphological",
+      "relation_type": "compound",
+      "status_code": "asserted",
+      "direction_code": "w2_to_w1",
+      "description": null,
+      "relation_group_id": null,
+      "note": "아니암 이름의 둘째 요소는 백성·친족을 가리키는 עַם과 대응한다. 첫 요소에는 별도의 경쟁 풀이가 있다.",
+      "source": "HebrewStrong H0593·H5971; BDB; HALOT; OSHB 1 Chr 7:19"
+    },
+    {
+      "word_id_1": "H0592_0000",
+      "word_id_2": "H8386_0000",
+      "category_code": "semantic",
+      "relation_type": "similar",
+      "status_code": "asserted",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "사 29:2와 애 2:5는 두 명사를 함께 사용해 슬픔과 탄식을 표현한다.",
+      "source": "OSHB Isa 29:2, Lam 2:5"
+    },
+    {
+      "word_id_1": "H0056_0000",
+      "word_id_2": "H0578_0000",
+      "category_code": "semantic",
+      "relation_type": "similar",
+      "status_code": "asserted",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "사 3:26과 19:8의 두 정본 용례에서 두 히브리어 동사는 슬퍼하고 탄식하는 일을 병행해 표현한다.",
+      "source": "OSHB Isa 3:26, 19:8"
+    },
+    {
+      "word_id_1": "G4727_0000",
+      "word_id_2": "H0578_0000",
+      "category_code": "translation",
+      "relation_type": "literal_translation",
+      "status_code": "asserted",
+      "direction_code": "w2_to_w1",
+      "description": null,
+      "relation_group_id": null,
+      "note": "칠십인역 사 19:8의 어부를 주어로 한 첫 στενάξουσιν은 H0578의 탄식 표현에 대응한다. 같은 절에서 같은 그리스어 동사를 반복하며, 사 3:26은 다른 절 구조로 번역한다.",
+      "source": "LXXStp and Rahlfs–Hanhart Isa 19:8; Greek Strong G4727"
+    },
+    {
+      "word_id_1": "H0579_0000",
+      "word_id_2": "H8385_0000",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "Strong은 H8385를 H0579에서 파생된 말로 설명한다. 이 관계의 직접 근거는 삿 14:4의 תֹאֲנָה ‘기회’와 왕하 5:7의 상대에게 기회를 노리는 용법이다. 렘 2:24의 발정기 어형은 사전에서 같은 어근 계열로 설명되기도 하며 이 관계의 적용 범위는 삿 14:4 어형이다.",
+      "source": "HebrewStrong H8385·H0579; OSHB Judg 14:4, 2 Kgs 5:7, Jer 2:24"
+    },
+    {
+      "word_id_1": "H8385_0000",
+      "word_id_2": "H8387_0000",
+      "category_code": "morphological",
+      "relation_type": "compound",
+      "status_code": "hypothesized",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "Strong은 다아낫 실로의 첫 요소를 H8385와 관련된 접근으로 풀이한다. H8385 일반 명사의 확인 용례는 ‘기회’와 ‘발정기’이며 이름의 첫 요소 해석은 가설이다.",
+      "source": "HebrewStrong H8385·H8387; OSHB Josh 16:6, Judg 14:4, Jer 2:24"
+    },
+    {
+      "word_id_1": "H7887_0000",
+      "word_id_2": "H8387_0000",
+      "category_code": "morphological",
+      "relation_type": "compound",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "수 16:6의 다아낫 실로 이름에서 둘째 요소 שִׁלֹה는 실로 지명형에 대응한다. 첫 요소에서 오는 정확한 이름 풀이에는 별도 증거가 필요하다.",
+      "source": "HebrewStrong H8387·H7887; OSHB Josh 16:6"
+    }
+  ],
+  "relation_replacements": [],
+  "meaning_approvals": [],
+  "supersedes": []
+}
