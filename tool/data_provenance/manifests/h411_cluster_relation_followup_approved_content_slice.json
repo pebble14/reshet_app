@@ -1,0 +1,91 @@
+{
+  "format_version": 5,
+  "batch_id": "RESHET-EC-H411-CLUSTER-RELATION-FOLLOWUP-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/relation_review_20261207/00_user_approval.json",
+    "document_sha256": "da71d32ae10b0abee813b385882c9da34dc991f55e5673439a6fe3a92e162597"
+  },
+  "target": {
+    "expected_work_sha256": "7a1b65fcfd6ebf199d57a2de5f1cb8b4f28d18fc3a0b04cba8ebdb3e14a6d9c5",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [],
+  "word_note_replacements": [],
+  "relation_creates": [
+    {
+      "word_id_1": "H0411_0000",
+      "word_id_2": "H0428_0000",
+      "category_code": "morphological",
+      "relation_type": "variant",
+      "status_code": "asserted",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "히브리어의 복수 지시어로 형태와 지시 기능이 대응한다. Strong은 H0428을 장형으로 보고 BDB와 Gesenius의 분석은 역사적 형성 및 발음의 확정을 유보할 근거가 된다.",
+      "source": "HebrewStrong H0411·H0428; BDB; Gesenius §136"
+    },
+    {
+      "word_id_1": "H0411_0000",
+      "word_id_2": "H0412_0000",
+      "category_code": "etymological",
+      "relation_type": "root_shared",
+      "status_code": "asserted",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "히브리어 H0411과 아람어 H0412는 복수 지시 기능과 형태에서 대응한다. Strong의 대응 설명을 기록하며 역사적 차용 방향은 미확정이다.",
+      "source": "HebrewStrong H0412; OSHB Ezra 5:15"
+    },
+    {
+      "word_id_1": "H0428_0000",
+      "word_id_2": "H0429_0000",
+      "category_code": "etymological",
+      "relation_type": "root_shared",
+      "status_code": "asserted",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "히브리어 H0428과 아람어 H0429는 복수 지시 형태와 기능이 대응한다. 아람어 방언 자료를 고려하면 직접 차용 방향에는 추가 근거가 필요하다.",
+      "source": "HebrewStrong H0429; BDB H0429; OSHB Jer 10:11"
+    },
+    {
+      "word_id_1": "H0412_0000",
+      "word_id_2": "H0459_0000",
+      "category_code": "morphological",
+      "relation_type": "variant",
+      "status_code": "asserted",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "Strong은 H0459를 H0412의 장형으로 설명한다. 두 어휘는 아람어 근칭 복수 지시 계열에서 대응하며 역사적 형성 순서는 미확정이다.",
+      "source": "HebrewStrong H0459; BDB H0459; Alger F. Johns Lesson IV §1"
+    },
+    {
+      "word_id_1": "H0412_0000",
+      "word_id_2": "H0431_0000",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "hypothesized",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "Strong은 H0431에 H0412에서 확장되었다는 추정 풀이를 제시한다. BDB는 어원이 불확실하며 H0718과 이형일 수 있다고 본다. 방향은 Strong 가설 안에서의 방향이다.",
+      "source": "HebrewStrong H0431; BDB H0431"
+    },
+    {
+      "word_id_1": "H0431_0000",
+      "word_id_2": "H0718_0000",
+      "category_code": "morphological",
+      "relation_type": "variant",
+      "status_code": "hypothesized",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "두 아람어 감탄사는 주의를 끄는 제시 기능을 공유한다. Strong은 아마 동계일 것으로, BDB는 이형일 수 있다고 본다. 형성 과정과 자음 변화의 방향은 미확정이다.",
+      "source": "HebrewStrong H0718; BDB H0431·H0718"
+    }
+  ],
+  "relation_replacements": [],
+  "meaning_approvals": [],
+  "supersedes": []
+}
