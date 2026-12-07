@@ -1,0 +1,31 @@
+{
+  "format_version": 5,
+  "batch_id": "RESHET-EC-H519-CLUSTER-RELATION-FOLLOWUP-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/relation_review_20261207/00_user_approval.json",
+    "document_sha256": "da71d32ae10b0abee813b385882c9da34dc991f55e5673439a6fe3a92e162597"
+  },
+  "target": {
+    "expected_work_sha256": "1f898efd8f0319c3012bc3c4594e60e90fe17daec9edbb65d6f87860cf5b0798",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [],
+  "word_note_replacements": [],
+  "relation_creates": [
+    {
+      "word_id_1": "H0519_0000",
+      "word_id_2": "H8198_0000",
+      "category_code": "semantic",
+      "relation_type": "similar",
+      "status_code": "asserted",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "두 어휘 모두 여종을 가리킨다. 창 16:1·21:10의 하갈, 창 30:3·4의 빌하 및 삼하 14:15의 드고아 여인 발화에서 두 표현이 교차한다. 문맥별 쓰임 차이가 있다.",
+      "source": "BDB H0519; OSHB Gen 16:1, 21:10, 30:3–4; 2 Sam 14:15"
+    }
+  ],
+  "relation_replacements": [],
+  "meaning_approvals": [],
+  "supersedes": []
+}
