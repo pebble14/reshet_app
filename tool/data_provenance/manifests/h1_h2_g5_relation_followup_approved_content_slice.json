@@ -1,0 +1,57 @@
+{
+  "format_version": 5,
+  "batch_id": "RESHET-EC-H1-H2-G5-RELATION-FOLLOWUP-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/relation_review_20261207/00_user_approval.json",
+    "document_sha256": "da71d32ae10b0abee813b385882c9da34dc991f55e5673439a6fe3a92e162597"
+  },
+  "target": {
+    "expected_work_sha256": "47732a7be85338191887a630657e69b11c31e03b6cea9a48aa2611505fc6c4ab",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [],
+  "word_note_replacements": [],
+  "relation_creates": [
+    {
+      "word_id_1": "G0005_0000",
+      "word_id_2": "H0002_0000",
+      "category_code": "etymological",
+      "relation_type": "borrowed_from",
+      "status_code": "asserted",
+      "direction_code": "w2_to_w1",
+      "description": null,
+      "relation_group_id": null,
+      "note": "헬라어 ἀββά는 아람어의 아버지 호칭을 옮긴 말이다. 막 14:36, 롬 8:15, 갈 4:6에서 그리스어 ‘아버지’와 함께 쓰인다.",
+      "source": "Greek Strong G0005; TAGNT Mark 14:36, Rom 8:15, Gal 4:6"
+    }
+  ],
+  "relation_replacements": [
+    {
+      "relation_id": 1,
+      "word_id_1": "H0001_0000",
+      "word_id_2": "H0002_0000",
+      "before": {
+        "category_code": "etymological",
+        "relation_type": "root_shared",
+        "status_code": "inferred",
+        "direction_code": "undirected",
+        "description": null,
+        "relation_group_id": null,
+        "note": "",
+        "source": "WORD_TABLE.관련1"
+      },
+      "after": {
+        "category_code": "etymological",
+        "relation_type": "root_shared",
+        "status_code": "asserted",
+        "direction_code": "undirected",
+        "description": null,
+        "relation_group_id": null,
+        "note": "고정 Strong은 아람어 H0002를 히브리어 H0001에 대응시키며 두 어휘는 ‘아버지·조상’을 뜻한다. 공통 계통의 대응을 기록한다.",
+        "source": "HebrewStrong H0001·H0002"
+      }
+    }
+  ],
+  "meaning_approvals": [],
+  "supersedes": []
+}

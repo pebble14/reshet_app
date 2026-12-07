@@ -208,3 +208,9 @@ tool/data_provenance/manifests/h574_cluster_approved_content_slice.json text eol
 tool/data_provenance/manifests/h576_cluster_approved_content_slice.json text eol=lf
 tool/data_provenance/manifests/h578_cluster_approved_content_slice.json text eol=lf
 tool/data_provenance/manifests/h579_cluster_approved_content_slice.json text eol=lf
+tool/data_provenance/manifests/h1_h2_g5_relation_followup_approved_content_slice.json text eol=lf
+tool/data_provenance/manifests/h411_cluster_relation_followup_approved_content_slice.json text eol=lf
+tool/data_provenance/manifests/h519_cluster_relation_followup_approved_content_slice.json text eol=lf
+tool/data_provenance/manifests/h525_h527_relation_followup_approved_content_slice.json text eol=lf
+tool/data_provenance/manifests/h576_cluster_relation_followup_approved_content_slice.json text eol=lf
+tool/data_provenance/manifests/h578_h579_relation_followup_approved_content_slice.json text eol=lf

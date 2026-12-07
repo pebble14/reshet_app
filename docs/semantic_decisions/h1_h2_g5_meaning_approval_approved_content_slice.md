@@ -35,4 +35,8 @@ G5는 신약의 세 용례 모두 아람어 호격을 헬라어로 음역한 `Ab
 
 ## 남은 불확실성 및 재검토 조건
 
-H1 raw graph는 고유명사 생산성과 약한 비교 edge 때문에 closure가 미완료지만, CORE 세 단어의 1,225개 occurrence는 전량 검토되었다. 의미 승인은 충분하되 관계 제안은 별도 승인 대상으로 남는다. G5의 `아빠`는 별도 lexical sense라기보다 register·음역 이해를 돕는 병기라는 경계를 유지한다.
+H1 raw graph는 고유명사 생산성과 약한 비교 edge 때문에 closure가 미완료지만, CORE 세 단어의 1,225개 occurrence는 전량 검토되었다. 당시 적용은 뜻·비고의 범위를 따랐다. G5의 `아빠`는 별도 lexical sense라기보다 register·음역 이해를 돕는 병기라는 경계를 유지한다.
+
+## 후속 관계 승인
+
+2026-12-07에 권장 관계를 작업 DB에 반영했다. [H0001 후속 관계 결정](h1_h2_g5_relation_followup_approved_content_slice.md)

@@ -40,6 +40,7 @@
 
 | 결정 단위 | 대상 | 상태 | 복원 수준 | 결정/최초 적용일 | 기록 |
 |---|---|---|---|---|---|
+| H0001·H0002·G0005 아버지 호칭 관계 후속 승인 | 신규 1건·교체 1건 | active | 높음 | 2026-12-07 | [결정 기록](h1_h2_g5_relation_followup_approved_content_slice.md) |
 | H0579 닥치다와 기회 어휘군 | 3어휘 뜻·비고 (H0579·H8385 R2, H8387 R1) | active | 높음 | 2026-12-07 | [결정 기록](h579_cluster_approved_content_slice.md) |
 | H0578 탄식과 아니암 어휘군 | 4어휘 뜻·비고 (R1) | active | 높음 | 2026-12-07 | [결정 기록](h578_cluster_approved_content_slice.md) |
 | H0576 1인칭 대명사 어휘군 | 7어휘 뜻·비고 (R1) | active | 높음 | 2026-12-07 | [결정 기록](h576_cluster_approved_content_slice.md) |
