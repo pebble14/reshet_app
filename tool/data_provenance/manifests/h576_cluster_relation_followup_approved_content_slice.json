@@ -1,0 +1,103 @@
+{
+  "format_version": 5,
+  "batch_id": "RESHET-EC-H576-CLUSTER-RELATION-FOLLOWUP-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/relation_review_20261207/00_user_approval.json",
+    "document_sha256": "da71d32ae10b0abee813b385882c9da34dc991f55e5673439a6fe3a92e162597"
+  },
+  "target": {
+    "expected_work_sha256": "6a6b2f5558d7d5a6d41cb2f552734c7b31bdbe8b038ae13678d7d84a448d8034",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [],
+  "word_note_replacements": [],
+  "relation_creates": [
+    {
+      "word_id_1": "H0576_0000",
+      "word_id_2": "H0589_0000",
+      "category_code": "etymological",
+      "relation_type": "root_shared",
+      "status_code": "asserted",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "아람어 אֲנָא와 히브리어 אֲנִי는 공통 셈어의 1인칭 단수 독립대명사 계열이다. Strong은 두 어형을 직접 대응시키며 차용 방향은 미확정이다.",
+      "source": "HebrewStrong H0576·H0589; OSHB"
+    },
+    {
+      "word_id_1": "H0580_0000",
+      "word_id_2": "H0587_0000",
+      "category_code": "morphological",
+      "relation_type": "variant",
+      "status_code": "asserted",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "렘 42:6의 기록형 אנו를 같은 자리에서 אֲנַחְנוּ로 읽는다. 본문의 기록과 낭독 관계를 확인했으며 역사적 축약 과정은 미확정이다.",
+      "source": "HebrewStrong H0580; OSHB Jer 42:6 Ketiv/Qere"
+    },
+    {
+      "word_id_1": "H0586_0000",
+      "word_id_2": "H0587_0000",
+      "category_code": "etymological",
+      "relation_type": "root_shared",
+      "status_code": "asserted",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "아람어의 אֲנַחְנָא와 히브리어 אֲנַחְנוּ는 같은 셈어 1인칭 복수 독립대명사 계열의 대응형이다. 역사적 차용 방향은 미확정이다.",
+      "source": "HebrewStrong H0586·H0587; OSHB Ezra 5:11"
+    },
+    {
+      "word_id_1": "H0587_0000",
+      "word_id_2": "H5168_0000",
+      "category_code": "morphological",
+      "relation_type": "variant",
+      "status_code": "asserted",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "창 42:11에서 같은 화자 집단을 가리키는 אֲנַחְנוּ와 נַחְנוּ가 한 발화에 쓰인다. 축약과 유추라는 두 형성 설명이 있다.",
+      "source": "HebrewStrong H5168; OSHB Gen 42:11; BDB; Joüon–Muraoka"
+    },
+    {
+      "word_id_1": "H0589_0000",
+      "word_id_2": "H0595_0000",
+      "category_code": "morphological",
+      "relation_type": "variant",
+      "status_code": "asserted",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "히브리어 אֲנִי와 אָנֹכִי는 동시대에 쓰인 1인칭 단수 독립형이다. 창 27:19·24에서 같은 화자가 두 형태를 쓴다. 비교 셈어에서 확인되는 형태 병행과 역사적 형태 선후는 구별한다.",
+      "source": "HebrewStrong H0589·H0595; OSHB Gen 27:19,24"
+    },
+    {
+      "word_id_1": "G1473_0000",
+      "word_id_2": "H0576_0000",
+      "category_code": "translation",
+      "relation_type": "literal_translation",
+      "status_code": "asserted",
+      "direction_code": "w2_to_w1",
+      "description": null,
+      "relation_group_id": null,
+      "note": "칠십인역 스 6:12·7:21, 단 7:15·28에서 성경 아람어 1인칭 단수 독립대명사를 ἐγώ로 옮긴다. 단 2:8의 Old Greek은 1인칭 동사 활용으로 주어를 나타내며 테오도티온은 ἐγώ를 명시한다.",
+      "source": "LXXStp; Rahlfs–Hanhart Ezra 6–7; Daniel Old Greek and Theodotion"
+    },
+    {
+      "word_id_1": "G2249_0000",
+      "word_id_2": "H0586_0000",
+      "category_code": "translation",
+      "relation_type": "literal_translation",
+      "status_code": "asserted",
+      "direction_code": "w2_to_w1",
+      "description": null,
+      "relation_group_id": null,
+      "note": "스 4:16·5:11과 단 3:16의 대응 절에서 1인칭 복수 독립대명사를 ἡμεῖς로 옮긴다. 전통 Strong 표제의 대응이며 TAGNT에서는 이 형태를 인칭·수와 함께 별도 표지한다.",
+      "source": "LXXStp; Rahlfs–Hanhart Ezra 4–5; Daniel 3; Greek Strong G2249; TAGNT"
+    }
+  ],
+  "relation_replacements": [],
+  "meaning_approvals": [],
+  "supersedes": []
+}

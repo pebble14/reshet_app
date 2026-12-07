@@ -40,6 +40,7 @@
 
 | 결정 단위 | 대상 | 상태 | 복원 수준 | 결정/최초 적용일 | 기록 |
 |---|---|---|---|---|---|
+| H0576 1인칭 대명사 관계 후속 승인 | 신규 7건 | active | 높음 | 2026-12-07 | [결정 기록](h576_cluster_relation_followup_approved_content_slice.md) |
 | H0525·H0527 동형 표제와 관련 어휘군 관계 후속 승인 | 신규 17건·교체 11건 | active | 높음 | 2026-12-07 | [결정 기록](h525_h527_relation_followup_approved_content_slice.md) |
 | H0519·H8198 여종 관계 후속 승인 | 신규 1건 | active | 높음 | 2026-12-07 | [결정 기록](h519_cluster_relation_followup_approved_content_slice.md) |
 | H0411 지시어·제시 감탄사 관계 후속 승인 | 신규 6건 | active | 높음 | 2026-12-07 | [결정 기록](h411_cluster_relation_followup_approved_content_slice.md) |

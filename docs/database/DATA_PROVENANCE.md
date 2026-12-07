@@ -2142,3 +2142,7 @@ H0579·H8385 R2, H8387 R1의 뜻 교체 3건, 기존 뜻 승인 0건, 비고 3�
 ### H0525·H0527 동형 표제와 관련 어휘군 권장 관계 후속 반영 (2026-12-07)
 
 관계 적용은 신규 17건·교체 11건이며 이력 그룹 `1796605530283397`의 28행을 확인했다. 작업 DB SHA-256은 `c690c59c134b1ae364466222184913b77ded8c79c5c595fd9eee1f3f5c7cab43`에서 `6a6b2f5558d7d5a6d41cb2f552734c7b31bdbe8b038ae13678d7d84a448d8034`으로 바뀌었다. 공식 모의 적용·되돌리기와 공식 스냅숏·비대상 행·시드 DB 대조를 통과했다. 게시 명세에는 승인 증거를 가리키는 저장소 상대 경로를 기록했다. 적용 당시 명세 SHA-256은 `f6b17dc270fe3ccc090fca84330e6e9ca6efeca4ab13af34f489cc52d95eaf56`이다. [승인 매니페스트](../../tool/data_provenance/manifests/h525_h527_relation_followup_approved_content_slice.json) · [결정 기록](../semantic_decisions/h525_h527_relation_followup_approved_content_slice.md)
+
+### H0576 1인칭 대명사 권장 관계 후속 반영 (2026-12-07)
+
+관계 적용은 신규 7건이며 이력 그룹 `1796605549020076`의 7행을 확인했다. 작업 DB SHA-256은 `6a6b2f5558d7d5a6d41cb2f552734c7b31bdbe8b038ae13678d7d84a448d8034`에서 `7cf12548047e1063918ac3d68e80412772731642a68c20365854167e39cb7511`으로 바뀌었다. 공식 모의 적용·되돌리기와 공식 스냅숏·비대상 행·시드 DB 대조를 통과했다. 게시 명세에는 승인 증거를 가리키는 저장소 상대 경로를 기록했다. 적용 당시 명세 SHA-256은 `4539b0d176eaac208b6291b5f8273d43f65204be9d6f7cc6e291c1c48ac76334`이다. [승인 매니페스트](../../tool/data_provenance/manifests/h576_cluster_relation_followup_approved_content_slice.json) · [결정 기록](../semantic_decisions/h576_cluster_relation_followup_approved_content_slice.md)
