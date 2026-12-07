@@ -1,0 +1,143 @@
+{
+  "format_version": 5,
+  "batch_id": "RESHET-EC-H0576-CLUSTER-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/h576_h579_approval_20261207/00_user_approval.json",
+    "document_sha256": "a3f51daa904422d765ceaef86febc7ad10dc52a2ca5135fcafa68f9576ddad6a"
+  },
+  "target": {
+    "expected_work_sha256": "ed7c37eef3e3732f7795c648abb2af7943973f635b1f088303175d19312db4a9",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [
+    {
+      "word_id": "H0586_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "우리(we)"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "우리"
+        }
+      ]
+    },
+    {
+      "word_id": "H0587_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "우리(we)"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "우리"
+        }
+      ]
+    },
+    {
+      "word_id": "H0595_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "나 (1인칭대명사)"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "나"
+        }
+      ]
+    },
+    {
+      "word_id": "H5168_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "우리들"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "우리"
+        }
+      ]
+    }
+  ],
+  "word_note_replacements": [
+    {
+      "word_id": "H0576_0000",
+      "before": null,
+      "after": "성경 아람어의 1인칭 단수 독립대명사다. 주어를 밝히거나 이름을 곁들여 화자를 드러내고, 단 2:30처럼 화제를 제시하기도 한다. Strong 표제는 אֲנָא이고 OSHB 본문에는 אֲנָה가 쓰인다. 히브리어 대응형은 אֲנִי(H0589)다."
+    },
+    {
+      "word_id": "H0580_0000",
+      "before": null,
+      "after": "렘 42:6의 기록형 אנו에 쓰인 히브리어 1인칭 복수 독립대명사다. 같은 자리를 읽을 때는 אֲנַחְנוּ(H0587)로 읽는다. Strong은 H0587의 축약으로 설명한다."
+    },
+    {
+      "word_id": "H0586_0000",
+      "before": null,
+      "after": "성경 아람어의 1인칭 복수 독립대명사다. 본문에는 אֲנַחְנָא와 אֲנַחְנָה가 쓰인다. 히브리어 대응형은 אֲנַחְנוּ(H0587)다."
+    },
+    {
+      "word_id": "H0587_0000",
+      "before": null,
+      "after": "히브리어의 1인칭 복수 독립대명사다. 주어나 화제를 밝혀 주고, 신 5:3처럼 앞서 나온 인칭 표현을 다시 강조한다. 문맥에 따라 청자를 포함하기도 한다. 히브리어 אֲנוּ(H0580)·נַחְנוּ(H5168) 및 아람어 אֲנַחְנָא(H0586)와 대응한다. Strong은 אָנֹכִי(H0595)와의 파생 관계를 추정한다."
+    },
+    {
+      "word_id": "H0589_0000",
+      "before": null,
+      "after": "히브리어의 1인칭 단수 독립대명사다. אָנֹכִי(H0595)와 기본 뜻을 공유한다. 주어나 화제를 밝히며, 창 27:24처럼 단독으로 대답하거나 창 27:34처럼 앞선 인칭 표현을 강조하기도 한다. Strong은 H0595에서 축약됐다고 설명하며, 비교 셈어 자료는 서로 병행하는 어형을 보여 준다."
+    },
+    {
+      "word_id": "H0595_0000",
+      "before": null,
+      "after": "히브리어의 1인칭 단수 독립대명사다. אֲנִי(H0589)와 기본 뜻을 공유한다. 신원 확인과 주어·화제 강조 등에 쓰이며, 창 27:19·24와 삼하 20:17은 같은 화자가 두 형태를 쓴 예다. 두 형태의 책별·문체별 분포에는 차이가 있다."
+    },
+    {
+      "word_id": "H5168_0000",
+      "before": null,
+      "after": "히브리어의 1인칭 복수 독립대명사다. 창 42:11에서 אֲנַחְנוּ(H0587)와 같은 발화에 쓰인다. 삼하 17:12의 같은 철자는 ‘내려앉다’라는 동사 נוּחַ(H5117)의 활용형이다."
+    }
+  ],
+  "relation_creates": [],
+  "relation_replacements": [],
+  "meaning_approvals": [
+    {
+      "word_id": "H0576_0000",
+      "meanings": [
+        {
+          "seq": 1,
+          "meaning": "나"
+        }
+      ]
+    },
+    {
+      "word_id": "H0580_0000",
+      "meanings": [
+        {
+          "seq": 1,
+          "meaning": "우리"
+        }
+      ]
+    },
+    {
+      "word_id": "H0589_0000",
+      "meanings": [
+        {
+          "seq": 1,
+          "meaning": "나"
+        }
+      ]
+    }
+  ],
+  "supersedes": []
+}

@@ -40,6 +40,7 @@
 
 | 결정 단위 | 대상 | 상태 | 복원 수준 | 결정/최초 적용일 | 기록 |
 |---|---|---|---|---|---|
+| H0576 1인칭 대명사 어휘군 | 7어휘 뜻·비고 (R1) | active | 높음 | 2026-12-07 | [결정 기록](h576_cluster_approved_content_slice.md) |
 | H0574 에므타니와 허리 어휘군 | R1 2어휘·비고 2건·신규 관계 2건 | active | 높음 | 2026-12-06 | [결정 기록](h574_cluster_approved_content_slice.md) |
 | H0572 자루와 펼침 어휘군 | R1 2어휘·비고 2건·신규 관계 1건 | active | 높음 | 2026-12-06 | [결정 기록](h572_cluster_approved_content_slice.md) |
 | H0570 에메쉬 시간 부사 | R3 1어휘·비고 1건·신규 관계 1건 | active | 높음 | 2026-12-06 | [결정 기록](h570_cluster_approved_content_slice.md) |
