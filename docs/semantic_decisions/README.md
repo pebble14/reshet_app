@@ -40,6 +40,7 @@
 
 | 결정 단위 | 대상 | 상태 | 복원 수준 | 결정/최초 적용일 | 기록 |
 |---|---|---|---|---|---|
+| H0525·H0527 동형 표제와 관련 어휘군 관계 후속 승인 | 신규 17건·교체 11건 | active | 높음 | 2026-12-07 | [결정 기록](h525_h527_relation_followup_approved_content_slice.md) |
 | H0519·H8198 여종 관계 후속 승인 | 신규 1건 | active | 높음 | 2026-12-07 | [결정 기록](h519_cluster_relation_followup_approved_content_slice.md) |
 | H0411 지시어·제시 감탄사 관계 후속 승인 | 신규 6건 | active | 높음 | 2026-12-07 | [결정 기록](h411_cluster_relation_followup_approved_content_slice.md) |
 | H0001·H0002·G0005 아버지 호칭 관계 후속 승인 | 신규 1건·교체 1건 | active | 높음 | 2026-12-07 | [결정 기록](h1_h2_g5_relation_followup_approved_content_slice.md) |

@@ -1,0 +1,499 @@
+{
+  "format_version": 5,
+  "batch_id": "RESHET-EC-H525-H527-RELATION-FOLLOWUP-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/relation_review_20261207/00_user_approval.json",
+    "document_sha256": "da71d32ae10b0abee813b385882c9da34dc991f55e5673439a6fe3a92e162597"
+  },
+  "target": {
+    "expected_work_sha256": "c690c59c134b1ae364466222184913b77ded8c79c5c595fd9eee1f3f5c7cab43",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [],
+  "word_note_replacements": [],
+  "relation_creates": [
+    {
+      "word_id_1": "H0526_0000",
+      "word_id_2": "H0532_0000",
+      "category_code": "morphological",
+      "relation_type": "variant",
+      "status_code": "asserted",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "스 2:57과 느 7:59의 대응 목록에서 같은 집안 이름이 아미와 아몬으로 나온다. Strong은 H0532를 H0526의 축약형으로 설명한다.",
+      "source": "HebrewStrong H0532; OSHB Ezra 2:57, Neh 7:59"
+    },
+    {
+      "word_id_1": "H0541_0000",
+      "word_id_2": "H3225_0000",
+      "category_code": "etymological",
+      "relation_type": "root_shared",
+      "status_code": "asserted",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "오른쪽을 가리키는 H0541의 구절과 H3225의 손·방향 어휘가 형태와 뜻에서 대응한다. Strong은 명사에서의 형성을, BDB는 동사 계열의 분석을 제시한다. 직접 형성 방향은 유보한다.",
+      "source": "HebrewStrong H0541; BDB H0541; OSHB Isa 30:21"
+    },
+    {
+      "word_id_1": "H0551_0000",
+      "word_id_2": "H0552_0000",
+      "category_code": "morphological",
+      "relation_type": "variant",
+      "status_code": "asserted",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "Strong은 H0552를 H0551의 철자 변이로 설명한다. 참됨을 묻거나 강조하는 범위가 이어지며 H0552에는 의문문 용법이 나타난다.",
+      "source": "HebrewStrong H0552·H0551; OSHB H0552 occurrences"
+    },
+    {
+      "word_id_1": "H0539_0000",
+      "word_id_2": "H0571_0000",
+      "category_code": "etymological",
+      "relation_type": "root_shared",
+      "status_code": "hypothesized",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "Strong은 H0571이 H0539에서 축약되었다고 풀이한다. 참됨·신실함의 어휘 연결을 가설로 기록하고 형성의 방향은 고정하지 않는다.",
+      "source": "HebrewStrong H0571·H0539; OSHB H0571 occurrences"
+    },
+    {
+      "word_id_1": "H0571_0000",
+      "word_id_2": "H0573_0000",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "hypothesized",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "Strong은 요나의 아버지 아밋대의 이름을 H0571 ‘진실·신실’에서 풀이한다. 왕하 14:25와 욘 1:1은 인물과 표기를 확인하는 근거다.",
+      "source": "HebrewStrong H0573·H0571; OSHB 2 Kgs 14:25, Jonah 1:1"
+    },
+    {
+      "word_id_1": "H0527_0000",
+      "word_id_2": "H1995_0000",
+      "category_code": "morphological",
+      "relation_type": "variant",
+      "status_code": "hypothesized",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "렘 52:15의 H0527은 왕하 25:11의 평행 목록에서 H1995 ‘무리’와 같은 자리에 놓인다. Strong은 이형으로 풀이하며, H0527을 ‘장인들’로 읽는 경쟁 독법이 남아 있다.",
+      "source": "HebrewStrong H0527; OSHB Jer 52:15, 2 Kgs 25:11; BDB"
+    },
+    {
+      "word_id_1": "H1993_0000",
+      "word_id_2": "H1998_0000",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "Strong은 H1998을 같은 자음 어간의 H1993에서 형성된 명사로 설명한다. 사 14:11의 현악기 소리와 사 16:11의 현악기 비유가 발성·소리 용법을 보여 준다.",
+      "source": "HebrewStrong H1998; OSHB Isa 14:11, 16:11"
+    },
+    {
+      "word_id_1": "H1174_0000",
+      "word_id_2": "H1995_0000",
+      "category_code": "morphological",
+      "relation_type": "compound",
+      "status_code": "asserted",
+      "direction_code": "w2_to_w1",
+      "description": null,
+      "relation_group_id": null,
+      "note": "아 8:11의 지명 바알하몬의 둘째 요소에 H1995 ‘무리’의 이름형이 보인다.",
+      "source": "HebrewStrong H1174; OSHB Song 8:11"
+    },
+    {
+      "word_id_1": "H1167_0000",
+      "word_id_2": "H1174_0000",
+      "category_code": "morphological",
+      "relation_type": "compound",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "아 8:11의 지명 바알하몬의 첫째 요소는 H1167 바알이다.",
+      "source": "HebrewStrong H1174; OSHB Song 8:11"
+    },
+    {
+      "word_id_1": "H1995_0000",
+      "word_id_2": "H1996_0000",
+      "category_code": "morphological",
+      "relation_type": "compound",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "겔 39:11·15의 골짜기 이름 하몬곡에서 첫째 요소는 군대와 무리를 가리키는 H1995 ‘무리’다.",
+      "source": "HebrewStrong H1996; OSHB Ezek 39:11,15"
+    },
+    {
+      "word_id_1": "H1463_0000",
+      "word_id_2": "H1996_0000",
+      "category_code": "morphological",
+      "relation_type": "compound",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "겔 39:11·15의 골짜기 이름 하몬곡에서 둘째 요소는 H1463 곡이다.",
+      "source": "HebrewStrong H1996; OSHB Ezek 39:11,15"
+    },
+    {
+      "word_id_1": "H1995_0000",
+      "word_id_2": "H1997_0000",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "Strong은 겔 39:16의 성읍명 하모나를 H1995 ‘무리’의 여성형으로 분석한다. 실제 명명 순서는 미확정이다.",
+      "source": "HebrewStrong H1997; OSHB Ezek 39:16"
+    },
+    {
+      "word_id_1": "H1996_0000",
+      "word_id_2": "H1997_0000",
+      "category_code": "unspecified",
+      "relation_type": "related",
+      "status_code": "asserted",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "겔 39:11·15–16의 같은 매장 이야기에 나오는 두 이름이다. H1996 하몬곡은 골짜기, H1997 하모나는 성읍을 가리킨다.",
+      "source": "HebrewStrong H1997; OSHB Ezek 39:11,15–16"
+    },
+    {
+      "word_id_1": "H1949_0000",
+      "word_id_2": "H1993_0000",
+      "category_code": "semantic",
+      "relation_type": "similar",
+      "status_code": "asserted",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "왕상 1:41·45에서 두 동사는 같은 성읍의 요란함을 표현하며 시 55:3·18은 탄식 문맥을 공유한다. 유사 관계는 이 용법의 공통점에 한정한다.",
+      "source": "HebrewStrong H1993·H1949; OSHB 1 Kgs 1:41,45; Ps 55:3,18"
+    },
+    {
+      "word_id_1": "H1949_0000",
+      "word_id_2": "H4103_0000",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "description": null,
+      "relation_group_id": null,
+      "note": "Strong은 ‘혼란’ 명사 H4103을 H1949에서 형성된 것으로 풀이한다. 신 7:23에서 이 명사와 함께 쓰인 동사는 H2000이다.",
+      "source": "HebrewStrong H4103; OSHB Deut 7:23"
+    },
+    {
+      "word_id_1": "H1950_0000",
+      "word_id_2": "H2000_0000",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "hypothesized",
+      "direction_code": "w2_to_w1",
+      "description": null,
+      "relation_group_id": null,
+      "note": "Strong은 호맘이라는 이름을 H2000에서 풀이한다. 대상 1:39는 인물과 이름형을 확인할 근거이며 작명 어원은 가설로 둔다.",
+      "source": "HebrewStrong H1950; OSHB 1 Chr 1:39"
+    },
+    {
+      "word_id_1": "H1950_0000",
+      "word_id_2": "H1967_0000",
+      "category_code": "morphological",
+      "relation_type": "variant",
+      "status_code": "asserted",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "창 36:22와 대상 1:39의 호리 계보에서 로단의 아들과 딤나의 관련 목록이 대응한다. 같은 인물의 이름이 호맘과 헤맘으로 전해진다.",
+      "source": "HebrewStrong H1950·H1967; OSHB Gen 36:22, 1 Chr 1:39"
+    }
+  ],
+  "relation_replacements": [
+    {
+      "relation_id": 3157,
+      "word_id_1": "G0300_0000",
+      "word_id_2": "H0526_0000",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "related",
+        "status_code": "inferred",
+        "direction_code": "unknown",
+        "description": null,
+        "relation_group_id": null,
+        "note": null,
+        "source": "WORD_TABLE.관련1"
+      },
+      "after": {
+        "category_code": "transliteration",
+        "relation_type": "direct_transliteration",
+        "status_code": "asserted",
+        "direction_code": "w2_to_w1",
+        "description": null,
+        "relation_group_id": null,
+        "note": "마 1:10의 Ἀμών 독법은 유다 왕 아몬의 히브리어 이름을 그리스어로 옮긴 것이다. 이 관계는 마태의 해당 본문 전승과 유다 왕에게 적용한다.",
+        "source": "Greek Strong G0300; Matt 1:10 Ἀμών variant; 2 Kgs 21:18"
+      }
+    },
+    {
+      "relation_id": 358,
+      "word_id_1": "H0529_0000",
+      "word_id_2": "H0539_0000",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "related",
+        "status_code": "inferred",
+        "direction_code": "unknown",
+        "description": null,
+        "relation_group_id": null,
+        "note": null,
+        "source": "WORD_TABLE.관련1"
+      },
+      "after": {
+        "category_code": "morphological",
+        "relation_type": "derived",
+        "status_code": "asserted",
+        "direction_code": "w2_to_w1",
+        "description": null,
+        "relation_group_id": null,
+        "note": "Strong은 H0529를 H0539에서 파생된 명사로 설명한다. 신뢰·신실의 범위가 두 어휘에 이어진다.",
+        "source": "HebrewStrong H0529·H0539; OSHB H0529 occurrences"
+      }
+    },
+    {
+      "relation_id": 359,
+      "word_id_1": "H0529_0000",
+      "word_id_2": "H0530_0000",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "related",
+        "status_code": "inferred",
+        "direction_code": "unknown",
+        "description": null,
+        "relation_group_id": null,
+        "note": null,
+        "source": "WORD_TABLE.관련1"
+      },
+      "after": {
+        "category_code": "morphological",
+        "relation_type": "derived",
+        "status_code": "asserted",
+        "direction_code": "w1_to_w2",
+        "description": null,
+        "relation_group_id": null,
+        "note": "Strong은 H0530을 H0529의 여성형으로 설명한다. 두 명사는 신실의 의미를 공유하며 H0530에는 굳건함의 용법도 있다.",
+        "source": "HebrewStrong H0530·H0529; OSHB Exod 17:12, Isa 33:6"
+      }
+    },
+    {
+      "relation_id": 361,
+      "word_id_1": "H0539_0000",
+      "word_id_2": "H0540_0000",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "related",
+        "status_code": "inferred",
+        "direction_code": "unknown",
+        "description": null,
+        "relation_group_id": null,
+        "note": null,
+        "source": "WORD_TABLE.관련1"
+      },
+      "after": {
+        "category_code": "etymological",
+        "relation_type": "root_shared",
+        "status_code": "asserted",
+        "direction_code": "undirected",
+        "description": null,
+        "relation_group_id": null,
+        "note": "Strong은 아람어 H0540을 히브리어 H0539에 대응시킨다. 단 6장의 믿음과 신실의 문맥이 공통 어근 범위를 지지한다. 차용 방향은 미확정이다.",
+        "source": "HebrewStrong H0540; OSHB Dan 6"
+      }
+    },
+    {
+      "relation_id": 354,
+      "word_id_1": "H0539_0000",
+      "word_id_2": "H0543_0000",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "related",
+        "status_code": "inferred",
+        "direction_code": "unknown",
+        "description": null,
+        "relation_group_id": null,
+        "note": null,
+        "source": "WORD_TABLE.관련1"
+      },
+      "after": {
+        "category_code": "morphological",
+        "relation_type": "derived",
+        "status_code": "asserted",
+        "direction_code": "w1_to_w2",
+        "description": null,
+        "relation_group_id": null,
+        "note": "Strong은 H0543을 H0539에서 형성된 확언 표현으로 설명한다. ‘아멘’은 받아들이고 확언하는 문맥에서 신뢰와 참됨에 이어진다.",
+        "source": "HebrewStrong H0543·H0539; OSHB H0543 occurrences"
+      }
+    },
+    {
+      "relation_id": 362,
+      "word_id_1": "H0539_0000",
+      "word_id_2": "H0544_0000",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "related",
+        "status_code": "inferred",
+        "direction_code": "unknown",
+        "description": null,
+        "relation_group_id": null,
+        "note": null,
+        "source": "WORD_TABLE.관련1"
+      },
+      "after": {
+        "category_code": "morphological",
+        "relation_type": "derived",
+        "status_code": "asserted",
+        "direction_code": "w1_to_w2",
+        "description": null,
+        "relation_group_id": null,
+        "note": "Strong은 참됨을 가리키는 H0544를 H0539에서 파생된 형식으로 설명한다. 자음 어근과 신뢰·참됨의 용법이 대응한다.",
+        "source": "HebrewStrong H0544·H0539; OSHB H0544 occurrences"
+      }
+    },
+    {
+      "relation_id": 353,
+      "word_id_1": "G0281_0000",
+      "word_id_2": "H0543_0000",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "related",
+        "status_code": "inferred",
+        "direction_code": "unknown",
+        "description": null,
+        "relation_group_id": null,
+        "note": null,
+        "source": "WORD_TABLE.관련1"
+      },
+      "after": {
+        "category_code": "transliteration",
+        "relation_type": "direct_transliteration",
+        "status_code": "asserted",
+        "direction_code": "w2_to_w1",
+        "description": null,
+        "relation_group_id": null,
+        "note": "그리스어 ἀμήν은 히브리어 אָמֵן의 음역이다. 유대교·기독교의 응답과 확언 전승이 이어지며 그리스어에서는 발화 첫머리의 강조에도 쓰인다.",
+        "source": "HebrewStrong H0543; Greek Strong G0281; TAGNT G0281"
+      }
+    },
+    {
+      "relation_id": 364,
+      "word_id_1": "H0544_0000",
+      "word_id_2": "H0546_0000",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "related",
+        "status_code": "inferred",
+        "direction_code": "unknown",
+        "description": null,
+        "relation_group_id": null,
+        "note": null,
+        "source": "WORD_TABLE.관련1"
+      },
+      "after": {
+        "category_code": "morphological",
+        "relation_type": "derived",
+        "status_code": "hypothesized",
+        "direction_code": "w1_to_w2",
+        "description": null,
+        "relation_group_id": null,
+        "note": "Strong은 H0546을 H0544의 여성형으로 보며 참됨이 부사적 강조로 이어진다고 풀이한다. 본문의 부사 기능을 확인했고 직접 형성은 가설로 둔다.",
+        "source": "HebrewStrong H0546·H0544; OSHB H0546 occurrences"
+      }
+    },
+    {
+      "relation_id": 368,
+      "word_id_1": "H0539_0000",
+      "word_id_2": "H0550_0000",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "related",
+        "status_code": "inferred",
+        "direction_code": "unknown",
+        "description": null,
+        "relation_group_id": null,
+        "note": null,
+        "source": "WORD_TABLE.관련1"
+      },
+      "after": {
+        "category_code": "morphological",
+        "relation_type": "derived",
+        "status_code": "hypothesized",
+        "direction_code": "w1_to_w2",
+        "description": null,
+        "relation_group_id": null,
+        "note": "Strong은 인명 아므논을 H0539와 연결해 신실하다는 이름 풀이를 제시한다. 이 근거는 작명 가설이며 본문의 인물 식별은 그 이름의 어원과 구별한다.",
+        "source": "HebrewStrong H0550·H0539; OSHB H0550 occurrences"
+      }
+    },
+    {
+      "relation_id": 5350,
+      "word_id_1": "H1993_0000",
+      "word_id_2": "H1995_0000",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "related",
+        "status_code": "inferred",
+        "direction_code": "unknown",
+        "description": null,
+        "relation_group_id": null,
+        "note": null,
+        "source": "WORD_TABLE.관련1"
+      },
+      "after": {
+        "category_code": "morphological",
+        "relation_type": "derived",
+        "status_code": "asserted",
+        "direction_code": "w1_to_w2",
+        "description": null,
+        "relation_group_id": null,
+        "note": "Strong은 H1995를 H1993에서 파생된 명사로 설명한다. 사 17:12는 파도와 민족의 요란한 소리에 명사와 동사를 함께 사용한다.",
+        "source": "HebrewStrong H1995; OSHB Isa 17:12"
+      }
+    },
+    {
+      "relation_id": 355,
+      "word_id_1": "H0525_0000",
+      "word_id_2": "H0527_0000",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "related",
+        "status_code": "inferred",
+        "direction_code": "unknown",
+        "description": null,
+        "relation_group_id": null,
+        "note": null,
+        "source": "WORD_TABLE.관련1"
+      },
+      "after": {
+        "category_code": "unspecified",
+        "relation_type": "related",
+        "status_code": "hypothesized",
+        "direction_code": "undirected",
+        "description": null,
+        "relation_group_id": null,
+        "note": "잠 8:30의 H0525와 렘 52:15의 H0527은 철자가 같다. 렘 52:15를 ‘장인들’로 읽는 독법에 한하여 두 항목의 어휘적 연결이 제기된다. 왕하 25:11의 평행 구절은 ‘무리’ 독법을 지지한다.",
+        "source": "OSHB Prov 8:30, Jer 52:15, 2 Kgs 25:11; BDB H0525·H0527"
+      }
+    }
+  ],
+  "meaning_approvals": [],
+  "supersedes": []
+}
