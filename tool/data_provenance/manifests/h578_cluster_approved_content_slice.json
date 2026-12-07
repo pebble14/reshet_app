@@ -1,0 +1,95 @@
+{
+  "format_version": 5,
+  "batch_id": "RESHET-EC-H0578-CLUSTER-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/h576_h579_approval_20261207/00_user_approval.json",
+    "document_sha256": "a3f51daa904422d765ceaef86febc7ad10dc52a2ca5135fcafa68f9576ddad6a"
+  },
+  "target": {
+    "expected_work_sha256": "dda8028eb09e581cfaf729b67cf599dd76ce60c4850463bf59bfdcf8defaa0ee",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [
+    {
+      "word_id": "H0578_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "슬퍼하다, 탄식하다"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "탄식하다(歎息하다)"
+        }
+      ]
+    },
+    {
+      "word_id": "H0592_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "슬픔, 애통, 애곡"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "탄식(歎息)"
+        }
+      ]
+    },
+    {
+      "word_id": "H8386_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "슬픔, 애도"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "탄식(歎息)"
+        }
+      ]
+    }
+  ],
+  "word_note_replacements": [
+    {
+      "word_id": "H0578_0000",
+      "before": null,
+      "after": "재난이나 상실로 슬퍼하며 탄식하다. 사 3:26에서는 성문을 의인화하고, 사 19:8에서는 강의 재난을 겪는 어부들이 탄식한다. 두 절에서 אָבַל(H0056)과 병행한다. 두 어형은 본문에서 칼 복수 동사로 해석되며, 사전은 같은 철자의 H0579와의 관련 가능성을 제시한다."
+    },
+    {
+      "word_id": "H0592_0000",
+      "before": null,
+      "after": "재난에서 드러나는 탄식이다. 사 29:2와 애 2:5에서 תַּאֲנִיָּה(H8386) 다음에 나와, 비슷한 소리의 두 명사가 함께 비탄을 강조한다. 두 명사 사이의 세기 차이는 확보한 용례로 확정하기 어렵다."
+    },
+    {
+      "word_id": "H0593_0000",
+      "before": null,
+      "after": "대상 7:19에 나오는 스미다의 아들이다. 아니암은 한국어 성경 관용명과 교재식 근사가 일치하는 표기다. 아니-암으로 끝 요소 עָם을 드러낼 수 있다. Strong과 BDB는 H0578의 탄식과 H5971의 백성에 연결하고, 다른 사전은 앞 요소를 ‘나’, 뒤 요소를 친족으로 풀이하기도 한다. 이름 앞 요소의 정확한 기원과 이름 부여의 이유는 미확정이다."
+    },
+    {
+      "word_id": "H8386_0000",
+      "before": null,
+      "after": "재난에서 드러나는 탄식이다. 사 29:2와 애 2:5에서 אֲנִיָּה(H0592)와 짝을 이루며 두 명사의 비슷한 소리가 슬픔을 강조한다. Strong은 אָנָה(H0578)에서 파생된 형태로 풀이한다."
+    }
+  ],
+  "relation_creates": [],
+  "relation_replacements": [],
+  "meaning_approvals": [
+    {
+      "word_id": "H0593_0000",
+      "meanings": [
+        {
+          "seq": 1,
+          "meaning": "아니암 (인)"
+        }
+      ]
+    }
+  ],
+  "supersedes": []
+}

@@ -2118,3 +2118,7 @@ R2의 9개 표제에 뜻 11개, 비고 9건, 신규 관계 11건(ID 8675–8685)
 ### H0576 1인칭 대명사 어휘군 승인 반영 (2026-12-07)
 
 R1의 뜻 교체 4건, 기존 뜻 승인 3건, 비고 7건을 적용했다. 작업 DB 변경 이력 11행을 확인했다. [승인 매니페스트](../../tool/data_provenance/manifests/h576_cluster_approved_content_slice.json) · [결정 기록](../semantic_decisions/h576_cluster_approved_content_slice.md)
+
+### H0578 탄식과 아니암 어휘군 승인 반영 (2026-12-07)
+
+R1의 뜻 교체 3건, 기존 뜻 승인 1건, 비고 4건을 적용했다. 작업 DB 변경 이력 7행을 확인했다. [승인 매니페스트](../../tool/data_provenance/manifests/h578_cluster_approved_content_slice.json) · [결정 기록](../semantic_decisions/h578_cluster_approved_content_slice.md)
