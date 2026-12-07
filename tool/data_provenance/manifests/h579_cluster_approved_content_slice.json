@@ -1,0 +1,88 @@
+{
+  "format_version": 5,
+  "batch_id": "RESHET-EC-H0579-CLUSTER-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/h576_h579_approval_20261207/00_user_approval.json",
+    "document_sha256": "a3f51daa904422d765ceaef86febc7ad10dc52a2ca5135fcafa68f9576ddad6a"
+  },
+  "target": {
+    "expected_work_sha256": "ed2975df7bc2c4bf94d693c43845a878c322630728f62b2c7d5b57a51680c66d",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [
+    {
+      "word_id": "H0579_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "만나다, 임하다"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "닥치다"
+        },
+        {
+          "seq": 2,
+          "meaning": "기회(機會)를 노리다"
+        }
+      ]
+    },
+    {
+      "word_id": "H8385_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "기회, 발정의 때"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "기회(機會)"
+        },
+        {
+          "seq": 2,
+          "meaning": "발정기(發情期)"
+        }
+      ]
+    },
+    {
+      "word_id": "H8387_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "다아낫 실로 Taanath Shiloh"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "다아낫 실로·타아나트-쉴로 (지)"
+        }
+      ]
+    }
+  ],
+  "word_note_replacements": [
+    {
+      "word_id": "H0579_0000",
+      "before": null,
+      "after": "어떤 일이 사람에게 닥치는 것을 나타낸다. 시 91:10과 잠 12:21에서는 화나 해가 닥치고, 출 21:13에서는 하나님이 어떤 일을 그 사람의 손에 닥치게 하는 사역 용법으로 쓰인다. 왕하 5:7의 히트파엘형은 상대에게 어떤 일을 일으킬 기회를 노리는 용법이다. 이스라엘 왕은 아람 왕이 나아만을 보낸 일을 자신에게 시비를 걸 기회를 노리는 것으로 받아들인다."
+    },
+    {
+      "word_id": "H8385_0000",
+      "before": null,
+      "after": "삿 14:4의 תֹאֲנָה는 어떤 일을 할 기회다. 그 절에서 블레셋과 맞설 계기를 찾는 이는 삼손과 여호와로 달리 해석한다. 렘 2:24의 תַּאֲנָתָהּ는 야생 암나귀가 짝짓기할 때를 가리킨다. 발정 상태나 충동에 초점을 둔 풀이도 있다. 절 뒤의 ‘그 달’은 별개 낱말로 표현된다."
+    },
+    {
+      "word_id": "H8387_0000",
+      "before": null,
+      "after": "수 16:6에서 믹므다와 야노아 사이의 에브라임 경계에 나오는 지명이다. 개역 계열은 ‘다아낫 실로’, 새번역은 ‘다아낫실로’로 쓴다. ‘타아나트-쉴로’는 원문의 두 이름 요소를 보이는 교재식 근사다. Strong은 H8385와 실로(H7887)를 연결해 실로에 다가가는 곳으로 풀이한다. 첫 요소의 정확한 어원은 미확정이다."
+    }
+  ],
+  "relation_creates": [],
+  "relation_replacements": [],
+  "meaning_approvals": [],
+  "supersedes": []
+}

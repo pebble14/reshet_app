@@ -2122,3 +2122,7 @@ R1의 뜻 교체 4건, 기존 뜻 승인 3건, 비고 7건을 적용했다. 작�
 ### H0578 탄식과 아니암 어휘군 승인 반영 (2026-12-07)
 
 R1의 뜻 교체 3건, 기존 뜻 승인 1건, 비고 4건을 적용했다. 작업 DB 변경 이력 7행을 확인했다. [승인 매니페스트](../../tool/data_provenance/manifests/h578_cluster_approved_content_slice.json) · [결정 기록](../semantic_decisions/h578_cluster_approved_content_slice.md)
+
+### H0579 닥치다와 기회 어휘군 승인 반영 (2026-12-07)
+
+H0579·H8385 R2, H8387 R1의 뜻 교체 3건, 기존 뜻 승인 0건, 비고 3건을 적용했다. 작업 DB 변경 이력 6행을 확인했다. [승인 매니페스트](../../tool/data_provenance/manifests/h579_cluster_approved_content_slice.json) · [결정 기록](../semantic_decisions/h579_cluster_approved_content_slice.md)
