@@ -1,0 +1,53 @@
+{
+  "format_version": 5,
+  "batch_id": "RESHET-EC-H0581-CLUSTER-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/h581_approval_20261210/00_user_approval.json",
+    "document_sha256": "ea44c693761866eebb807fbdb76414478a54ef8c892c332e7d2d9561f98ab4c4"
+  },
+  "target": {
+    "expected_work_sha256": "415f6b325fc732af28c9b9688956f7d548076100cf2f469b555f52c102ef8103",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [
+    {
+      "word_id": "H0581_0000",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "그들은"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "그들"
+        }
+      ]
+    }
+  ],
+  "word_note_replacements": [
+    {
+      "word_id": "H0581_0000",
+      "before": null,
+      "after": "앞서 언급한 복수 대상을 되받는 아람어 대명사로, 사람과 짐승 모두를 가리킬 수 있다. 단 6:25(한국어 6:24)에서는 앞서 언급한 사람들을 목적어로 되받고, 단 7:17에서는 여성형 אִנִּין이 앞의 짐승들을 받는다. 단 2:44에서는 명사 뒤에서 앞서 언급한 왕들을 가리켜 ‘그 왕들’ 또는 ‘이 왕들’로 옮길 수 있다. 스 5:4의 מַן־אִנּוּן은 이름을 묻는 구문으로 읽을 수 있으며, 발화 주체와 인용 방식은 본문 전승과 번역에 따라 다르게 해석된다. Strong은 히브리어 הֵם(H1992)을 대응형으로 제시한다."
+    }
+  ],
+  "relation_creates": [
+    {
+      "word_id_1": "H0581_0000",
+      "word_id_2": "H1992_0000",
+      "category_code": "semantic",
+      "relation_type": "similar",
+      "status_code": "asserted",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "아람어 אִנּוּן과 히브리어 הֵם은 3인칭 복수 대명사로 기능이 겹친다. Strong은 H0581에서 H1992를 대응형으로 제시한다. 단 6:25와 창 6:4에서 앞서 언급한 복수 대상을 받는다.",
+      "source": "HebrewStrong H0581·H1992; OSHB Dan.6.25; Gen.6.4"
+    }
+  ],
+  "relation_replacements": [],
+  "meaning_approvals": [],
+  "supersedes": []
+}

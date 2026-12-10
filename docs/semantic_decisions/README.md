@@ -40,6 +40,7 @@
 
 | 결정 단위 | 대상 | 상태 | 복원 수준 | 결정/최초 적용일 | 기록 |
 |---|---|---|---|---|---|
+| H0581 아람어 복수 대명사 | 뜻·비고 각 1건, 의미 유사 관계 1건 (R1 A·B·C) | active | 높음 | 2026-12-10 | [결정 기록](h581_cluster_approved_content_slice.md) |
 | H0578 탄식과 H0579 닥치다·기회 관계 후속 승인 | 신규 10건 | active | 높음 | 2026-12-07 | [결정 기록](h578_h579_relation_followup_approved_content_slice.md) |
 | H0576 1인칭 대명사 관계 후속 승인 | 신규 7건 | active | 높음 | 2026-12-07 | [결정 기록](h576_cluster_relation_followup_approved_content_slice.md) |
 | H0525·H0527 동형 표제와 관련 어휘군 관계 후속 승인 | 신규 17건·교체 11건 | active | 높음 | 2026-12-07 | [결정 기록](h525_h527_relation_followup_approved_content_slice.md) |
