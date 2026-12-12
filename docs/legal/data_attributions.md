@@ -326,3 +326,10 @@ https://github.com/PerseusDL/lexica/blob/master/license.md
 https://creativecommons.org/licenses/by-sa/4.0/
 
 보호되는 원자료와 가공물을 재사용하는 범위에서는 출처·라이선스·변경 안내와 동일조건 공유 의무를 유지합니다. 과거 입력값의 출처를 이번 대조로 소급 확정하지 않으며 배포용 seed 갱신도 별도입니다. 정확한 승인값·근거는 헬라어·라틴어 표현 정비 결정의 2026-10-11 후속 기록에 있습니다.
+
+언어 목록 자료
+
+앱의 언어 목록은 IANA Language Subtag Registry의 코드와 등록 명칭에 Unicode CLDR 48.0.0의 한국어 이름을 결합한 것입니다. Reshet에서 검토한 표시명과 검색용 이칭을 추가했습니다.
+IANA 등록부 및 CC0 조건 — https://www.iana.org/help/licensing-terms
+Unicode CLDR — https://github.com/unicode-org/cldr-json/tree/48.0.0
+CLDR의 Unicode License V3 전문은 앱 자산의 tool/data_provenance/language_catalog/UNICODE-LICENSE.txt에 있습니다.

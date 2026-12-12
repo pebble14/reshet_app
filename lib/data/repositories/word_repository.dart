@@ -5721,6 +5721,13 @@ class WordRepository {
         return const UndoLastChangeResult(didUndo: false);
       }
 
+      for (final row in rows) {
+        final reason = row['undo_block_reason'] as String?;
+        if (reason != null) {
+          throw StateError('최근 변경 묶음을 되돌릴 수 없습니다. $reason');
+        }
+      }
+
       final undoRows = rows
           .map((raw) => Map<String, dynamic>.from(raw))
           .toList(growable: false);

@@ -66,6 +66,8 @@ flutter:
 
   assets:
     - data/reshet_seed.db
+    - assets/lexical_languages.json
+    - tool/data_provenance/language_catalog/UNICODE-LICENSE.txt
     - docs/legal/privacy_policy.md
     - docs/legal/data_attributions.md
 

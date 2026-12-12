@@ -9,6 +9,7 @@ import 'package:path/path.dart' as p;
 import 'package:reshet_app/database/database_restore_service.dart';
 import 'package:reshet_app/database/database_service.dart';
 import 'package:reshet_app/database/database_snapshot_service.dart';
+import 'package:reshet_app/database/word_id_migration.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -251,6 +252,58 @@ void main() {
     expect(result, isA<RestoreSucceeded>());
     expect(await harness.marker(), '백업 시점 데이터');
     expect(await _bytes(candidate), beforeHash);
+  });
+
+  test('구형 원본을 보존하고 staging에서 변환한 UUID는 재복원해도 같다', () async {
+    final sourceBytes = await _bytes(candidate);
+    Future<void> ensure(Database db) async {
+      await DatabaseService.ensureRuntimeSchema(db);
+      await migrateLegacyWordIds(db);
+    }
+
+    expect(
+      await restore(createService(runtimeEnsurer: ensure)),
+      isA<RestoreSucceeded>(),
+    );
+    expect(await _bytes(candidate), sourceBytes);
+    final migrated = await harness.open();
+    final uuid = (await migrated.query(
+      'WORD_TABLE',
+      columns: ['id'],
+    )).single['id'];
+    final newerBackup = File(p.join(root.path, 'converted.db'));
+    await migrated.execute('VACUUM INTO ?', [newerBackup.path]);
+
+    expect(
+      await restore(
+        createService(
+          sourcePicker: _FixedSourcePicker(newerBackup.path),
+          runtimeEnsurer: ensure,
+        ),
+      ),
+      isA<RestoreSucceeded>(),
+    );
+    final reopened = await harness.open();
+    expect(
+      (await reopened.query('WORD_TABLE', columns: ['id'])).single['id'],
+      uuid,
+    );
+  });
+
+  test('UUID 사본 검증 실패 시 원본 백업과 기존 work를 보존한다', () async {
+    final sourceBytes = await _bytes(candidate);
+    final result = await restore(
+      createService(
+        runtimeEnsurer: (db) async {
+          await DatabaseService.ensureRuntimeSchema(db);
+          await migrateLegacyWordIds(db);
+          throw StateError('검증 실패 예시');
+        },
+      ),
+    );
+    expect(result, isA<RestoreFailed>());
+    expect(await _bytes(candidate), sourceBytes);
+    expect(await harness.marker(), '복원 전 데이터');
   });
 
   test('full legacy backup은 staging에서 archive 후 물리 컬럼을 제거한다', () async {

@@ -69,6 +69,72 @@ void main() {
     }
   });
 
+  test('Undo가 차단 이력을 건너뛰어 예전 단어를 되돌리지 않는다', () async {
+    final db = await DatabaseService.openDatabaseFile();
+    await db.execute(
+      'ALTER TABLE CHANGE_HISTORY ADD COLUMN undo_block_reason TEXT',
+    );
+    for (final entry in [
+      ('older', _wordIdA, null),
+      ('blocked', _wordIdB, '이력이 모호합니다.'),
+    ]) {
+      await db.insert('CHANGE_HISTORY', {
+        'group_id': entry.$1,
+        'action_type': 'create',
+        'entity_type': 'word',
+        'entity_id': entry.$2,
+        'after_json': jsonEncode({'id': entry.$2}),
+        'created_at': '2099-01-01T00:00:00',
+        'undo_block_reason': entry.$3,
+      });
+    }
+
+    final repository = WordRepository();
+    await expectLater(
+      repository.undoLastChange(),
+      throwsA(
+        isA<StateError>().having(
+          (e) => e.message,
+          'message',
+          contains('이력이 모호합니다.'),
+        ),
+      ),
+    );
+    expect(
+      await db.query(
+        'WORD_TABLE',
+        columns: ['id'],
+        where: 'id = ?',
+        whereArgs: [_wordIdA],
+      ),
+      hasLength(1),
+    );
+    expect(
+      await db.query(
+        'CHANGE_HISTORY',
+        columns: ['id'],
+        where: 'group_id = ? AND undone_at IS NULL',
+        whereArgs: ['blocked'],
+      ),
+      hasLength(1),
+    );
+    await db.delete(
+      'CHANGE_HISTORY',
+      where: 'group_id = ?',
+      whereArgs: ['blocked'],
+    );
+    expect((await repository.undoLastChange()).didUndo, isTrue);
+    expect(
+      await db.query(
+        'WORD_TABLE',
+        columns: ['id'],
+        where: 'id = ?',
+        whereArgs: [_wordIdA],
+      ),
+      isEmpty,
+    );
+  });
+
   group('관계 상태 repository 계약', () {
     test('lookup을 정렬된 typed 값으로 반환하고 edge 표시 정보를 보존한다', () async {
       final repository = WordRepository();
