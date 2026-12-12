@@ -4,9 +4,11 @@ import '../data/repositories/word_repository.dart';
 import '../domain/word/duplicate_candidate_display_item.dart';
 import '../domain/word/word_edit_save_result.dart';
 import '../domain/word/word_edit_seed.dart';
+import '../domain/word/word_language.dart';
 import '../domain/word/word_write_models.dart';
 import '../domain/word/word_write_service.dart';
 import 'word_graph_cache.dart';
+import 'word_language_picker.dart';
 import 'word_expression_set.dart';
 
 class WordEditScreen extends StatefulWidget {
@@ -31,27 +33,18 @@ class _WordEditScreenState extends State<WordEditScreen> {
 
   late final TextEditingController _strongController;
   late final TextEditingController _noteController;
-  late final TextEditingController _customLanguageController;
   late final List<WordWriteExclusionIssue> _legacyHiddenSlotIssues;
   late final WordEditSeed _editSeed;
   final List<WordExpressionSetControllerGroup> _expressionSetControllerGroups =
       [];
   final List<TextEditingController> _meaningControllers = [];
 
-  late String _selectedLanguageGroup;
+  late WordLanguage _selectedLanguage;
   bool _isSaving = false;
   bool _didAttemptExpressionSetSave = false;
   bool _isClosingExpressionSetUi = false;
   bool _isChangingExpressionSetRepresentative = false;
   final Set<int> _blurredExpressionSetIndexes = <int>{};
-
-  static const List<String> _languageGroups = [
-    '히브리어/아람어',
-    '헬라어',
-    '라틴어',
-    '영어',
-    '기타',
-  ];
 
   WordEditSeed _resolveInitialEditSeed() {
     final seed = widget.seed;
@@ -72,16 +65,8 @@ class _WordEditScreenState extends State<WordEditScreen> {
     super.initState();
 
     _editSeed = _resolveInitialEditSeed();
-    final originalLanguage = _editSeed.language;
-
-    _selectedLanguageGroup = _resolveLanguageGroup(originalLanguage);
-    _customLanguageController = TextEditingController(
-      text:
-          (_selectedLanguageGroup == '히브리어/아람어' ||
-              _selectedLanguageGroup == '기타')
-          ? originalLanguage
-          : '',
-    );
+    _selectedLanguage =
+        _editSeed.languageIdentity ?? WordLanguage.legacy(_editSeed.language);
 
     _strongController = TextEditingController(text: _editSeed.strongNumber);
     _legacyHiddenSlotIssues = _editSeed.hiddenSlotIssues;
@@ -112,28 +97,7 @@ class _WordEditScreenState extends State<WordEditScreen> {
       controller.dispose();
     }
     _noteController.dispose();
-    _customLanguageController.dispose();
     super.dispose();
-  }
-
-  String _resolveLanguageGroup(String language) {
-    if (language.contains('히브리') || language.contains('아람')) {
-      return '히브리어/아람어';
-    }
-    if (language.contains('헬라')) return '헬라어';
-    if (language.contains('라틴')) return '라틴어';
-    if (language.contains('영어')) return '영어';
-    return '기타';
-  }
-
-  String? _resolveLanguageValue() {
-    if (_selectedLanguageGroup == '히브리어/아람어' ||
-        _selectedLanguageGroup == '기타') {
-      final v = _customLanguageController.text.trim();
-      if (v.isEmpty) return null;
-      return v;
-    }
-    return _selectedLanguageGroup;
   }
 
   List<String> _collectMeaningValues() {
@@ -359,14 +323,6 @@ class _WordEditScreenState extends State<WordEditScreen> {
       return;
     }
 
-    final resolvedLanguage = _resolveLanguageValue();
-    if (resolvedLanguage == null || resolvedLanguage.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('실제 언어명을 입력해주세요.')));
-      return;
-    }
-
     final canonicalizationResult = canonicalizeExpressionSetDrafts(
       expressionSetDrafts,
       legacyHiddenSlotIssues: _legacyHiddenSlotIssues,
@@ -378,7 +334,8 @@ class _WordEditScreenState extends State<WordEditScreen> {
         ? null
         : _noteController.text.trim();
     final payload = CanonicalWordWritePayload(
-      language: resolvedLanguage,
+      language: _selectedLanguage.name,
+      languageIdentity: _selectedLanguage,
       strongNumber: strong,
       expressionSets: canonicalizationResult.expressionSets,
       meanings: _collectMeaningValues(),
@@ -397,6 +354,7 @@ class _WordEditScreenState extends State<WordEditScreen> {
 
     final duplicates = await _repository.findDuplicateCandidates(
       language: payload.language,
+      languageIdentity: payload.languageIdentity,
       strongNumber: payload.strongNumber,
       spelling1: payload.representativeSpelling,
       excludeId: _editSeed.wordId,
@@ -523,44 +481,13 @@ class _WordEditScreenState extends State<WordEditScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              initialValue: _selectedLanguageGroup,
-              isExpanded: true,
-              decoration: const InputDecoration(labelText: '언어 그룹'),
-              items: _languageGroups
-                  .map(
-                    (lang) => DropdownMenuItem<String>(
-                      value: lang,
-                      child: Text(lang),
-                    ),
-                  )
-                  .toList(),
+            WordLanguageField(
+              value: _selectedLanguage,
               onChanged: _isSaving
                   ? null
-                  : (v) {
-                      if (v == null) return;
-                      setState(() {
-                        _selectedLanguageGroup = v;
-                        if (v != '히브리어/아람어' && v != '기타') {
-                          _customLanguageController.clear();
-                        }
-                      });
-                    },
+                  : (value) => setState(() => _selectedLanguage = value),
             ),
             const SizedBox(height: 12),
-            if (_selectedLanguageGroup == '히브리어/아람어' ||
-                _selectedLanguageGroup == '기타') ...[
-              TextField(
-                controller: _customLanguageController,
-                enabled: !_isSaving,
-                decoration: InputDecoration(
-                  labelText: _selectedLanguageGroup == '히브리어/아람어'
-                      ? '실제 언어명 (예: 히브리어, 아람어)'
-                      : '실제 언어명 입력',
-                ),
-              ),
-              const SizedBox(height: 12),
-            ],
             TextField(
               controller: _strongController,
               enabled: !_isSaving,

@@ -1,3 +1,4 @@
+import 'word_language.dart';
 import '../expression/pronunciation_notation.dart';
 
 const String supplementalWithoutSpellingWriteIssueCode =
@@ -57,6 +58,7 @@ class CanonicalizedExpressionSetWriteResult {
 }
 
 class CanonicalWordWritePayload {
+  final WordLanguage? languageIdentity;
   final String language;
   final String? strongNumber;
   final List<CanonicalExpressionWriteSet> expressionSets;
@@ -65,6 +67,7 @@ class CanonicalWordWritePayload {
 
   CanonicalWordWritePayload({
     required this.language,
+    this.languageIdentity,
     required this.strongNumber,
     required List<CanonicalExpressionWriteSet> expressionSets,
     List<String> meanings = const [],

@@ -98,6 +98,13 @@ clean clone에는 DB 파일이 포함되지 않으므로, Android full build와 
 
 # WORD_TABLE
 
+언어 식별 컬럼은 앱이 작업 DB를 준비할 때 추가한다.
+
+- `language_tag`는 앱의 IANA 목록에서 선택한 표준 태그다.
+- `user_language_id`는 사용자 언어에만 설정하며 `USER_LANGUAGE.id`를 참조한다. `USER_LANGUAGE`는 `name`, `source`, 선택적으로 기록한 `unverified_tag`를 저장하며 이름·출처·태그 조합이 유일하다.
+- `언어`는 기존 표시값과 미확정 언어명을 보존한다. 표준 태그와 사용자 언어 참조는 한 단어에 동시에 지정할 수 없다. 단어 편집 이력에는 사용 당시 식별자가 함께 기록된다.
+
+
 단어 기본 정보 테이블.
 
 Primary Key:

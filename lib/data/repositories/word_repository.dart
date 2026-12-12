@@ -1,3 +1,6 @@
+import '../../domain/word/language_catalog.dart';
+import '../../domain/word/word_language.dart';
+
 import 'dart:convert';
 import 'package:sqflite_common/sqlite_api.dart';
 import '../../database/database_service.dart';
@@ -233,6 +236,8 @@ class WordRepository {
   static const List<String> _activeNormalizedWordTableColumns = [
     'id',
     '언어',
+    'language_tag',
+    'user_language_id',
     '스트롱넘버',
     '비고',
     'graph_expand_mode',
@@ -240,6 +245,8 @@ class WordRepository {
   static const List<String> _wordCoreSnapshotColumns = [
     'id',
     '언어',
+    'language_tag',
+    'user_language_id',
     '스트롱넘버',
     '비고',
   ];
@@ -1306,6 +1313,7 @@ class WordRepository {
     return WordEditSeed(
       wordId: (wordRow['id'] ?? '').toString(),
       language: (wordRow['언어'] ?? '').toString(),
+      languageIdentity: _readWordLanguage(wordRow),
       strongNumber: (wordRow['스트롱넘버'] ?? '').toString(),
       note: (wordRow['비고'] ?? '').toString(),
       meanings: _collectWordEditSeedMeanings(wordRow),
@@ -1993,7 +2001,15 @@ class WordRepository {
   GraphWordLabelDisplayItem _buildGraphWordLabelDisplayItem(
     Map<String, dynamic> row,
   ) {
+    final tag = row['language_tag'] as String?;
+    final userName = row['user_language_name'] as String?;
+    final key = tag != null
+        ? 'iana:$tag'
+        : userName == null
+        ? null
+        : 'user:${jsonEncode([userName, row['user_language_source'], row['user_language_tag']])}';
     return GraphWordLabelDisplayItem(
+      languageKey: key,
       wordId: (row['word_id'] ?? '').toString().trim(),
       representativeSpelling: (row['representative_spelling'] ?? '')
           .toString()
@@ -2435,8 +2451,13 @@ class WordRepository {
           AS representative_transliteration,
         TRIM(COALESCE(wt.스트롱넘버, '')) AS display_strong_number,
         TRIM(COALESCE(wt.언어, '')) AS language,
+        wt.language_tag,
+        u.name AS user_language_name,
+        u.source AS user_language_source,
+        u.unverified_tag AS user_language_tag,
         ${_canonicalPrimaryMeaningSql()} AS primary_meaning
       FROM WORD_TABLE wt
+      LEFT JOIN USER_LANGUAGE u ON u.id = wt.user_language_id
       INNER JOIN representative_query_projection
         ON representative_query_projection.word_id = wt.id
       WHERE wt.id IN ($placeholders)
@@ -3523,7 +3544,34 @@ class WordRepository {
     final resultRows = scoredRows
         .take(limit)
         .map((entry) => Map<String, dynamic>.from(entry.row))
-        .toList(growable: false);
+        .toList();
+    final available = limit - resultRows.length;
+    if (available > 0 && normalizedStrongKeyword == null) {
+      final existing = resultRows.map((row) => row['id'] as String).toSet();
+      final projection = _wordTableProjectionForExpressionReadContext(
+        'searchWordsMap',
+      );
+      final tagCodes = (await LanguageCatalog.load()).exactLanguageCodes(q);
+      final tagMatches = tagCodes.isEmpty
+          ? ''
+          : 'OR wt.language_tag IN (${List.filled(tagCodes.length, '?').join(',')})';
+      final rows = await db.rawQuery(
+        '''
+        SELECT $projection
+        FROM WORD_TABLE wt
+        LEFT JOIN USER_LANGUAGE u ON u.id = wt.user_language_id
+        WHERE lower(trim(wt.언어)) = lower(?)
+           OR lower(u.unverified_tag) = lower(?)
+           $tagMatches
+        ORDER BY wt.id
+        LIMIT ?
+        ''',
+        [q, q, ...tagCodes, limit],
+      );
+      resultRows.addAll(
+        rows.where((row) => !existing.contains(row['id'])).take(available),
+      );
+    }
     return await _resolveHomeSearchDisplayItemsForPhase32(
       db,
       resultRows,
@@ -4220,6 +4268,7 @@ class WordRepository {
 
   Future<List<DuplicateCandidateDisplayItem>> findDuplicateCandidates({
     required String language,
+    WordLanguage? languageIdentity,
     String? strongNumber,
     required String spelling1,
     String? excludeId,
@@ -4272,8 +4321,25 @@ class WordRepository {
       );
     }
 
-    final rows = await db.rawQuery(
-      '''
+    final (languagePredicate, args) = switch (languageIdentity) {
+      WordLanguage(:final tag?) => (
+        '(wt.language_tag = ? OR (wt.language_tag IS NULL '
+            'AND wt.user_language_id IS NULL AND TRIM(wt.언어) = ?))',
+        <Object?>[tag, language.trim()],
+      ),
+      WordLanguage(:final userId?) => (
+        'wt.user_language_id = ?',
+        <Object?>[userId],
+      ),
+      WordLanguage(:final name, :final source?, :final unverifiedTag) => (
+        'wt.user_language_id = (SELECT id FROM USER_LANGUAGE '
+            'WHERE name = ? AND source = ? AND unverified_tag = ?)',
+        <Object?>[name.trim(), source.trim(), unverifiedTag?.trim() ?? ''],
+      ),
+      _ => ("TRIM(COALESCE(wt.언어, '')) = ?", <Object?>[language.trim()]),
+    };
+
+    final rows = await db.rawQuery('''
       WITH ${_representativeQueryProjectionCte()}
       SELECT
         wt.id AS word_id,
@@ -4285,10 +4351,8 @@ class WordRepository {
       FROM WORD_TABLE wt
       INNER JOIN representative_query_projection
         ON representative_query_projection.word_id = wt.id
-      WHERE TRIM(COALESCE(wt.\u{C5B8}\u{C5B4}, '')) = ?
-      ''',
-      [language.trim()],
-    );
+      WHERE $languagePredicate
+      ''', args);
 
     final target = _normalizeSpellingForDuplicateCheck(spelling);
 
@@ -4308,6 +4372,100 @@ class WordRepository {
           })
           .take(20),
     );
+  }
+
+  static WordLanguage _readWordLanguage(Map<String, Object?> row) {
+    final name = (row['언어'] as String?) ?? '';
+    final tag = row['language_tag'] as String?;
+    final userId = row['user_language_id'] as int?;
+    if (tag != null) return WordLanguage.standard(name, tag);
+    if (userId != null) return WordLanguage.custom(name, userId: userId);
+    return WordLanguage.legacy(name);
+  }
+
+  Future<List<WordLanguage>> listUserLanguages() async {
+    final db = await DatabaseService.openDatabaseFile();
+    return [
+      for (final row in await db.query('USER_LANGUAGE', orderBy: 'name, id'))
+        WordLanguage.custom(
+          row['name'] as String,
+          userId: row['id'] as int,
+          source: row['source'] as String,
+          unverifiedTag: row['unverified_tag'] as String,
+        ),
+    ];
+  }
+
+  Future<Map<String, Object?>> _wordLanguageValues(
+    DatabaseExecutor txn,
+    CanonicalWordWritePayload payload, {
+    Map<String, Object?>? previous,
+  }) async {
+    final selection = payload.languageIdentity;
+    if (selection == null) {
+      final sameLabel = previous != null && previous['언어'] == payload.language;
+      return {
+        '언어': payload.language,
+        'language_tag': sameLabel ? previous['language_tag'] : null,
+        'user_language_id': sameLabel ? previous['user_language_id'] : null,
+      };
+    }
+
+    final tag = selection.tag;
+    if (tag != null) {
+      final language = (await LanguageCatalog.load())[tag];
+      if (language == null || !language.canAssign) {
+        throw StateError('검색 목록에서 등록 언어를 선택해 주세요.');
+      }
+      return {
+        '언어': language.displayName,
+        'language_tag': language.code,
+        'user_language_id': null,
+      };
+    }
+
+    var userId = selection.userId;
+    if (userId == null && selection.source != null) {
+      final name = selection.name.trim();
+      final source = selection.source!.trim();
+      final candidate = selection.unverifiedTag?.trim() ?? '';
+      if (name.isEmpty || source.isEmpty) {
+        throw StateError('사용자 언어의 이름과 출처를 입력해 주세요.');
+      }
+      await txn.rawInsert(
+        '''
+        INSERT INTO USER_LANGUAGE(name, source, unverified_tag)
+        VALUES (?, ?, ?) ON CONFLICT(name, source, unverified_tag) DO NOTHING
+      ''',
+        [name, source, candidate],
+      );
+      final rows = await txn.query(
+        'USER_LANGUAGE',
+        columns: ['id'],
+        where: 'name = ? AND source = ? AND unverified_tag = ?',
+        whereArgs: [name, source, candidate],
+      );
+      userId = rows.single['id'] as int;
+    }
+    if (userId != null) {
+      final rows = await txn.query(
+        'USER_LANGUAGE',
+        columns: ['name'],
+        where: 'id = ?',
+        whereArgs: [userId],
+      );
+      if (rows.isEmpty) throw StateError('선택한 사용자 언어를 찾을 수 없습니다.');
+      return {
+        '언어': rows.single['name'],
+        'language_tag': null,
+        'user_language_id': userId,
+      };
+    }
+    return {
+      '언어': selection.name,
+      'language_tag': null,
+      'user_language_id': null,
+    };
   }
 
   /// WORD_TABLE에 신규 단어를 추가한다.
@@ -4341,7 +4499,7 @@ class WordRepository {
 
       final row = {
         'id': id,
-        '언어': payload.language,
+        ...await _wordLanguageValues(txn, payload),
         '스트롱넘버': (payload.strongNumber ?? '').trim().isEmpty
             ? null
             : payload.strongNumber!.trim(),
@@ -4650,7 +4808,12 @@ class WordRepository {
       await _replaceWordExpressionSetRows(txn, id, normalizedExpressionRows);
       await _replaceWordMeaningSetRows(txn, id, normalizedMeaningRows);
 
-      after['언어'] = payload.language;
+      final languageValues = await _wordLanguageValues(
+        txn,
+        payload,
+        previous: beforeRaw,
+      );
+      after.addAll(languageValues);
       after['스트롱넘버'] = (payload.strongNumber ?? '').trim().isEmpty
           ? null
           : payload.strongNumber!.trim();
@@ -4660,7 +4823,7 @@ class WordRepository {
 
       await txn.update(
         'WORD_TABLE',
-        {'언어': after['언어'], '스트롱넘버': after['스트롱넘버'], '비고': after['비고']},
+        {...languageValues, '스트롱넘버': after['스트롱넘버'], '비고': after['비고']},
         where: 'id = ?',
         whereArgs: [id],
       );

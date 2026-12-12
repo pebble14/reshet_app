@@ -5,6 +5,8 @@
   관리한다.
 */
 
+import 'word_language_schema.dart';
+
 import 'dart:convert';
 import 'dart:io';
 import 'package:path/path.dart';
@@ -873,6 +875,7 @@ class DatabaseService {
     await _ensureWordExpressionSetSchema(database);
     await _ensureLegacyExpressionColumnsMigration(database);
     await _ensureWordMeaningSetSchema(database);
+    await ensureWordLanguageSchema(database);
   }
 
   /// restore 원본 사전검증에서 full-legacy 또는 migration 완료 상태만 허용한다.

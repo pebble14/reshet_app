@@ -1,9 +1,11 @@
 import '../expression/expression_read_models.dart';
 import 'word_write_models.dart';
+import 'word_language.dart';
 
 class WordEditSeed {
   final String wordId;
   final String language;
+  final WordLanguage? languageIdentity;
   final String strongNumber;
   final String note;
   final List<String> meanings;
@@ -13,6 +15,7 @@ class WordEditSeed {
   WordEditSeed({
     required this.wordId,
     required this.language,
+    this.languageIdentity,
     required this.strongNumber,
     required this.note,
     required List<String> meanings,

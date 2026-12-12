@@ -6,6 +6,8 @@ import 'package:path/path.dart' as p;
 import 'package:reshet_app/data/models/relation_status_lookup.dart';
 import 'package:reshet_app/data/repositories/word_repository.dart';
 import 'package:reshet_app/database/database_service.dart';
+import 'package:reshet_app/domain/word/word_language.dart';
+import 'package:reshet_app/domain/word/word_write_models.dart';
 
 import '../../support/database_test_isolation_guard.dart';
 
@@ -133,6 +135,56 @@ void main() {
       ),
       isEmpty,
     );
+  });
+
+  test('표준 태그와 사용자 언어를 저장하고 다시 열어 식별한다', () async {
+    final repository = WordRepository();
+    const wordId = 'TEST_LANGUAGE_WORD';
+    CanonicalWordWritePayload payload(WordLanguage language) =>
+        CanonicalWordWritePayload(
+          language: language.name,
+          languageIdentity: language,
+          strongNumber: null,
+          expressionSets: const [],
+          note: null,
+        );
+
+    await repository.createWord(
+      id: wordId,
+      payload: payload(const WordLanguage.standard('유가리틱어', 'uga')),
+    );
+    final seed = await repository.getWordEditSeedForDetailEdit(wordId);
+    expect(seed?.language, '우가리트어');
+    expect(seed?.languageIdentity?.tag, 'uga');
+    expect(
+      (await repository.searchWordsMap('우가릿어')).map((item) => item.wordId),
+      contains(wordId),
+    );
+    final label = await repository.getWordLabelDisplayItemsByIdsForGraphBatch([
+      wordId,
+    ]);
+    expect(label.single.languageKey, 'iana:uga');
+
+    await repository.updateWord(
+      id: wordId,
+      payload: payload(
+        const WordLanguage.custom(
+          '시험 언어',
+          source: '시험 출처',
+          unverifiedTag: 'x-trial',
+        ),
+      ),
+    );
+    await DatabaseService.closeDatabase();
+    final reopened = await repository.getWordEditSeedForDetailEdit(wordId);
+    final custom = (await repository.listUserLanguages()).single;
+    expect(reopened?.languageIdentity?.userId, custom.userId);
+    expect(custom.unverifiedTag, 'x-trial');
+    expect(custom.source, '시험 출처');
+    expect((await repository.undoLastChange()).didUndo, isTrue);
+    final restored = await repository.getWordEditSeedForDetailEdit(wordId);
+    expect(restored?.languageIdentity?.tag, 'uga');
+    expect(restored?.languageIdentity?.userId, isNull);
   });
 
   group('관계 상태 repository 계약', () {

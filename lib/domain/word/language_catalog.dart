@@ -31,10 +31,28 @@ class LanguageCatalog {
   LanguageCatalog._(this.registryDate, Map<String, CatalogLanguage> byCode)
     : _byCode = Map.unmodifiable(byCode);
 
-  static Future<LanguageCatalog> load({AssetBundle? bundle}) async =>
-      LanguageCatalog.fromJson(
-        await (bundle ?? rootBundle).loadString(assetPath),
-      );
+  static Future<LanguageCatalog>? _bundledCatalog;
+
+  static Future<LanguageCatalog> load({AssetBundle? bundle}) {
+    if (bundle != null) return _loadFrom(bundle);
+    return _bundledCatalog ??= _loadFrom(rootBundle);
+  }
+
+  static Future<LanguageCatalog> _loadFrom(AssetBundle bundle) async =>
+      LanguageCatalog.fromJson(await bundle.loadString(assetPath));
+
+  List<String> exactLanguageCodes(String input) {
+    final query = input.trim().toLowerCase();
+    if (query.isEmpty) return const [];
+    return [
+      for (final language in _byCode.values)
+        if (language.canAssign &&
+            (language.code == query ||
+                language.displayName.toLowerCase() == query ||
+                language.names.any((name) => name.toLowerCase() == query)))
+          language.code,
+    ];
+  }
 
   factory LanguageCatalog.fromJson(String raw) {
     final payload = jsonDecode(raw) as Map<String, Object?>;

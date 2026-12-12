@@ -841,7 +841,7 @@ class GraphBuilder {
       isPlaceholderMoreNode: false,
       hiddenCount: 0,
       placeholderSourceWordId: null,
-      languageCode: _languageCodeForWord(word),
+      languageCode: word.language,
       weight: weight,
       isPinned: false,
     );
@@ -864,7 +864,7 @@ class GraphBuilder {
       isPlaceholderMoreNode: false,
       hiddenCount: 0,
       placeholderSourceWordId: null,
-      languageCode: _languageCodeForWordId(word.wordId),
+
       weight: weight,
       isPinned: false,
     );
@@ -1046,19 +1046,6 @@ class GraphBuilder {
       language: '',
       primaryMeaning: '',
     );
-  }
-
-  String? _languageCodeForWord(Word word) {
-    return _languageCodeForWordId(word.id);
-  }
-
-  String? _languageCodeForWordId(String wordId) {
-    final trimmedId = wordId.trim();
-    if (trimmedId.isEmpty) {
-      return null;
-    }
-
-    return trimmedId.substring(0, 1).toUpperCase();
   }
 
   int _compareNodes(GraphNode left, GraphNode right) {

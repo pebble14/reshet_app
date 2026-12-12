@@ -5,6 +5,7 @@ class GraphWordLabelDisplayItem {
   final String displayStrongNumber;
   final String language;
   final String primaryMeaning;
+  final String? languageKey;
 
   const GraphWordLabelDisplayItem({
     required this.wordId,
@@ -13,6 +14,7 @@ class GraphWordLabelDisplayItem {
     required this.displayStrongNumber,
     required this.language,
     required this.primaryMeaning,
+    this.languageKey,
   });
 
   String get graphBuilderLabel {
@@ -66,6 +68,7 @@ class GraphWordLabelDisplayItem {
         other.representativeTransliteration == representativeTransliteration &&
         other.displayStrongNumber == displayStrongNumber &&
         other.language == language &&
+        other.languageKey == languageKey &&
         other.primaryMeaning == primaryMeaning;
   }
 
@@ -76,6 +79,7 @@ class GraphWordLabelDisplayItem {
     representativeTransliteration,
     displayStrongNumber,
     language,
+    languageKey,
     primaryMeaning,
   );
 }

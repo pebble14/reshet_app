@@ -1,6 +1,10 @@
+import '../domain/word/word_language.dart';
+import 'word_language_picker.dart';
+
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/gestures.dart';
 
 import '../data/models/relation_category_lookup.dart';
@@ -136,12 +140,6 @@ const double _connectedNodeLanguageTintAlpha = 0.22;
 const double _depthTwoNodeLanguageTintAlpha = 0.18;
 const double _selectedNodeLanguageTintAlpha = 0.26;
 const double _mutedNodeLanguageTintAlpha = 0.14;
-const String _languageGroupHebrewAramaic = 'hebrew_aramaic';
-const String _languageGroupGreek = 'greek';
-const String _languageGroupLatin = 'latin';
-const String _languageGroupEnglish = 'english';
-const String _languageGroupOther = 'other';
-const String _languageGroupFallback = 'fallback';
 const Color _languageGroupHebrewAramaicColor = Color(0xFFFFD700);
 const Color _languageGroupGreekColor = Color(0xFF4AC7D4);
 const Color _languageGroupLatinColor = Color(0xFF9F0807);
@@ -953,24 +951,14 @@ class _CreateWordDialog extends StatefulWidget {
 }
 
 class _CreateWordDialogState extends State<_CreateWordDialog> {
-  static const List<String> _languageGroups = [
-    '히브리어/아람어',
-    '헬라어',
-    '라틴어',
-    '영어',
-    '기타',
-  ];
-
   final TextEditingController _strongController = TextEditingController();
   final TextEditingController _meaningController = TextEditingController();
   final TextEditingController _noteController = TextEditingController();
-  final TextEditingController _customLanguageController =
-      TextEditingController();
   final List<WordExpressionSetControllerGroup> _expressionSetControllerGroups =
       createExpressionSetControllerGroups(const <String, dynamic>{});
   final Set<int> _blurredExpressionSetIndexes = <int>{};
 
-  String _selectedLanguageGroup = '헬라어';
+  WordLanguage? _selectedLanguage;
   bool _createRelationAfterSave = false;
   bool _didAttemptExpressionSetSave = false;
   bool _isClosing = false;
@@ -981,7 +969,6 @@ class _CreateWordDialogState extends State<_CreateWordDialog> {
     _strongController.dispose();
     _meaningController.dispose();
     _noteController.dispose();
-    _customLanguageController.dispose();
     for (final controllerGroup in _expressionSetControllerGroups) {
       controllerGroup.dispose();
     }
@@ -1111,25 +1098,20 @@ class _CreateWordDialogState extends State<_CreateWordDialog> {
       return;
     }
 
-    String resolvedLanguage;
-    if (_selectedLanguageGroup == '히브리어/아람어' ||
-        _selectedLanguageGroup == '기타') {
-      resolvedLanguage = _customLanguageController.text.trim();
-      if (resolvedLanguage.isEmpty) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('실제 언어명을 입력해주세요.')));
-        return;
-      }
-    } else {
-      resolvedLanguage = _selectedLanguageGroup;
+    final selected = _selectedLanguage;
+    if (selected == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('언어를 선택해 주세요.')));
+      return;
     }
 
     final canonicalizationResult = canonicalizeExpressionSetDrafts(
       expressionSetDrafts,
     );
     final payload = CanonicalWordWritePayload(
-      language: resolvedLanguage,
+      language: selected.name,
+      languageIdentity: selected,
       strongNumber: _strongController.text.trim().isEmpty
           ? null
           : _strongController.text.trim().toUpperCase(),
@@ -1178,44 +1160,13 @@ class _CreateWordDialogState extends State<_CreateWordDialog> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                DropdownButtonFormField<String>(
-                  initialValue: _selectedLanguageGroup,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: '언어 그룹'),
-                  items: _languageGroups
-                      .map(
-                        (lang) => DropdownMenuItem<String>(
-                          value: lang,
-                          child: Text(lang),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (value) {
-                    if (value == null || _isClosing) {
-                      return;
-                    }
-
-                    setState(() {
-                      _selectedLanguageGroup = value;
-                      if (value != '히브리어/아람어' && value != '기타') {
-                        _customLanguageController.clear();
-                      }
-                    });
-                  },
+                WordLanguageField(
+                  value: _selectedLanguage,
+                  onChanged: _isClosing
+                      ? null
+                      : (value) => setState(() => _selectedLanguage = value),
                 ),
                 const SizedBox(height: 12),
-                if (_selectedLanguageGroup == '히브리어/아람어' ||
-                    _selectedLanguageGroup == '기타') ...[
-                  TextField(
-                    controller: _customLanguageController,
-                    decoration: InputDecoration(
-                      labelText: _selectedLanguageGroup == '히브리어/아람어'
-                          ? '실제 언어명 (예: 히브리어, 아람어)'
-                          : '실제 언어명 입력',
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                ],
                 TextField(
                   controller: _strongController,
                   decoration: const InputDecoration(
@@ -1493,6 +1444,7 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
     _centerWordId = _centerSeedIdOf(widget.centerWordId);
     _centerWord = _centerSeedWordFrom(_centerWordId);
     _selectedWordId = widget.selectedWordId;
+    _loadLanguageColors();
     _loadConnectedWords();
   }
 
@@ -2220,6 +2172,8 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
 
         // 선택된 노드가 연결 노드 목록에서 몇 번째인지(없으면 null)
         final centerVisualState = _centerVisualState();
+        final colorLabel =
+            _graphWordLabelsById[_selectedWordId ?? _centerWordId];
         final colorScheme = Theme.of(context).colorScheme;
 
         return Scaffold(
@@ -2252,6 +2206,13 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
                 label: '선택 단어 삭제',
                 icon: Icons.delete_outline,
                 onPressed: _confirmDeleteSelectedWord,
+              ),
+              _GraphAppBarCommand(
+                label: '언어색 설정',
+                icon: Icons.palette_outlined,
+                onPressed: colorLabel?.languageKey == null
+                    ? null
+                    : () => _editLanguageColor(colorLabel!),
               ),
               _GraphAppBarCommand(
                 label: '단어 추가',
@@ -3082,48 +3043,101 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
   _GraphVisualPalette get _graphVisualPalette =>
       _GraphVisualPalette.forBrightness(Theme.of(context).brightness);
 
-  String _wordIdPrefix(String wordId) {
-    final normalized = wordId.trim().toUpperCase();
-    if (normalized.isEmpty) return '';
-    return normalized.substring(0, 1);
-  }
+  static const _languageColorPreferencePrefix = 'graph.language-color.';
+  final Map<String, Color> _languageColors = {};
 
-  String _languageGroupFromWordId(String wordId) {
-    switch (_wordIdPrefix(wordId)) {
-      case 'H':
-        return _languageGroupHebrewAramaic;
-      case 'G':
-        return _languageGroupGreek;
-      case 'L':
-        return _languageGroupLatin;
-      case 'E':
-        return _languageGroupEnglish;
-      case 'U':
-        return _languageGroupOther;
-      default:
-        return _languageGroupFallback;
+  Future<void> _loadLanguageColors() async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      final colors = <String, Color>{};
+      for (final key in preferences.getKeys()) {
+        if (!key.startsWith(_languageColorPreferencePrefix)) continue;
+        final value = preferences.getInt(key);
+        if (value != null) {
+          colors[key.substring(_languageColorPreferencePrefix.length)] = Color(
+            value,
+          );
+        }
+      }
+      if (mounted) setState(() => _languageColors.addAll(colors));
+    } catch (error) {
+      debugPrint('그래프 언어색을 읽을 수 없습니다. $error');
     }
   }
 
-  Color _colorForLanguageGroup(String languageGroup) {
-    switch (languageGroup) {
-      case _languageGroupHebrewAramaic:
-        return _languageGroupHebrewAramaicColor;
-      case _languageGroupGreek:
-        return _languageGroupGreekColor;
-      case _languageGroupLatin:
-        return _languageGroupLatinColor;
-      case _languageGroupEnglish:
-        return _languageGroupEnglishColor;
-      case _languageGroupOther:
-        return _languageGroupOtherColor;
-      default:
-        return _languageGroupFallbackColor;
+  Color _defaultLanguageColor(GraphWordLabelDisplayItem? label) {
+    final key = label?.languageKey;
+    if (key != null) {
+      return switch (key) {
+        'iana:he' ||
+        'iana:hbo' ||
+        'iana:arc' ||
+        'iana:syc' ||
+        'iana:aii' ||
+        'iana:amw' ||
+        'iana:syr' ||
+        'iana:tmr' => _languageGroupHebrewAramaicColor,
+        'iana:grc' || 'iana:el' => _languageGroupGreekColor,
+        'iana:la' => _languageGroupLatinColor,
+        'iana:en' => _languageGroupEnglishColor,
+        _ => _languageGroupOtherColor,
+      };
     }
+    final name = label?.language.trim() ?? '';
+    if (name.contains('히브리') || name.contains('아람')) {
+      return _languageGroupHebrewAramaicColor;
+    }
+    if (name.contains('헬라') || name.contains('그리스')) {
+      return _languageGroupGreekColor;
+    }
+    if (name.contains('라틴')) return _languageGroupLatinColor;
+    if (name == '영어') return _languageGroupEnglishColor;
+    return name.isEmpty
+        ? _languageGroupFallbackColor
+        : _languageGroupOtherColor;
   }
 
-  Color _colorForWordLanguageGroup(String wordId) {
-    return _colorForLanguageGroup(_languageGroupFromWordId(wordId));
+  Color _colorForWordLanguage(String wordId) {
+    final label = _graphWordLabelsById[wordId];
+    return _languageColors[label?.languageKey] ?? _defaultLanguageColor(label);
+  }
+
+  Future<void> _editLanguageColor(GraphWordLabelDisplayItem label) async {
+    final languageKey = label.languageKey;
+    if (languageKey == null) return;
+    final current = _colorForWordLanguage(label.wordId);
+    final hex = (current.toARGB32() & 0xffffff)
+        .toRadixString(16)
+        .padLeft(6, '0');
+    final result = await showDialog<({Color? color})>(
+      context: context,
+      builder: (context) =>
+          _GraphLanguageColorDialog(name: label.language, hex: hex),
+    );
+    if (result == null || !mounted) return;
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      final preferenceKey = '$_languageColorPreferencePrefix$languageKey';
+      final color = result.color;
+      final saved = color == null
+          ? await preferences.remove(preferenceKey)
+          : await preferences.setInt(preferenceKey, color.toARGB32());
+      if (!saved) throw StateError('언어색을 저장할 수 없습니다.');
+      if (!mounted) return;
+      setState(() {
+        if (color == null) {
+          _languageColors.remove(languageKey);
+        } else {
+          _languageColors[languageKey] = color;
+        }
+      });
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('그래프 언어색을 저장할 수 없습니다.')));
+      }
+    }
   }
 
   _GraphVisualState _centerVisualState() {
@@ -3454,7 +3468,7 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
         : displayItem.wordId.trim();
     final transliteration = displayItem.representativeTransliteration.trim();
     final meaning = displayItem.primaryMeaning.trim();
-    final languageTintColor = _colorForWordLanguageGroup(displayItem.wordId);
+    final languageTintColor = _colorForWordLanguage(displayItem.wordId);
     final centerInnerColor = _surfaceTint(
       languageTintColor,
       _centerNodeLanguageTintFactor * 0.8,
@@ -3707,7 +3721,7 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
     final bool isDimmed = visualState == _GraphVisualState.dimmed;
     final bool showExpansionSourceRing =
         nodeLayout.isExpansionSource && !isSelected;
-    final languageColor = _colorForWordLanguageGroup(word.id);
+    final languageColor = _colorForWordLanguage(word.id);
     final Color effectiveAccentColor = isSelected
         ? _blendColor(accentColor, Colors.black, 0.18)
         : isDimmed
@@ -3982,7 +3996,7 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
 
   Color _centerDepthOnePlaceholderAccentColor() {
     return _blendColor(
-      _colorForWordLanguageGroup(_centerWordId),
+      _colorForWordLanguage(_centerWordId),
       Colors.black,
       0.18,
     );
@@ -6979,6 +6993,7 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
 
     final duplicates = await _repository.findDuplicateCandidates(
       language: payload.wordPayload.language,
+      languageIdentity: payload.wordPayload.languageIdentity,
       strongNumber: payload.wordPayload.strongNumber,
       spelling1: payload.wordPayload.representativeSpelling,
     );
@@ -7985,5 +8000,56 @@ class _GraphLinePainter extends CustomPainter {
         oldDelegate.showLabels != showLabels ||
         oldDelegate.brightness != brightness ||
         oldDelegate.sceneScale != sceneScale;
+  }
+}
+
+class _GraphLanguageColorDialog extends StatefulWidget {
+  final String name;
+  final String hex;
+
+  const _GraphLanguageColorDialog({required this.name, required this.hex});
+
+  @override
+  State<_GraphLanguageColorDialog> createState() =>
+      _GraphLanguageColorDialogState();
+}
+
+class _GraphLanguageColorDialogState extends State<_GraphLanguageColorDialog> {
+  late String _hex = widget.hex;
+  static final _validHex = RegExp(r'^[0-9a-fA-F]{6}$');
+
+  @override
+  Widget build(BuildContext context) {
+    final value = _hex.trim().replaceFirst('#', '');
+    final color = _validHex.hasMatch(value)
+        ? Color(0xff000000 | int.parse(value, radix: 16))
+        : null;
+    return AlertDialog(
+      title: Text('${widget.name} 색상'),
+      content: TextFormField(
+        initialValue: widget.hex,
+        decoration: InputDecoration(
+          labelText: '색상 코드 (RRGGBB)',
+          prefixIcon: Icon(Icons.circle, color: color),
+        ),
+        onChanged: (value) => setState(() => _hex = value),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('취소'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, (color: null)),
+          child: const Text('기본색 복원'),
+        ),
+        FilledButton(
+          onPressed: color == null
+              ? null
+              : () => Navigator.pop(context, (color: color)),
+          child: const Text('저장'),
+        ),
+      ],
+    );
   }
 }
