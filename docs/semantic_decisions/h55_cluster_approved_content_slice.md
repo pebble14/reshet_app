@@ -7,9 +7,9 @@
 - 대상: CORE 1개 `H0055` (`H0055_0000`)의 meaning·비고
 - 승인 manifest: [h55_cluster_approved_content_slice.json](../../tool/data_provenance/manifests/h55_cluster_approved_content_slice.json)
 - 표기 authority: [한국어 어휘 표기 정책](../semantic_research/korean_lexical_notation_policy.md)
-- 로컬 연구 산출물: `C:\Users\kkiih\Documents\Workspace\FlutterWorkspace\reshet_research_output\H55_cluster_20261013_16eca623`의 cluster summary, H55 Packet/Review·관계 증거 및 수동 참고자료 보충 Review
+- 로컬 연구 산출물: `../reshet_research_output/H55_cluster_20261013_16eca623`의 cluster summary, H55 Packet/Review·관계 증거 및 수동 참고자료 보충 Review
 - 최종 승인 발췌와 정확한 값: `data/backups/approved_content_batch/h55_approval_20261013/00_approved_content.md`
-- 실제 적용 DB: `C:\Users\kkiih\Documents\Workspace\FlutterWorkspace\reshet_app\data\reshet_work.db`
+- 실제 적용 DB: `data/reshet_work.db`
 - DB history group: `1791821611143860`
 
 ## 최종 결정

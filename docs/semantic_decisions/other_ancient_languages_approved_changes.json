@@ -422,7 +422,7 @@
     "plan_sha256": "f0dec76a0aef6651b5f066e2abfd75876a618179de940a4688053b37ece3d56a"
   },
   "semantic_progress": {
-    "output_directory": "C:\\Users\\kkiih\\Documents\\Workspace\\FlutterWorkspace\\reshet_research_output\\semantic_progress",
+    "output_directory": "../reshet_research_output/semantic_progress",
     "canonical_rows": 14298,
     "rows_unchanged": true,
     "summary_unchanged": true,

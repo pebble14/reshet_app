@@ -8,7 +8,7 @@
 - 승인 manifest: [h58_cluster_approved_content_slice.json](../../tool/data_provenance/manifests/h58_cluster_approved_content_slice.json)
 - 표기 authority: [한국어 어휘 표기 정책](../semantic_research/korean_lexical_notation_policy.md)
 - 관련 hold ledger: [semantic_research_dispositions.json](../../tool/data_provenance/manifests/semantic_research_dispositions.json), 기존 6건 유지·변경 없음
-- 로컬 연구 산출물: `C:/Users/kkiih/Documents/Workspace/FlutterWorkspace/reshet_research_output/H0058_cluster_20261013_bc634737`의 cluster summary, CORE Packet·Review·관계 증거, 절 전체 문맥, 요엘 수동 참고 조회
+- 로컬 연구 산출물: `../reshet_research_output/H0058_cluster_20261013_bc634737`의 cluster summary, CORE Packet·Review·관계 증거, 절 전체 문맥, 요엘 수동 참고 조회
 - 최종 승인 원문·정확한 값과 검증: `data/backups/approved_content_batch/h58_approval_20261013/`
 - 실제 적용 DB: `data/reshet_work.db`
 - DB history group: `1791873150222948`

@@ -1002,7 +1002,7 @@ CORE32 중 meaning31·비고28을 적용했다. G4532 살렘·샬렘, G4672/H801
 
 독립 SQL 검증은 적용 전·후·snapshot의 각13테이블 `SELECT *` 전체 행과 `sqlite_master`의 type/name/tbl_name/sql을 대조하여 승인 밖 변경을 확인하는 목적이다. 대상 meaning은 `SELECT seq,meaning FROM word_meaning_set WHERE word_id=? ORDER BY seq`, history는 `SELECT * FROM CHANGE_HISTORY WHERE group_id=?`로 확인했다. 결과는 승인 범위·history·관련 sequence 증가만 존재하며 DDL과 나머지 데이터는 동일하다. Snapshot은 적용 전13테이블 논리 projection과 일치한다. `PRAGMA integrity_check`는 work/seed/snapshot 모두 ok, `PRAGMA foreign_key_check`는 모두0행, sidecar0이다. 실제 SQL과 테이블별 전후 행 수는 `sql_verification.json`에 보존한다. 기존 applicator 테스트29건 통과, `git diff --check`와 staged diff 검사 통과다.
 
-공식 progress CLI를 명시적 표준 경로 `C:\Users\kkiih\Documents\Workspace\FlutterWorkspace\reshet_research_output\semantic_progress`에 실행해 JSON·CSV·Markdown을 함께 갱신했다. 새 manifest는 git ls-files 자동 발견을 위해 정확한 경로로 stage한 후 생성했다. 전체14,298 중 승인167→198·hold4→5·미승인14,127→14,095·anomaly113 동일이다. JSON/CSV14,298행·동일 상태 집계, CORE31 explicit_approved/H8003 hold를 확인했고 다른 모든 progress row는 동일하다. 의미 승인 비율1.167996%→1.384809%이며 hold를 승인에 합산하지 않는다. README 색인에도 최종 결정 기록을 연결했다.
+공식 progress CLI를 명시적 표준 경로 `../reshet_research_output/semantic_progress`에 실행해 JSON·CSV·Markdown을 함께 갱신했다. 새 manifest는 git ls-files 자동 발견을 위해 정확한 경로로 stage한 후 생성했다. 전체14,298 중 승인167→198·hold4→5·미승인14,127→14,095·anomaly113 동일이다. JSON/CSV14,298행·동일 상태 집계, CORE31 explicit_approved/H8003 hold를 확인했고 다른 모든 progress row는 동일하다. 의미 승인 비율1.167996%→1.384809%이며 hold를 승인에 합산하지 않는다. README 색인에도 최종 결정 기록을 연결했다.
 
 CORE998토큰 조회·검토 및997건 잠정 분류와 H8003 충돌1건, 공식 frontier48·research_complete=false 및 hub 예외 경계를 구분한다. LXX는 reference-only다. 앱 코드·schema·expression·음역·발음 필드·품사·언어·seed 변경 없음, UI 테스트 N/A(데이터·문서 반영이며 UX 변경 없음)다. work/seed DB는 기존 *.db Git 제외 정책을 유지하며 로컬 work DB 적용을 강제로 Git 추적하지 않는다.
 
@@ -1015,13 +1015,13 @@ Meaning19·비고14·관계 신규18·기존 inferred 교체3, 총54operations�
 
 H3491은 욥39:8의 표면형·morphology와 Strong 사전 항목의 어근·품사 경계 충돌 때문에 hold ledger에만 추가했다. 기존 meaning·비고·expression·관계를 유지하며 H3498→H3491을 생성하지 않는다. H3492–H3493과 H3499–H4340의 추가 직접 파생도 생성하지 않는다. 기존 hold5·CORE 밖 독립 의미·승인·원자료는 유지한다.
 
-공식 dry-run·사본 undo 및 live apply 성공. History group `1791810686827865`의 active54행은 word update33·relation create18·relation update3, undone0이다. 공식 snapshot/result/manifest copy는 `C:\Users\kkiih\Documents\Workspace\FlutterWorkspace\reshet_app\data\backups\approved_content_batch\20261012T131125603728Z`, 승인 원본·byte 백업·독립 SQL·test·progress 검증은 `C:\Users\kkiih\Documents\Workspace\FlutterWorkspace\reshet_app\data\backups\approved_content_batch\h54_approval_20261012`에 보존한다. Work SHA `b5a87078fad6438642c620194546f40520493e1a62939f82f978f48e6ec364ab` → `16eca62391a2cc76ecf1a6561fe43791c07ff84dc0be0bb166df410a9af1cf80`, seed SHA `a7e0d6a50a3ab6b520c3bf7532b2780cfd6418709d9739a451eb4ce5493fbdb1` 불변이다.
+공식 dry-run·사본 undo 및 live apply 성공. History group `1791810686827865`의 active54행은 word update33·relation create18·relation update3, undone0이다. 공식 snapshot/result/manifest copy는 `data/backups/approved_content_batch/20261012T131125603728Z`, 승인 원본·byte 백업·독립 SQL·test·progress 검증은 `data/backups/approved_content_batch/h54_approval_20261012`에 보존한다. Work SHA `b5a87078fad6438642c620194546f40520493e1a62939f82f978f48e6ec364ab` → `16eca62391a2cc76ecf1a6561fe43791c07ff84dc0be0bb166df410a9af1cf80`, seed SHA `a7e0d6a50a3ab6b520c3bf7532b2780cfd6418709d9739a451eb4ce5493fbdb1` 불변이다.
 
 독립 SQL은 적용 전·후·snapshot 각13테이블의 전체 행과 sqlite_master(type/name/tbl_name/sql), 대상 의미 순서·비고, relation exact metadata·중복, history group을 대조했다. 승인 범위와 history·관련 sequence 증가 외 차이 없음, snapshot은 적용 전 전체 projection과 일치, DDL 동일, work/seed/snapshot integrity ok·FK0·sidecar0이다. 모든 expression·음역·발음·기존 개발 파일·원래 연구 산출물은 그대로다. 기존 applicator 테스트29건 통과, 실제 SQL·결과·해석은 `sql_verification.json`에 보존한다.
 
-공식 CLI로 표준 외부 `C:\Users\kkiih\Documents\Workspace\FlutterWorkspace\reshet_research_output\semantic_progress`의 JSON·CSV·Markdown을 함께 갱신했다. 새 manifest는 git ls-files 발견을 위해 정확한 경로만 index에 등록했다. 전체14,298 중 승인198→217·hold5→6·미승인14,095→14,075·anomaly113 동일이다. JSON/CSV14,298행·동일 상태 집계, 대상19개 explicit_approved/H3491 hold 및 나머지 모든 행 불변을 검증했다. Semantic 승인 비율1.384809%→1.517695%, hold는 승인에 합산하지 않는다. 결정 기록과 README 색인도 갱신했다.
+공식 CLI로 표준 외부 `../reshet_research_output/semantic_progress`의 JSON·CSV·Markdown을 함께 갱신했다. 새 manifest는 git ls-files 발견을 위해 정확한 경로만 index에 등록했다. 전체14,298 중 승인198→217·hold5→6·미승인14,095→14,075·anomaly113 동일이다. JSON/CSV14,298행·동일 상태 집계, 대상19개 explicit_approved/H3491 hold 및 나머지 모든 행 불변을 검증했다. Semantic 승인 비율1.384809%→1.517695%, hold는 승인에 합산하지 않는다. 결정 기록과 README 색인도 갱신했다.
 
-실제 DB는 원래 프로젝트의 work DB에 적용했으며 approval/hold/결정/provenance 기록은 별도 작업 공간 `C:\Users\kkiih\.codex\worktrees\h54-approved-content\reshet_app`의 `codex/h54-approved-content-20261012`에 준비했다. 원래 개발 브랜치의 기존 변경은 보존했다. DB 반영 후 사용자는 관련 6개 파일의 단일 커밋·작업 브랜치 push·main fast-forward 병합·push까지 후속 승인했다. 최종 commit·실제 원격 참조·DB 불변 검증은 같은 백업 폴더의 `git_closeout_verification.json`에 보존한다. CORE327토큰 검토 및325분류·2미해결, 공식 frontier49·research_complete=false와 hub 예외 scope를 구분한다. LXX는 reference-only다. 앱 코드·schema·품사·언어·seed 변경 없음, UI 테스트 N/A다.
+실제 DB는 원래 프로젝트의 work DB에 적용했으며 approval/hold/결정/provenance 기록은 별도 작업 공간 `~/.codex/worktrees/h54-approved-content/reshet_app`의 `codex/h54-approved-content-20261012`에 준비했다. 원래 개발 브랜치의 기존 변경은 보존했다. DB 반영 후 사용자는 관련 6개 파일의 단일 커밋·작업 브랜치 push·main fast-forward 병합·push까지 후속 승인했다. 최종 commit·실제 원격 참조·DB 불변 검증은 같은 백업 폴더의 `git_closeout_verification.json`에 보존한다. CORE327토큰 검토 및325분류·2미해결, 공식 frontier49·research_complete=false와 hub 예외 scope를 구분한다. LXX는 reference-only다. 앱 코드·schema·품사·언어·seed 변경 없음, UI 테스트 N/A다.
 
 ### 11.54 H55 클러스터 approved-content work DB slice
 
@@ -1033,7 +1033,7 @@ H0055_0000의 meaning seq1을 ‘휘돌며 올라가다’로 교체하고 단�
 
 독립 SQL은 적용 전 byte 백업·후 DB·공식 snapshot의 전체13테이블과 sqlite_master(type/name/tbl_name/sql)를 대조했다. 승인된 두 교체와 history2행·CHANGE_HISTORY sequence 증가 외 차이 없고, snapshot 전체 projection은 적용 전과 일치한다. DDL·user_version 동일, work/seed/snapshot integrity ok·FK0·sidecar0이다. Snapshot schema cookie1369와 원본1368의 차이는 VACUUM INTO의 정상 결과이며 스키마 변경이 아니다. 기존 applicator 테스트29건이 통과했다. 실제 SQL·결과·해석은 `sql_verification.json`에 보존한다.
 
-공식 CLI로 표준 외부 `C:\Users\kkiih\Documents\Workspace\FlutterWorkspace\reshet_research_output\semantic_progress`의 JSON·CSV·Markdown을 함께 갱신했다. H55만 unapproved→explicit_approved, 전체14,298 중 승인217→218·hold6→6·미승인14,075→14,074·anomaly113 동일이다. JSON/CSV14,298행과 공식 Markdown 렌더 일치, H55 외 모든 progress 행 불변을 확인했다. Semantic 승인 비율은1.517695%→1.524689%이며 hold를 승인에 합산하지 않는다. Snapshot identity는 `8beff457b4c4ab1b479d01f247255f3e58db88c17fe0d52d49a27df3f9ae7047`이다.
+공식 CLI로 표준 외부 `../reshet_research_output/semantic_progress`의 JSON·CSV·Markdown을 함께 갱신했다. H55만 unapproved→explicit_approved, 전체14,298 중 승인217→218·hold6→6·미승인14,075→14,074·anomaly113 동일이다. JSON/CSV14,298행과 공식 Markdown 렌더 일치, H55 외 모든 progress 행 불변을 확인했다. Semantic 승인 비율은1.517695%→1.524689%이며 hold를 승인에 합산하지 않는다. Snapshot identity는 `8beff457b4c4ab1b479d01f247255f3e58db88c17fe0d52d49a27df3f9ae7047`이다.
 
 연구는 CORE1·유일 용례1/1 검토, frontier0·discovery/research_complete=true다. Strong의 probably 한정, OSHB9:17/KJV9:18 대응과 로컬 참고자료의 개별 문맥 확인을 보존하며 참고자료 전체 versification profile은 unverified로 유지한다. LXX 직접 정렬·신약 연결은 미확인으로 관계를 생성하지 않았다. 초기115개 입력 중 승인된 work DB만 변경되었고 원래 machine Packet·관계·Review SHA도 불변이다. UI 테스트와 앱 빌드 N/A — 사유: 앱 코드·UX·schema·seed 변경 없는 승인 콘텐츠 slice다.
 
@@ -1047,7 +1047,7 @@ H56·H57·H60은 기존 의미 범위를 유지하면서 哀悼을 병기했고,
 
 독립 SQL은 byte 백업·후 DB·공식 snapshot의 전체13테이블과 sqlite_master(type/name/tbl_name/sql)를 대조했다. 승인된11변경과 history11행·관련 sequence 증가 외 차이 없고 H179 meaning·모든 비대상 행·DDL·user_version은 불변이다. Snapshot 전체 projection은 적용 전과 일치한다. Work·seed·snapshot integrity ok·FK0·sidecar0이며 snapshot schema cookie1369/원본1368은 VACUUM INTO의 정상 차이다. SQL65항목과 기존 applicator Flutter 테스트29건이 통과했다. 실행 SQL·결과·해석은 `sql_verification.json`에 보존한다.
 
-공식 CLI로 표준 외부 `C:\Users\kkiih\Documents\Workspace\FlutterWorkspace\reshet_research_output\semantic_progress`의 JSON·CSV·Markdown을 함께 갱신했다. 대상5개만 unapproved→explicit_approved, 전체14,298 중 승인218→223·hold6 동일·미승인14,074→14,069·anomaly113 동일이다. JSON/CSV14,298행, CSV·Markdown의 공식 렌더 일치와 모든 비대상 progress 행 불변을25항목으로 검증했다. Semantic 승인 비율은1.524689%→1.559659%이며 hold는 승인에 합산하지 않는다. Snapshot identity는 `24d17be3c2d8c173544299348b87fbae3b43eaf9aba77d3a7495f0812e1de63d`다.
+공식 CLI로 표준 외부 `../reshet_research_output/semantic_progress`의 JSON·CSV·Markdown을 함께 갱신했다. 대상5개만 unapproved→explicit_approved, 전체14,298 중 승인218→223·hold6 동일·미승인14,074→14,069·anomaly113 동일이다. JSON/CSV14,298행, CSV·Markdown의 공식 렌더 일치와 모든 비대상 progress 행 불변을25항목으로 검증했다. Semantic 승인 비율은1.524689%→1.559659%이며 hold는 승인에 합산하지 않는다. Snapshot identity는 `24d17be3c2d8c173544299348b87fbae3b43eaf9aba77d3a7495f0812e1de63d`다.
 
 연구는 closure/CORE5·전체83토큰(서로 다른78절) 검토, frontier0·discovery/research_complete=true다. 처음 확보한 원천·기존 승인 등107파일과 machine Packet·관계·Review15개의 SHA 불변을 확인했다. 초기 summary의 애통 통일 제안보다 후속 대화의 기존 meaning 유지·哀悼 병기·마름 어근 분석 보완안을 우선한다. 로컬·LXX는 reference-only이며 미확정 어원과 versification 한계를 보존한다. UI 테스트와 앱 빌드 N/A — 사유: 앱 코드·UX·schema·seed 변경 없는 승인 콘텐츠 slice다. DB 파일은 기존 정책대로 Git 미추적 로컬 자산으로 유지한다.
 
@@ -1061,7 +1061,7 @@ CORE12의 meaning 교체12·비고 교체12·관계 생성18, 총42operations다
 
 독립 SQL은 전체13테이블·DDL·공식snapshot·기존승인·원천·machine evidence36개를 대조했다. 승인된42변경과 history42행·관련sequence 증가 외 차이 없고 모든 비대상 행·schema·user_version은 불변이다. Work·seed·snapshot·byte 백업 integrity ok·FK0·sidecar0이며 snapshot schema cookie1369/원본1368은 VACUUM INTO의 정상 차이다. SQL55조회·349검증과 기존 applicator Flutter 테스트29건이 통과했다. 조회 SQL·결과·해석은 `sql_verification.json`에 보존한다.
 
-공식 CLI로 표준 외부 `C:/Users/kkiih/Documents/Workspace/FlutterWorkspace/reshet_research_output/semantic_progress`의 JSON·CSV·Markdown을 함께 갱신했다. 대상12개만 unapproved→explicit_approved, 전체14,298 중 승인223→235·hold6 동일·미승인14,069→14,057·anomaly113 동일이다. JSON/CSV14,298행, 공식 CSV·Markdown 렌더 일치와 모든 비대상 progress 행 불변을34항목으로 검증했다. 승인 비율은1.559659%→1.643587%이며 hold를 승인에 합산하지 않는다. Snapshot identity는 `025276fc167ef010d7bdadcdbdfda3747bcc444ff8ca7dd024809cd625f52c40`다.
+공식 CLI로 표준 외부 `../reshet_research_output/semantic_progress`의 JSON·CSV·Markdown을 함께 갱신했다. 대상12개만 unapproved→explicit_approved, 전체14,298 중 승인223→235·hold6 동일·미승인14,069→14,057·anomaly113 동일이다. JSON/CSV14,298행, 공식 CSV·Markdown 렌더 일치와 모든 비대상 progress 행 불변을34항목으로 검증했다. 승인 비율은1.559659%→1.643587%이며 hold를 승인에 합산하지 않는다. Snapshot identity는 `025276fc167ef010d7bdadcdbdfda3747bcc444ff8ca7dd024809cd625f52c40`다.
 
 연구는 CORE12·전체canonical23건/21절 검토이며 미해결2건을 보존한다. 원본 discovery는86nodes·91edges·frontier69·research_complete=false로 유지하고 H1004 등의 허브 예외와 CORE 직접 관계 전량 검토를 구분한다. UI 테스트·앱 빌드는 N/A다. 이번 승인 범위는 DB·문서 반영이며 commit·merge·push·작업 브랜치 삭제는 수행하지 않았다. DB 파일은 기존 정책대로 Git 미추적 로컬 자산이다.
 
@@ -1090,7 +1090,7 @@ H0073_0000의 meaning seq1을 `띠, 허리띠`에서 `띠`로 교체하고 NULL 
 
 독립 SQL43조회·148검증으로 전체13테이블·schema·snapshot·비대상 행을 대조했다. 승인된 meaning·비고와 history·관련 sequence 외 변경 없고 표현·음역·발음·언어·관계·기존 history·DDL은 불변이다. Work·seed·snapshot integrity ok·FK0·sidecar0이며 초기 입력과 machine evidence113파일을 보존했다. 조회 SQL·결과·해석은 `sql_verification.json`에 있다. 기존 approved-content applicator Flutter 테스트29건도 통과했다.
 
-공식 CLI로 표준 외부 `C:/Users/kkiih/Documents/Workspace/FlutterWorkspace/reshet_research_output/semantic_progress`의 JSON·CSV·Markdown을 함께 갱신했다. 전체14,298행 중 H73만 unapproved→explicit_approved, 승인260→261·hold6·미승인14,032→14,031·anomaly113이다. JSON/CSV 행 수·공식 CSV/Markdown 렌더·비대상 행 불변·승인값 일치 등11항목을 검증했다. Snapshot identity는 `c638d45450ed185786967956e30c6af6982ad86eb80b8b1b5146651859e4059f`, 승인 비율은1.818436%→1.825430%다.
+공식 CLI로 표준 외부 `../reshet_research_output/semantic_progress`의 JSON·CSV·Markdown을 함께 갱신했다. 전체14,298행 중 H73만 unapproved→explicit_approved, 승인260→261·hold6·미승인14,032→14,031·anomaly113이다. JSON/CSV 행 수·공식 CSV/Markdown 렌더·비대상 행 불변·승인값 일치 등11항목을 검증했다. Snapshot identity는 `c638d45450ed185786967956e30c6af6982ad86eb80b8b1b5146651859e4059f`, 승인 비율은1.818436%→1.825430%다.
 
 연구는 CORE1·canonical9토큰/9절 전량 검토, frontier0·discovery/research_complete=true다. 외부 요약은 최신 승인값으로 갱신하고 초기 요약은 로컬 검증 폴더에 과거 제안으로 보존한다. Machine state·Packet·관계·Review는 적용 전 연구 스냅샷으로 유지한다. 로컬 번역본·LXX 참고자료의 provenance·versification·license 한계와 어원 불확실성을 보존했다. DB 파일은 기존 정책대로 Git 미추적 로컬 자산이다. 앱 코드·schema·seed 변경이 없어 UI 테스트·앱 빌드는 N/A다.
 

@@ -156,7 +156,7 @@ Reshet는 성서 어휘와 단어 사이의 관계를 탐색하고 자신의 연
 
 Samsung SM-A175N의 기존 Debug 앱과 최신 Debug APK의 인증서 SHA256이 같음을 확인했다. 앱을 종료하고 내부 work/seed 및 존재하는 SQLite sidecar와 기존 APK를 PC로 보존한 다음 `adb install -r`로 업데이트했다. 앱 제거·데이터 초기화·자동 실행은 하지 않았다. 업데이트 전후 모든 대상 DB 파일의 SHA256이 일치한다.
 
-- 사전 백업: `C:/Users/kkiih/Documents/Workspace/FlutterWorkspace/reshet_app/data/backups/android_app_update/20260930T141151Z`
+- 사전 백업: `data/backups/android_app_update/20260930T141151Z`
 - 백업 DB integrity: `ok`, foreign_key_check: 0행, 단어: 15009행.
 - 이 Debug APK는 실제 휴대폰 테스트용이다. Google Play 제출 파일은 앞서 정식 서명한 AAB이며 두 파일의 역할을 혼동하지 않는다.
 - 사용자 확인 완료: 아래 8개 항목 모두 정상 작동한다고 보고했다(2026-09-30). 데이터 유지·저장 취소·전체 교체·백업 복원·원래 데이터 복원 후 재실행·법적 안내 화면 확인을 사용자 수동 검증 결과로 기록한다. 자동 검증과 구분한다.

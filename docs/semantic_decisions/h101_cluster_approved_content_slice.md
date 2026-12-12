@@ -8,7 +8,7 @@
 - 승인 manifest: [h101_cluster_approved_content_slice.json](../../tool/data_provenance/manifests/h101_cluster_approved_content_slice.json)
 - 표기 authority: [한국어 어휘 표기 정책](../semantic_research/korean_lexical_notation_policy.md)
 - 신규 hold 없음, 기존 [hold ledger](../../tool/data_provenance/manifests/semantic_research_dispositions.json) 6건 유지
-- 원본 연구: `C:/Users/kkiih/Documents/Workspace/FlutterWorkspace/reshet_research_output/H101_cluster_20261016_25554f27/`
+- 원본 연구: `../reshet_research_output/H101_cluster_20261016_25554f27/`
 - 승인 원문·최종값·byte 백업·SQL 검증: `data/backups/approved_content_batch/h101_approval_20261016/`
 - 공식 snapshot·result·manifest 사본: `data/backups/approved_content_batch/20261016T150123404020Z/`
 

@@ -8,7 +8,7 @@
 - 보충 항목의 승인 내용·출처: [h6211_aramaic_supplemental_word.json](../../tool/data_provenance/manifests/h6211_aramaic_supplemental_word.json)
 - 보충 항목의 일회성 적용 기록: [기존 repository를 사용하는 migration](../../tool/data_provenance/migrations/h6211_aramaic_supplemental_word.dart)
 - 표기 authority: [한국어 어휘 표기 정책](../semantic_research/korean_lexical_notation_policy.md)
-- 연구 산출물: C:/Users/kkiih/Documents/Workspace/FlutterWorkspace/reshet_research_output/H0102_cluster_20261017_011938a8/
+- 연구 산출물: ../reshet_research_output/H0102_cluster_20261017_011938a8/
 - 승인 원문·byte 백업·SQL 검증: data/backups/approved_content_batch/h102_approval_20261017/
 - 공식 Strong snapshot·result: data/backups/approved_content_batch/20261017T020550833768Z/
 - 새 hold 없음; 기존 hold ledger 6건 유지

@@ -7,7 +7,7 @@
 - 대상: H0105
 - 승인 manifest: [h105_cluster_approved_content_slice.json](../../tool/data_provenance/manifests/h105_cluster_approved_content_slice.json)
 - 관련 hold ledger: 변경 없음; 기존 hold6 유지, 신규 hold 없음
-- 로컬 연구 산출물: C:/Users/kkiih/Documents/Workspace/FlutterWorkspace/reshet_research_output/H0105_cluster_20261017_4a4a4893/
+- 로컬 연구 산출물: ../reshet_research_output/H0105_cluster_20261017_4a4a4893/
 - 승인 원문·byte 백업·독립 SQL: data/backups/approved_content_batch/h105_approval_20261017/
 - 공식 snapshot·result: data/backups/approved_content_batch/20261017T083546653883Z/
 - 표기 authority: [한국어 어휘 표기 정책](../semantic_research/korean_lexical_notation_policy.md)

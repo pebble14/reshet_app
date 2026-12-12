@@ -9,7 +9,7 @@
 - 승인 manifest: [h73_cluster_approved_content_slice.json](../../tool/data_provenance/manifests/h73_cluster_approved_content_slice.json)
 - 표기 authority: [한국어 어휘 표기 정책](../semantic_research/korean_lexical_notation_policy.md)
 - 관련 hold ledger: [semantic_research_dispositions.json](../../tool/data_provenance/manifests/semantic_research_dispositions.json), 기존6건 유지·신규 hold 없음
-- 로컬 연구 산출물: `C:/Users/kkiih/Documents/Workspace/FlutterWorkspace/reshet_research_output/H0073_cluster_20261013_69935b6e`
+- 로컬 연구 산출물: `../reshet_research_output/H0073_cluster_20261013_69935b6e`
 - 승인 원문·실행 로그·독립 검증: `data/backups/approved_content_batch/h73_approval_20261013/`
 - 공식 적용 snapshot·result: `data/backups/approved_content_batch/20261013T111858887270Z/`
 - 실제 적용 DB: `data/reshet_work.db`, history group `1791890340110875`

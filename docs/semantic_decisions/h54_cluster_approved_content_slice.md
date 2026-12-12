@@ -10,7 +10,7 @@
 - 표기 authority: [한국어 어휘 표기 정책](../semantic_research/korean_lexical_notation_policy.md)
 - 로컬 연구 산출물: `reshet_research_output/H0054_cluster_20261012_b5a87078/`의 cluster summary, CORE20 Packet/Review, 327토큰 평가와 89개 발견 관계 평가
 - 최종 승인 발췌와 정확한 값: `data/backups/approved_content_batch/h54_approval_20261012/00_approved_content.md`
-- 실제 적용 DB: `C:\Users\kkiih\Documents\Workspace\FlutterWorkspace\reshet_app\data\reshet_work.db`
+- 실제 적용 DB: `data/reshet_work.db`
 - DB history group: `1791810686827865`
 
 ## 최종 결정
@@ -161,9 +161,9 @@ H3491의 어근·품사 식별 충돌은 hold의 재개 조건으로 관리한�
 - Work SHA before: `b5a87078fad6438642c620194546f40520493e1a62939f82f978f48e6ec364ab`
 - Work SHA after: `16eca62391a2cc76ecf1a6561fe43791c07ff84dc0be0bb166df410a9af1cf80`
 - Seed SHA unchanged: `a7e0d6a50a3ab6b520c3bf7532b2780cfd6418709d9739a451eb4ce5493fbdb1`
-- 공식 snapshot/result/manifest copy: `C:\Users\kkiih\Documents\Workspace\FlutterWorkspace\reshet_app\data\backups\approved_content_batch\20261012T131125603728Z`
-- 승인·독립 SQL·test·progress 검증: `C:\Users\kkiih\Documents\Workspace\FlutterWorkspace\reshet_app\data\backups\approved_content_batch\h54_approval_20261012`
+- 공식 snapshot/result/manifest copy: `data/backups/approved_content_batch/20261012T131125603728Z`
+- 승인·독립 SQL·test·progress 검증: `data/backups/approved_content_batch/h54_approval_20261012`
 
 공식 progress CLI는 명시적 표준 외부 경로의 JSON·CSV·Markdown을 함께 갱신했다. 전체14,298 중 explicit_approved198→217·hold5→6·unapproved14,095→14,075·anomaly113 동일이다. JSON/CSV14,298행의 상태 집계와 대상20개 외 모든 행 불변을 확인했다. Semantic 승인 비율은1.384809%→1.517695%이며 hold를 승인에 합산하지 않는다.
 
-실제 work DB는 원래 프로젝트 경로에 적용했고 승인 manifest·hold ledger·결정/provenance 기록은 별도 작업 공간 `C:\Users\kkiih\.codex\worktrees\h54-approved-content\reshet_app`의 `codex/h54-approved-content-20261012`에 준비했다. 원래 개발 브랜치와 미완료 파일은 그대로 유지한다. DB는 기존 Git 제외 정책을 유지하며 강제로 추적하지 않는다. 후속 Git 승인 범위는 관련 6개 파일의 단일 커밋, 작업 브랜치 push 및 main의 fast-forward 병합·push다. 최종 commit·원격 참조와 DB 불변 검증은 같은 백업 폴더의 `git_closeout_verification.json`에 보존한다. 앱 코드·UX 변경이 없어 UI 테스트는 N/A다.
+실제 work DB는 원래 프로젝트 경로에 적용했고 승인 manifest·hold ledger·결정/provenance 기록은 별도 작업 공간 `~/.codex/worktrees/h54-approved-content/reshet_app`의 `codex/h54-approved-content-20261012`에 준비했다. 원래 개발 브랜치와 미완료 파일은 그대로 유지한다. DB는 기존 Git 제외 정책을 유지하며 강제로 추적하지 않는다. 후속 Git 승인 범위는 관련 6개 파일의 단일 커밋, 작업 브랜치 push 및 main의 fast-forward 병합·push다. 최종 commit·원격 참조와 DB 불변 검증은 같은 백업 폴더의 `git_closeout_verification.json`에 보존한다. 앱 코드·UX 변경이 없어 UI 테스트는 N/A다.

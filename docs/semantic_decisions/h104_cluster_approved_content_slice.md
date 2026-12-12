@@ -7,7 +7,7 @@
 - 대상: H0104, H0107, G0029
 - 승인 manifest: [h104_cluster_approved_content_slice.json](../../tool/data_provenance/manifests/h104_cluster_approved_content_slice.json)
 - 관련 hold ledger: 변경 없음; 기존 hold6 유지, 새 hold 없음
-- 로컬 연구 산출물: C:/Users/kkiih/Documents/Workspace/FlutterWorkspace/reshet_research_output/H0104_cluster_20261017_0955d232/
+- 로컬 연구 산출물: ../reshet_research_output/H0104_cluster_20261017_0955d232/
 - 승인 원문·byte 백업·독립 SQL: data/backups/approved_content_batch/h104_approval_20261017/
 - 공식 적용 snapshot·result: data/backups/approved_content_batch/20261017T030424002355Z/
 - 표기 authority: [한국어 어휘 표기 정책](../semantic_research/korean_lexical_notation_policy.md)

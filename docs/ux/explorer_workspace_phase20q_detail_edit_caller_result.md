@@ -159,7 +159,7 @@ flutter analyze
 ### 백업
 
 - repo 외부 백업 경로:
-  - `C:/Users/kkiih/Documents/Workspace/FlutterWorkspace/reshet_db_backups/reshet_work_phase20q_before_ui_20260614_000542.db`
+  - `../reshet_db_backups/reshet_work_phase20q_before_ui_20260614_000542.db`
 - 백업 직후 원본과 백업 SHA-256:
   - `C2E145404B8017F0E919C07CDCC9DEE48FAF2B2248F67DBC5AEC8A4B9C4CDD03`
 - 백업 생성 후 `git status --short --branch`에 DB 또는 백업 파일이 나타나지 않음을 확인했다.
@@ -243,7 +243,7 @@ ORDER BY wes.word_id;
   - `PHASE20Q_GRAPH_TARGET` 기반 embedded graph action 기존 동작 보존
 - 앱/Flutter/Dart 관련 프로세스가 없는 상태를 확인한 뒤 외부 백업을 현재 `data/reshet_work.db`로 복원했다.
 - 복원에 사용한 백업:
-  - `C:/Users/kkiih/Documents/Workspace/FlutterWorkspace/reshet_db_backups/reshet_work_phase20q_before_ui_20260614_000542.db`
+  - `../reshet_db_backups/reshet_work_phase20q_before_ui_20260614_000542.db`
 - 백업 DB와 복원 DB SHA-256:
   - `C2E145404B8017F0E919C07CDCC9DEE48FAF2B2248F67DBC5AEC8A4B9C4CDD03`
 - 복원 후 사람 식별 가능한 normalized expression 조회:
