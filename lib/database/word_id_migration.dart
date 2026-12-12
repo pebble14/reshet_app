@@ -7,6 +7,50 @@ final _uuidV4 = RegExp(
   r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
 );
 
+bool isWordUuid(String value) => _uuidV4.hasMatch(value);
+
+/// A release can reuse existing identities only after its complete digest matches.
+class ReleaseWordIdCatalog {
+  static const assetPath = 'assets/migrations/legacy_seed_word_ids.json';
+  static final _sha256 = RegExp(r'^[0-9a-f]{64}$');
+  final Map<String, Map<String, String>> _byDigest;
+
+  ReleaseWordIdCatalog._(this._byDigest);
+
+  factory ReleaseWordIdCatalog.fromJson(String raw) {
+    final payload = jsonDecode(raw) as Map<String, Object?>;
+    final byDigest = <String, Map<String, String>>{};
+    for (final entry in (payload['releases'] as List)) {
+      final release = entry as Map<String, Object?>;
+      final name = release['release'] as String;
+      final sha256 = release['sha256'] as String;
+      final ids = (release['word_ids'] as Map).cast<String, String>();
+      if (name.trim().isEmpty ||
+          !_sha256.hasMatch(sha256) ||
+          byDigest.containsKey(sha256) ||
+          ids.isEmpty ||
+          ids.keys.any((id) => id.trim().isEmpty) ||
+          !ids.values.every(isWordUuid) ||
+          ids.values.toSet().length != ids.length) {
+        throw FormatException('검증된 배포본 ID 대응표가 유효하지 않습니다.');
+      }
+      byDigest[sha256] = Map.unmodifiable(ids);
+    }
+    return ReleaseWordIdCatalog._(Map.unmodifiable(byDigest));
+  }
+
+  bool get isEmpty => _byDigest.isEmpty;
+
+  Map<String, String> forDigest(String digest) => _byDigest[digest] ?? const {};
+}
+
+Future<bool> hasWordUuidMigration(DatabaseExecutor db) async {
+  final rows = await db.rawQuery(
+    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='LEGACY_WORD_ID_MAP'",
+  );
+  return rows.isNotEmpty;
+}
+
 String generateWordUuid() {
   final random = Random.secure();
   final bytes = List.generate(16, (_) => random.nextInt(256));
@@ -47,13 +91,11 @@ Future<WordIdMigrationResult> migrateLegacyWordIds(
   return database.transaction((tx) async {
     final wordRows = await tx.query('WORD_TABLE', columns: ['id']);
     final legacyIds = wordRows.map((row) => row['id'] as String).toSet();
-    final mapTable = await tx.rawQuery(
-      "SELECT 1 FROM sqlite_master WHERE type='table' AND name='LEGACY_WORD_ID_MAP'",
-    );
-    if (mapTable.isNotEmpty) {
+    if (await hasWordUuidMigration(tx)) {
       if (!legacyIds.every(_uuidV4.hasMatch)) {
         throw StateError('이관 기록과 단어 PK가 일치하지 않습니다.');
       }
+      await _ensureUuidConstraints(tx);
       return (words: 0, historyRewritten: 0, historyBlocked: 0);
     }
     if (legacyIds.any(_uuidV4.hasMatch)) {
@@ -195,6 +237,7 @@ Future<WordIdMigrationResult> migrateLegacyWordIds(
     }
 
     await batch.commit(noResult: true);
+    await _ensureUuidConstraints(tx);
     if ((await tx.rawQuery('PRAGMA foreign_key_check')).isNotEmpty) {
       throw StateError('단어 UUID 이관 이후 외래 키 오류가 있습니다.');
     }
@@ -204,6 +247,32 @@ Future<WordIdMigrationResult> migrateLegacyWordIds(
       historyBlocked: blocked,
     );
   });
+}
+
+Future<void> _ensureUuidConstraints(Transaction tx) async {
+  await tx.execute('''
+    CREATE INDEX IF NOT EXISTS idx_change_history_word_uuid
+    ON CHANGE_HISTORY(entity_id) WHERE entity_type = 'word'
+  ''');
+  for (final event in ['INSERT', 'UPDATE OF id']) {
+    final name = event == 'INSERT' ? 'insert' : 'update';
+    await tx.execute('''
+      CREATE TRIGGER IF NOT EXISTS validate_word_uuid_$name
+      BEFORE $event ON WORD_TABLE
+      WHEN NEW.id IS NULL OR length(NEW.id) <> 36
+        OR substr(NEW.id, 9, 1) <> '-'
+        OR substr(NEW.id, 14, 1) <> '-'
+        OR substr(NEW.id, 19, 1) <> '-'
+        OR substr(NEW.id, 24, 1) <> '-'
+        OR length(replace(NEW.id, '-', '')) <> 32
+        OR replace(NEW.id, '-', '') GLOB '*[^0-9a-f]*'
+        OR substr(NEW.id, 15, 1) <> '4'
+        OR substr(NEW.id, 20, 1) NOT IN ('8', '9', 'a', 'b')
+      BEGIN
+        SELECT RAISE(ABORT, 'word ID must be a UUIDv4');
+      END
+    ''');
+  }
 }
 
 List<_WordLifetime>? _deriveLifetimes(

@@ -1,3 +1,4 @@
+import '../../database/word_id_migration.dart';
 import '../../domain/word/language_catalog.dart';
 import '../../domain/word/word_language.dart';
 
@@ -178,6 +179,11 @@ class _HomeStrongExactCandidate {
 /// 단어·표현·의미·관계의 조회·쓰기 경계를 제공한다.
 /// 화면별 typed contract를 구성하고 legacy map 경계의 호환을 유지한다.
 class WordRepository {
+  WordRepository({String Function()? uuidGenerator})
+    : _uuidGenerator = uuidGenerator ?? generateWordUuid;
+
+  final String Function() _uuidGenerator;
+
   static const ReadSourcePolicy _defaultReadSourcePolicy =
       ReadSourcePolicy.legacy;
   static const String _detailScreenDisplayItemReadContext =
@@ -3551,7 +3557,12 @@ class WordRepository {
       final projection = _wordTableProjectionForExpressionReadContext(
         'searchWordsMap',
       );
-      final tagCodes = (await LanguageCatalog.load()).exactLanguageCodes(q);
+      final hasTaggedWords = (await db.rawQuery(
+        'SELECT 1 FROM WORD_TABLE WHERE language_tag IS NOT NULL LIMIT 1',
+      )).isNotEmpty;
+      final tagCodes = hasTaggedWords
+          ? (await LanguageCatalog.load()).exactLanguageCodes(q)
+          : const <String>[];
       final tagMatches = tagCodes.isEmpty
           ? ''
           : 'OR wt.language_tag IN (${List.filled(tagCodes.length, '?').join(',')})';
@@ -4145,73 +4156,36 @@ class WordRepository {
     ''';
   }
 
-  /// 다음 WORD_TABLE.id 생성
-  /// - Strong가 있으면: `<STRONG>_<SEQ4>`
-  /// - Strong가 없으면: `<LANGCODE>0000_<SEQ4>`
+  /// Compatibility allocator for databases that have not undergone UUID migration.
   Future<String> generateNextWordId({
     required String language,
     String? strongNumber,
   }) async {
     final db = await DatabaseService.openDatabaseFile();
-
     final strong = (strongNumber ?? '').trim().toUpperCase();
-
-    // 1) Strong가 있는 경우
-    if (strong.isNotEmpty) {
-      final rows = await db.rawQuery(
-        '''
-        SELECT id
-        FROM WORD_TABLE
-        WHERE id GLOB ?
-        ''',
-        ['${strong}_[0-9][0-9][0-9][0-9]'],
-      );
-
-      int maxSeq = -1;
-      final re = RegExp('^${RegExp.escape(strong)}_(\\d{4})\$');
-
-      for (final row in rows) {
-        final id = row['id'] as String;
-        final m = re.firstMatch(id);
-        if (m != null) {
-          final seq = int.tryParse(m.group(1)!) ?? 0;
-          if (seq > maxSeq) maxSeq = seq;
-        }
-      }
-
-      final nextSeq = maxSeq + 1;
-      final seqText = nextSeq.toString().padLeft(4, '0');
-      return '${strong}_$seqText';
-    }
-
-    // 2) Strong가 없는 경우
-    final langCode = _languageCodeFromLanguage(language);
-    final base = '${langCode}0000';
-
-    final rows = await db.rawQuery(
+    final base = strong.isNotEmpty
+        ? strong
+        : '${_languageCodeFromLanguage(language)}0000';
+    final prefix = '${base}_';
+    final result = await db.rawQuery(
       '''
-      SELECT id
-      FROM WORD_TABLE
-      WHERE id GLOB ?
-      ''',
-      ['${base}_[0-9][0-9][0-9][0-9]'],
+      SELECT max(CAST(substr(id, -4) AS INTEGER)) AS last_used
+      FROM (
+        SELECT id FROM WORD_TABLE
+        UNION ALL
+        SELECT entity_id AS id FROM CHANGE_HISTORY WHERE entity_type = 'word'
+      )
+      WHERE substr(id, 1, ?) = ?
+        AND length(id) = ?
+        AND substr(id, -4) GLOB '[0-9][0-9][0-9][0-9]'
+    ''',
+      [prefix.length, prefix, prefix.length + 4],
     );
-
-    int maxSeq = 0;
-    final re = RegExp('^${RegExp.escape(base)}_(\\d{4})\$');
-
-    for (final row in rows) {
-      final id = row['id'] as String;
-      final m = re.firstMatch(id);
-      if (m != null) {
-        final seq = int.tryParse(m.group(1)!) ?? 0;
-        if (seq > maxSeq) maxSeq = seq;
-      }
-    }
-
-    final nextSeq = maxSeq + 1;
-    final seqText = nextSeq.toString().padLeft(4, '0');
-    return '${base}_$seqText';
+    final prior =
+        result.single['last_used'] as int? ?? (strong.isEmpty ? 0 : -1);
+    final next = prior + 1;
+    if (next > 9999) throw StateError('기존 단어 ID 발급 범위를 초과했습니다.');
+    return '$prefix${next.toString().padLeft(4, '0')}';
   }
 
   /// 신규 단어 생성 전 중복 후보 검색
@@ -4396,9 +4370,22 @@ class WordRepository {
     ];
   }
 
+  Future<CatalogLanguage?> _resolveStandardLanguage(
+    CanonicalWordWritePayload payload,
+  ) async {
+    final tag = payload.languageIdentity?.tag;
+    if (tag == null) return null;
+    final language = (await LanguageCatalog.load())[tag];
+    if (language == null || !language.canAssign) {
+      throw StateError('검색 목록에서 등록 언어를 선택해 주세요.');
+    }
+    return language;
+  }
+
   Future<Map<String, Object?>> _wordLanguageValues(
     DatabaseExecutor txn,
-    CanonicalWordWritePayload payload, {
+    CanonicalWordWritePayload payload,
+    CatalogLanguage? standard, {
     Map<String, Object?>? previous,
   }) async {
     final selection = payload.languageIdentity;
@@ -4411,15 +4398,10 @@ class WordRepository {
       };
     }
 
-    final tag = selection.tag;
-    if (tag != null) {
-      final language = (await LanguageCatalog.load())[tag];
-      if (language == null || !language.canAssign) {
-        throw StateError('검색 목록에서 등록 언어를 선택해 주세요.');
-      }
+    if (standard != null) {
       return {
-        '언어': language.displayName,
-        'language_tag': language.code,
+        '언어': standard.displayName,
+        'language_tag': standard.code,
         'user_language_id': null,
       };
     }
@@ -4470,11 +4452,56 @@ class WordRepository {
 
   /// WORD_TABLE에 신규 단어를 추가한다.
   /// - 현재 단계에서는 핵심 컬럼만 입력하고, 나머지는 null로 둔다.
+  Future<String> createWordWithGeneratedId(
+    CanonicalWordWritePayload payload,
+  ) async {
+    final db = await DatabaseService.openDatabaseFile();
+    if (!await hasWordUuidMigration(db)) {
+      final id = await generateNextWordId(
+        language: payload.language,
+        strongNumber: payload.strongNumber,
+      );
+      await createWord(id: id, payload: payload);
+      return id;
+    }
+
+    final standard = await _resolveStandardLanguage(payload);
+    return db.transaction((txn) async {
+      for (var attempt = 0; attempt < 8; attempt++) {
+        final id = _uuidGenerator();
+        if (!isWordUuid(id)) {
+          throw StateError('생성된 단어 ID가 UUIDv4 형식이 아닙니다.');
+        }
+        final matches = await txn.rawQuery(
+          'SELECT id FROM WORD_TABLE WHERE id = ? '
+          'UNION ALL SELECT word_uuid FROM LEGACY_WORD_ID_MAP WHERE word_uuid = ? '
+          'UNION ALL SELECT entity_id FROM CHANGE_HISTORY '
+          "WHERE entity_type = 'word' AND entity_id = ?",
+          [id, id, id],
+        );
+        if (matches.isNotEmpty) continue;
+        await _insertWord(txn, id, payload, standard);
+        return id;
+      }
+      throw StateError('단어 UUID 충돌을 해결할 수 없습니다.');
+    });
+  }
+
   Future<void> createWord({
     required String id,
     required CanonicalWordWritePayload payload,
   }) async {
     final db = await DatabaseService.openDatabaseFile();
+    final standard = await _resolveStandardLanguage(payload);
+    await db.transaction((txn) => _insertWord(txn, id, payload, standard));
+  }
+
+  Future<void> _insertWord(
+    Transaction txn,
+    String id,
+    CanonicalWordWritePayload payload,
+    CatalogLanguage? standard,
+  ) async {
     final groupId = _newHistoryGroupId();
     final canonicalExpressionSets = _normalizeCanonicalExpressionSetsForWrite(
       payload.expressionSets,
@@ -4493,37 +4520,34 @@ class WordRepository {
       normalizedMeanings,
     );
 
-    await db.transaction((txn) async {
-      await _replaceWordExpressionSetRows(txn, id, normalizedExpressionRows);
-      await _replaceWordMeaningSetRows(txn, id, normalizedMeaningRows);
+    final row = {
+      'id': id,
+      ...await _wordLanguageValues(txn, payload, standard),
+      '스트롱넘버': (payload.strongNumber ?? '').trim().isEmpty
+          ? null
+          : payload.strongNumber!.trim(),
+      '비고': (payload.note ?? '').trim().isEmpty ? null : payload.note!.trim(),
+    };
+    final historyAfter = _buildWordHistorySnapshot(
+      compatibilityWordSnapshot: row,
+      normalizedExpressionRows: normalizedExpressionRowsForHistory,
+      normalizedMeaningRows: _cloneWordMeaningRowsForHistory(
+        normalizedMeaningRows.map((row) => Map<String, dynamic>.from(row)),
+      ),
+    );
 
-      final row = {
-        'id': id,
-        ...await _wordLanguageValues(txn, payload),
-        '스트롱넘버': (payload.strongNumber ?? '').trim().isEmpty
-            ? null
-            : payload.strongNumber!.trim(),
-        '비고': (payload.note ?? '').trim().isEmpty ? null : payload.note!.trim(),
-      };
-      final historyAfter = _buildWordHistorySnapshot(
-        compatibilityWordSnapshot: row,
-        normalizedExpressionRows: normalizedExpressionRowsForHistory,
-        normalizedMeaningRows: _cloneWordMeaningRowsForHistory(
-          normalizedMeaningRows.map((row) => Map<String, dynamic>.from(row)),
-        ),
-      );
+    await txn.insert('WORD_TABLE', row);
+    await _replaceWordExpressionSetRows(txn, id, normalizedExpressionRows);
+    await _replaceWordMeaningSetRows(txn, id, normalizedMeaningRows);
 
-      await txn.insert('WORD_TABLE', row);
-
-      await _insertHistory(
-        txn,
-        groupId: groupId,
-        actionType: 'create',
-        entityType: 'word',
-        entityId: id,
-        afterJson: historyAfter,
-      );
-    });
+    await _insertHistory(
+      txn,
+      groupId: groupId,
+      actionType: 'create',
+      entityType: 'word',
+      entityId: id,
+      afterJson: historyAfter,
+    );
   }
 
   bool _isGraphCreateDiscardEligibleHistoryRow(
@@ -4787,6 +4811,7 @@ class WordRepository {
       normalizedMeanings,
     );
 
+    final standard = await _resolveStandardLanguage(payload);
     await db.transaction((txn) async {
       final beforeRaw = await _getWordRowById(txn, id);
       if (beforeRaw == null) {
@@ -4811,6 +4836,7 @@ class WordRepository {
       final languageValues = await _wordLanguageValues(
         txn,
         payload,
+        standard,
         previous: beforeRaw,
       );
       after.addAll(languageValues);
@@ -5760,13 +5786,12 @@ class WordRepository {
   ) async {
     final rows = await db.query(
       'WORD_TABLE',
-      columns: _wordCoreSnapshotColumns,
       where: 'id = ?',
       whereArgs: [id],
       limit: 1,
     );
     if (rows.isEmpty) return null;
-    return Map<String, dynamic>.from(rows.first);
+    return _copyWordCoreSnapshot(Map<String, dynamic>.from(rows.first));
   }
 
   Future<Map<String, dynamic>?> _getRelationRowById(

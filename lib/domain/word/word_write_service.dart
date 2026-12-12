@@ -10,12 +10,7 @@ class WordWriteService {
   Future<WordWriteResult> execute(WordWriteCommand command) async {
     if (command is CreateWordCommand) {
       final payload = command.payload;
-      final newId = await _repository.generateNextWordId(
-        language: payload.language,
-        strongNumber: payload.strongNumber,
-      );
-
-      await _repository.createWord(id: newId, payload: payload);
+      final newId = await _repository.createWordWithGeneratedId(payload);
       return WordWriteResult(action: WordWriteAction.create, wordId: newId);
     }
 

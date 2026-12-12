@@ -459,6 +459,19 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       await DatabaseService.initialize();
       await DatabaseService.openDatabaseFile();
+      var explorerWordId = _largeScreenExplorerWordId;
+      if (!await _repository.wordExistsForGraphNavigation(explorerWordId)) {
+        final preferred = await _repository.searchStrongExactMap(
+          'H0001',
+          limit: 1,
+        );
+        final available = preferred.isNotEmpty
+            ? preferred.first.wordId
+            : (await _repository.getStrongWordsMap(
+                limit: 1,
+              )).firstOrNull?.wordId;
+        if (available != null) explorerWordId = available;
+      }
 
       final tables = await DatabaseService.getTableList();
       print("테이블 목록:");
@@ -473,6 +486,7 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() {
         _isLoading = false;
         _dbErrorMessage = null;
+        _largeScreenExplorerWordId = explorerWordId;
         _setVisibleWordListFuture();
       });
 

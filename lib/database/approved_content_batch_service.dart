@@ -8,6 +8,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import '../data/models/approved_content_batch_models.dart';
 import '../data/repositories/word_repository.dart';
 import 'approved_content_sha256.dart';
+import 'word_id_migration.dart';
 import 'database_service.dart';
 import 'database_snapshot_service.dart';
 
@@ -231,10 +232,11 @@ final class ApprovedContentBatchManifest {
         );
       }
       if (!meaningReplacements.any(
-            (replacement) => replacement.wordId.startsWith('${strongNumber}_'),
+            (replacement) =>
+                _wordIdMayMatchStrong(replacement.wordId, strongNumber),
           ) &&
           !meaningApprovals.any(
-            (approval) => approval.wordId.startsWith('${strongNumber}_'),
+            (approval) => _wordIdMayMatchStrong(approval.wordId, strongNumber),
           )) {
         throw ApprovedContentValidationException(
           '$path의 Strong이 현재 meaning_replacements 또는 '
@@ -973,6 +975,7 @@ final class ApprovedContentBatchRunner {
       }
       try {
         await _verifyMeaningApprovals(database, manifest.meaningApprovals);
+        await _verifyStrongSupersessions(database, manifest);
         if (manifest.writeRequest.operationCount > 0) {
           await WordRepository().validateApprovedContentBatchPreconditions(
             request: manifest.writeRequest,
@@ -1374,9 +1377,10 @@ void _validateManifestOperationShape(
 
   final approvalTargets = <String>{};
   for (final approval in meaningApprovals) {
-    if (!RegExp(r'^[GH][0-9]{4}_.+$').hasMatch(approval.wordId)) {
+    if (!isWordUuid(approval.wordId) &&
+        !RegExp(r'^[GH][0-9]{4}_.+$').hasMatch(approval.wordId)) {
       throw ApprovedContentValidationException(
-        'meaning approval word_id가 canonical Strong word ID가 아닙니다: '
+        'meaning approval word_id가 유효한 단어 ID가 아닙니다: '
         '${approval.wordId}',
       );
     }
@@ -1645,6 +1649,52 @@ void _requireExactKeys(
     throw ApprovedContentValidationException(
       '$path 알 수 없는 필드 또는 operation 종류입니다: ${unknown.join(', ')}',
     );
+  }
+}
+
+bool _wordIdMayMatchStrong(String wordId, String strongNumber) =>
+    isWordUuid(wordId) || wordId.startsWith('${strongNumber}_');
+
+String? _canonicalStoredStrong(Object? value) {
+  final match = RegExp(
+    r'^([GH])([0-9]+)$',
+  ).firstMatch((value as String? ?? '').trim().toUpperCase());
+  if (match == null) return null;
+  final number = int.tryParse(match.group(2)!);
+  if (number == null) return null;
+  return '${match.group(1)}${number.toString().padLeft(4, '0')}';
+}
+
+Future<void> _verifyStrongSupersessions(
+  DatabaseExecutor database,
+  ApprovedContentBatchManifest manifest,
+) async {
+  if (manifest.supersedes.isEmpty) return;
+  final targetIds = {
+    for (final replacement in manifest.writeRequest.meaningReplacements)
+      replacement.wordId,
+    for (final approval in manifest.meaningApprovals) approval.wordId,
+  };
+  final confirmed = <String>{};
+  for (final id in targetIds) {
+    final rows = await database.query(
+      'WORD_TABLE',
+      columns: ['스트롱넘버'],
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    if (rows.isEmpty) continue;
+    final strong = _canonicalStoredStrong(rows.single['스트롱넘버']);
+    if (strong != null) confirmed.add(strong);
+  }
+  for (final supersession in manifest.supersedes) {
+    if (!confirmed.contains(supersession.strongNumber)) {
+      throw StateError(
+        '대상 단어의 출처에서 Strong supersession을 확인할 수 없습니다: '
+        '${supersession.strongNumber}',
+      );
+    }
   }
 }
 

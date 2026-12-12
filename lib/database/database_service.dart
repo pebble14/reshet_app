@@ -5,15 +5,16 @@
   관리한다.
 */
 
-import 'word_language_schema.dart';
-
 import 'dart:convert';
 import 'dart:io';
 import 'package:path/path.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'approved_content_sha256.dart';
 import 'database_seed_asset_loader.dart';
 import 'database_bootstrap.dart';
+import 'word_id_migration.dart';
+import 'word_language_schema.dart';
 
 typedef _LegacyRelatedCell = ({
   String sourceWordId,
@@ -38,6 +39,20 @@ typedef _LegacyExpressionArchiveCandidate = ({
 
 class DatabaseService {
   static Database? _database;
+  static bool _wordUuidMigrationEnabled = false;
+  static ReleaseWordIdCatalog? _releaseWordIds;
+
+  static void configureWordUuidMigration({
+    required bool enabled,
+    ReleaseWordIdCatalog? releaseWordIds,
+  }) {
+    if (_database != null) {
+      throw StateError('DB를 열기 전에 단어 ID 이관을 설정해야 합니다.');
+    }
+    _wordUuidMigrationEnabled = enabled;
+    _releaseWordIds = releaseWordIds;
+  }
+
   static String? _dataRootOverrideForTest;
 
   /// 초기 상태(골든) DB 파일명
@@ -774,13 +789,13 @@ class DatabaseService {
           throw Exception('초기 DB(seed)를 찾을 수 없습니다: $seedPath');
         }
       },
-      prepareDatabase: ensureRuntimeSchema,
+      prepareDatabase: (db) => prepareAppDatabase(db, verifyReleaseFile: true),
     );
 
     Database? openedDatabase;
     try {
       openedDatabase = await databaseFactory.openDatabase(workPath);
-      await ensureRuntimeSchema(openedDatabase);
+      await prepareAppDatabase(openedDatabase);
       _database = openedDatabase;
       return openedDatabase;
     } catch (_) {
@@ -852,6 +867,7 @@ class DatabaseService {
     Database? openedDatabase;
     try {
       openedDatabase = await databaseFactory.openDatabase(workPath);
+      await ensureWordLanguageSchema(openedDatabase);
       await ensureRuntimeSchema(openedDatabase);
       _database = openedDatabase;
     } catch (_) {
@@ -865,6 +881,39 @@ class DatabaseService {
 
   /// 이미 열린 임의의 DB connection에 현재 runtime schema 보정을 적용한다.
   /// 외부 복원 원본에는 사용하지 않고 앱 소유 staging/work DB에만 사용한다.
+  /// Used by the normal app open and by restore staging. Seed/research
+  /// tooling can validate the existing schema independently.
+  static Future<void> prepareAppDatabase(
+    Database database, {
+    bool verifyReleaseFile = false,
+  }) async {
+    final verifiedIds = verifyReleaseFile
+        ? await _verifiedReleaseWordIds(database)
+        : const <String, String>{};
+    await ensureRuntimeSchema(database);
+    await ensureWordLanguageSchema(database);
+    if (_wordUuidMigrationEnabled) {
+      await migrateLegacyWordIds(database, verifiedReleaseIds: verifiedIds);
+    }
+  }
+
+  static Future<Map<String, String>> _verifiedReleaseWordIds(
+    Database database,
+  ) async {
+    final catalog = _releaseWordIds;
+    if (!_wordUuidMigrationEnabled || catalog == null || catalog.isEmpty) {
+      return const {};
+    }
+    final file = File(database.path);
+    if (!await file.exists() || await hasWordUuidMigration(database)) {
+      return const {};
+    }
+    for (final suffix in ['-wal', '-shm', '-journal']) {
+      if (await File('${file.path}$suffix').exists()) return const {};
+    }
+    return catalog.forDigest(await ApprovedContentSha256.file(file));
+  }
+
   static Future<void> ensureRuntimeSchema(Database database) async {
     await _validateLegacyExpressionPreMigrationShape(database);
     await _ensureLegacyRelatedColumnsMigration(database);
@@ -875,7 +924,6 @@ class DatabaseService {
     await _ensureWordExpressionSetSchema(database);
     await _ensureLegacyExpressionColumnsMigration(database);
     await _ensureWordMeaningSetSchema(database);
-    await ensureWordLanguageSchema(database);
   }
 
   /// restore 원본 사전검증에서 full-legacy 또는 migration 완료 상태만 허용한다.

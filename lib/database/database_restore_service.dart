@@ -432,7 +432,10 @@ class DatabaseRestoreService
           RestoreFailureStage.runtimeEnsure,
           () =>
               _runtimeEnsurer?.call(stagedDatabase!) ??
-              DatabaseService.ensureRuntimeSchema(stagedDatabase!),
+              DatabaseService.prepareAppDatabase(
+                stagedDatabase!,
+                verifyReleaseFile: true,
+              ),
         );
       } finally {
         if (stagedDatabase != null && stagedDatabase.isOpen) {

@@ -8,11 +8,26 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'database/database_service.dart';
+import 'database/word_id_migration.dart';
 import 'theme_mode_preference.dart';
 import 'ui/home_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  const migrateWordIds = bool.fromEnvironment(
+    'RESHET_WORD_UUID_MIGRATION',
+    defaultValue: true,
+  );
+  DatabaseService.configureWordUuidMigration(
+    enabled: migrateWordIds,
+    releaseWordIds: migrateWordIds
+        ? ReleaseWordIdCatalog.fromJson(
+            await rootBundle.loadString(ReleaseWordIdCatalog.assetPath),
+          )
+        : null,
+  );
   final initialThemeMode = await ThemeModePreference.load();
   runApp(ReshetApp(initialThemeMode: initialThemeMode));
 }

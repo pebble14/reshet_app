@@ -101,12 +101,37 @@ void main() {
           {'word_id': 'W2', 'seq': 3, 'meaning': '  '},
         ],
       );
+      const languageColumns = {'language_tag', 'user_language_id'};
+      final appColumns = await _wordTableColumnContract(
+        opened,
+        excludeMeaningColumns: false,
+      );
       expect(
-        await _wordTableColumnContract(opened, excludeMeaningColumns: false),
+        appColumns.where((row) => !languageColumns.contains(row['name'])),
         columnContractBefore,
       );
-      expect(await _wordRowsWithoutMeaningColumns(opened), wordRowsBefore);
-      expect(await _wordTableSchemaObjects(opened), schemaObjectsBefore);
+      expect(
+        appColumns.map((row) => row['name']),
+        containsAll(languageColumns),
+      );
+      final wordRows = await _wordRowsWithoutMeaningColumns(opened);
+      expect(
+        wordRows.map(
+          (row) =>
+              Map.of(row)
+                ..removeWhere((name, _) => languageColumns.contains(name)),
+        ),
+        wordRowsBefore,
+      );
+      final schemaObjects = await _wordTableSchemaObjects(opened);
+      expect(
+        schemaObjects.where(
+          (row) =>
+              row['name'] != 'idx_word_language_tag' &&
+              row['name'] != 'idx_word_user_language',
+        ),
+        schemaObjectsBefore,
+      );
       expect(await opened.rawQuery('PRAGMA integrity_check'), [
         {'integrity_check': 'ok'},
       ]);

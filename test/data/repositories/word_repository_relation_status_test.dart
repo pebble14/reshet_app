@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:reshet_app/data/models/relation_status_lookup.dart';
 import 'package:reshet_app/data/repositories/word_repository.dart';
 import 'package:reshet_app/database/database_service.dart';
+import 'package:reshet_app/database/word_id_migration.dart';
 import 'package:reshet_app/domain/word/word_language.dart';
 import 'package:reshet_app/domain/word/word_write_models.dart';
 
@@ -185,6 +186,84 @@ void main() {
     final restored = await repository.getWordEditSeedForDetailEdit(wordId);
     expect(restored?.languageIdentity?.tag, 'uga');
     expect(restored?.languageIdentity?.userId, isNull);
+  });
+
+  test('앱에서 이관된 DB를 열고 UUID만 발급하며 충돌을 건너뛴다', () async {
+    final repository = WordRepository();
+    final relationId = await repository.createRelation(
+      wordId1: _wordIdA,
+      wordId2: _wordIdB,
+      categoryCode: null,
+      relationType: null,
+      statusCode: 'asserted',
+      directionCode: 'w1_to_w2',
+      note: null,
+      source: null,
+    );
+    await repository.deleteWord(_wordIdA);
+    await DatabaseService.closeDatabase();
+    DatabaseService.configureWordUuidMigration(enabled: true);
+    addTearDown(() async {
+      await DatabaseService.closeDatabase();
+      DatabaseService.configureWordUuidMigration(enabled: false);
+    });
+    final db = await DatabaseService.openDatabaseFile();
+    final mappings = await db.query(
+      'LEGACY_WORD_ID_MAP',
+      where: 'legacy_word_id IN (?, ?)',
+      whereArgs: [_wordIdA, _wordIdB],
+    );
+    final byOldId = {
+      for (final m in mappings) m['legacy_word_id']: m['word_uuid'] as String,
+    };
+    final a = byOldId[_wordIdA]!;
+    final b = byOldId[_wordIdB]!;
+    expect(isWordUuid(a), isTrue);
+    expect(isWordUuid(b), isTrue);
+    expect((await repository.undoLastChange()).didUndo, isTrue);
+    final relations = await db.query(
+      'WORD_RELATION',
+      where: 'id = ?',
+      whereArgs: [relationId],
+    );
+    expect(relations.single['word_id_1'], a.compareTo(b) < 0 ? a : b);
+    expect(relations.single['word_id_2'], a.compareTo(b) < 0 ? b : a);
+    expect(
+      relations.single['direction_code'],
+      a.compareTo(b) < 0 ? 'w1_to_w2' : 'w2_to_w1',
+    );
+
+    final sourceId = (await repository.searchStrongExactMap(
+      'H0001',
+    )).first.wordId;
+    expect(isWordUuid(sourceId), isTrue);
+    const fresh = 'fccccccc-cccc-4ccc-accc-cccccccccccc';
+    final candidates = [sourceId, fresh].iterator;
+    final allocating = WordRepository(
+      uuidGenerator: () {
+        candidates.moveNext();
+        return candidates.current;
+      },
+    );
+    final payload = CanonicalWordWritePayload(
+      language: '시험 언어',
+      strongNumber: 'H99999',
+      expressionSets: const [],
+      note: null,
+    );
+    expect(await allocating.createWordWithGeneratedId(payload), fresh);
+    await repository.deleteWord(fresh);
+    await expectLater(
+      WordRepository(
+        uuidGenerator: () => fresh,
+      ).createWordWithGeneratedId(payload),
+      throwsStateError,
+    );
+    await expectLater(
+      db.insert('WORD_TABLE', {'id': 'H9999_9999', '언어': '시험 언어'}),
+      throwsA(anything),
+    );
+    expect(await db.rawQuery('PRAGMA foreign_key_check'), isEmpty);
   });
 
   group('관계 상태 repository 계약', () {

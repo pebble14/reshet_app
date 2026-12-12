@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:reshet_app/database/database_backup_service.dart';
@@ -7,6 +8,7 @@ import 'package:flutter_file_dialog/flutter_file_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:reshet_app/database/database_restore_service.dart';
+import 'package:reshet_app/database/approved_content_sha256.dart';
 import 'package:reshet_app/database/database_service.dart';
 import 'package:reshet_app/database/database_snapshot_service.dart';
 import 'package:reshet_app/database/word_id_migration.dart';
@@ -47,6 +49,7 @@ void main() {
     RestoreDatabaseCloser? databaseCloser,
     RestoreDatabaseOpener? databaseOpener,
     RestoreRuntimeEnsurer? runtimeEnsurer,
+    bool useAppRuntime = false,
     BackupDestinationWriter? userBackupWriter,
     BundledSeedLoader? bundledSeedLoader,
   }) {
@@ -61,7 +64,7 @@ void main() {
       databaseCloser: databaseCloser ?? harness.close,
       workPathGetter: () async => harness.workPath,
       dataDirectoryGetter: () async => root.path,
-      runtimeEnsurer: runtimeEnsurer ?? (_) async {},
+      runtimeEnsurer: useAppRuntime ? null : runtimeEnsurer ?? (_) async {},
       clock: () => DateTime.fromMicrosecondsSinceEpoch(48003),
     );
   }
@@ -256,13 +259,40 @@ void main() {
 
   test('구형 원본을 보존하고 staging에서 변환한 UUID는 재복원해도 같다', () async {
     final sourceBytes = await _bytes(candidate);
-    Future<void> ensure(Database db) async {
-      await DatabaseService.ensureRuntimeSchema(db);
-      await migrateLegacyWordIds(db);
+    final input = await databaseFactory.openDatabase(
+      candidate.path,
+      options: OpenDatabaseOptions(readOnly: true, singleInstance: false),
+    );
+    late final String oldId;
+    try {
+      oldId =
+          (await input.query('WORD_TABLE', columns: ['id'])).single['id']
+              as String;
+    } finally {
+      await input.close();
     }
+    const published = '10000000-0000-4000-8000-000000000001';
+    final catalog = ReleaseWordIdCatalog.fromJson(
+      jsonEncode({
+        'releases': [
+          {
+            'sha256': ApprovedContentSha256.bytes(sourceBytes),
+            'release': 'synthetic-release',
+            'word_ids': {oldId: published},
+          },
+        ],
+      }),
+    );
+    DatabaseService.configureWordUuidMigration(
+      enabled: true,
+      releaseWordIds: catalog,
+    );
+    addTearDown(
+      () => DatabaseService.configureWordUuidMigration(enabled: false),
+    );
 
     expect(
-      await restore(createService(runtimeEnsurer: ensure)),
+      await restore(createService(useAppRuntime: true)),
       isA<RestoreSucceeded>(),
     );
     expect(await _bytes(candidate), sourceBytes);
@@ -271,6 +301,7 @@ void main() {
       'WORD_TABLE',
       columns: ['id'],
     )).single['id'];
+    expect(uuid, published);
     final newerBackup = File(p.join(root.path, 'converted.db'));
     await migrated.execute('VACUUM INTO ?', [newerBackup.path]);
 
@@ -278,7 +309,7 @@ void main() {
       await restore(
         createService(
           sourcePicker: _FixedSourcePicker(newerBackup.path),
-          runtimeEnsurer: ensure,
+          useAppRuntime: true,
         ),
       ),
       isA<RestoreSucceeded>(),

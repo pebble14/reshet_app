@@ -958,7 +958,7 @@ class _CreateWordDialogState extends State<_CreateWordDialog> {
       createExpressionSetControllerGroups(const <String, dynamic>{});
   final Set<int> _blurredExpressionSetIndexes = <int>{};
 
-  WordLanguage? _selectedLanguage;
+  WordLanguage _selectedLanguage = const WordLanguage.standard('헬라어', 'grc');
   bool _createRelationAfterSave = false;
   bool _didAttemptExpressionSetSave = false;
   bool _isClosing = false;
@@ -1099,12 +1099,6 @@ class _CreateWordDialogState extends State<_CreateWordDialog> {
     }
 
     final selected = _selectedLanguage;
-    if (selected == null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('언어를 선택해 주세요.')));
-      return;
-    }
 
     final canonicalizationResult = canonicalizeExpressionSetDrafts(
       expressionSetDrafts,

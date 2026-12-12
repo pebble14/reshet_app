@@ -31,11 +31,11 @@ class LanguageCatalog {
   LanguageCatalog._(this.registryDate, Map<String, CatalogLanguage> byCode)
     : _byCode = Map.unmodifiable(byCode);
 
-  static Future<LanguageCatalog>? _bundledCatalog;
+  static LanguageCatalog? _bundledCatalog;
 
-  static Future<LanguageCatalog> load({AssetBundle? bundle}) {
+  static Future<LanguageCatalog> load({AssetBundle? bundle}) async {
     if (bundle != null) return _loadFrom(bundle);
-    return _bundledCatalog ??= _loadFrom(rootBundle);
+    return _bundledCatalog ??= await _loadFrom(rootBundle);
   }
 
   static Future<LanguageCatalog> _loadFrom(AssetBundle bundle) async =>

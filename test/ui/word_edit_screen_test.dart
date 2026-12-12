@@ -5,6 +5,7 @@ import 'package:reshet_app/domain/expression/expression_read_models.dart';
 import 'package:reshet_app/domain/word/word_edit_seed.dart';
 import 'package:reshet_app/domain/word/word_write_models.dart';
 import 'package:reshet_app/ui/word_edit_screen.dart';
+import 'package:reshet_app/ui/word_language_picker.dart';
 import 'package:reshet_app/ui/word_expression_set.dart';
 
 void main() {
@@ -261,20 +262,18 @@ void main() {
               '언어': '영어',
               '스트롱넘버': ' g2040 ',
               '표기1': 'seed-title',
-              '의미1': ' first meaning ',
-              '의미2': '',
-              '의미3': 'first meaning',
+              '_canonical_meaning_values': ['first meaning', 'first meaning'],
               '비고': ' note seed ',
             },
           ),
         ),
       );
 
-      final languageDropdown = tester.widget<DropdownButtonFormField<String>>(
-        find.byType(DropdownButtonFormField<String>),
+      final languageField = tester.widget<WordLanguageField>(
+        find.byType(WordLanguageField),
       );
 
-      expect(languageDropdown.initialValue, '영어');
+      expect(languageField.value?.name, '영어');
       expect(
         _textFieldByLabel(tester, '스트롱넘버 (없으면 비워둠)').controller?.text,
         ' g2040 ',
@@ -349,17 +348,16 @@ void main() {
             MaterialApp(home: WordEditScreen.fromSeed(seed: seed)),
           );
 
-          final languageDropdown = tester
-              .widget<DropdownButtonFormField<String>>(
-                find.byType(DropdownButtonFormField<String>),
-              );
+          final languageField = tester.widget<WordLanguageField>(
+            find.byType(WordLanguageField),
+          );
           final headingLabels = _expressionSetHeadingLabels(tester);
           final fieldValues = _expressionFieldValues(tester);
           final matchingLogs = logs
               .where((log) => log.contains('wordId=T9000_EDIT_SEED_WIDGET'))
               .toList(growable: false);
 
-          expect(languageDropdown.initialValue, '영어');
+          expect(languageField.value?.name, '영어');
           expect(
             _textFieldByLabel(tester, '스트롱넘버 (없으면 비워둠)').controller?.text,
             ' g2040 ',
