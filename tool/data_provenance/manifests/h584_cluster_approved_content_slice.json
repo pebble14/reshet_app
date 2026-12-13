@@ -1,0 +1,73 @@
+{
+  "format_version": 5,
+  "batch_id": "RESHET-EC-H0584-CLUSTER-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/h584_approval_20261214/00_user_approval.json",
+    "document_sha256": "e05841c392bad58995a483c4800cf304b20e763eecaf21f191ad777339ede4cf"
+  },
+  "target": {
+    "expected_work_sha256": "4b452482720524223bebe13d9c18d24f4630ed6542f243f9a93f647a8984653a",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [
+    {
+      "word_id": "d81b51cd-14db-4d58-aa96-7484d26a9a83",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "신음하다, 한탄하다"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "신음하다(呻吟하다)"
+        }
+      ]
+    },
+    {
+      "word_id": "645c75ca-4ea0-4beb-9e15-d546cfceaa9d",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "신음, 한탄"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "신음(呻吟)"
+        }
+      ]
+    }
+  ],
+  "word_note_replacements": [
+    {
+      "word_id": "d81b51cd-14db-4d58-aa96-7484d26a9a83",
+      "before": null,
+      "after": "몸의 고통이나 마음의 괴로움으로 신음하는 데 쓰인다. 성경에서는 니팔형으로 나타난다. 욜 1:18에서는 풀이 없는 가축이 신음하고, 애 1:11에서는 굶주린 백성이 신음한다. 슬픔이 드러나는 문맥에서는 ‘한숨을 쉬다’나 ‘탄식하다’로 옮길 수 있다."
+    },
+    {
+      "word_id": "645c75ca-4ea0-4beb-9e15-d546cfceaa9d",
+      "before": null,
+      "after": "몸의 고통이나 마음의 괴로움에서 나오는 신음을 가리키는 여성명사다. 시 102:6(한국어 102:5)은 신음 소리를 명시하고, 사 35:10과 51:11에서는 슬픔과 함께 사라지는 것으로 나타난다. 문맥에 따라 ‘한숨’이나 ‘탄식’으로 옮길 수 있다."
+    }
+  ],
+  "relation_creates": [
+    {
+      "word_id_1": "645c75ca-4ea0-4beb-9e15-d546cfceaa9d",
+      "word_id_2": "d81b51cd-14db-4d58-aa96-7484d26a9a83",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w2_to_w1",
+      "description": null,
+      "relation_group_id": null,
+      "note": "אֲנָחָה는 אָנַח에서 파생한 여성명사로, 신음하는 행위나 그 소리를 가리킨다. 애 1:21–22에서는 같은 화자의 신음이 동사와 명사로 표현된다.",
+      "source": "HebrewStrong H0584·H0585; OSHB Lam.1.21–22, Ps.102.6"
+    }
+  ],
+  "relation_replacements": [],
+  "meaning_approvals": [],
+  "supersedes": []
+}
