@@ -22,7 +22,7 @@ import strong_source_diff as legacy
 import strong_source_mapping as strong_mapping
 
 
-TOOL_VERSION = "1.4.0"
+TOOL_VERSION = "1.5.0"
 TOOL_DIR = Path(__file__).resolve().parent
 REPOSITORY_ROOT = TOOL_DIR.parent.parent
 DEFAULT_STRONG_MANIFEST = TOOL_DIR / "manifests" / "strong_sources.json"
@@ -43,6 +43,9 @@ APPROVED_MANIFEST_LEGACY_FILENAMES = frozenset(
     {"approved_meaning_notation_policy_correction.json"}
 )
 APPROVED_BATCH_ID_SUFFIX = "-APPROVED-CONTENT-SLICE"
+WORD_UUID_RE = re.compile(
+    r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+)
 DEFAULT_SOURCE_ONLY_MANIFEST = (
     TOOL_DIR / "manifests" / "phase50w_hebrew20_source_import.json"
 )
@@ -255,6 +258,33 @@ class _ApprovedManifest:
 
 
 @dataclass(frozen=True)
+class _ResearchWordIds:
+    strong_by_id: dict[str, str | None]
+    legacy_mappings: dict[str, list[tuple[str, int]]]
+
+    def resolve_legacy(self, word_id: str, strong: str, label: str) -> str:
+        matches = self.legacy_mappings.get(word_id, [])
+        if len(matches) > 1:
+            raise ManifestError(
+                f"{label} 구형 word_id의 UUID 대응이 여러 개임: {word_id}"
+            )
+        if not matches:
+            return word_id
+        uuid, was_live = matches[0]
+        if was_live != 1 or uuid not in self.strong_by_id:
+            return word_id
+        if (
+            WORD_UUID_RE.fullmatch(uuid) is None
+            or word_id in self.strong_by_id
+            or self.strong_by_id[uuid] != strong
+        ):
+            raise ManifestError(
+                f"{label} 구형 word_id 대응이 현재 DB와 불일치: {word_id}"
+            )
+        return uuid
+
+
+@dataclass(frozen=True)
 class CompletionGateAuthority:
     """여러 Strong에서 같은 completion authority를 재사용하는 준비 결과."""
 
@@ -262,6 +292,7 @@ class CompletionGateAuthority:
     approved_by_strong: dict[str, tuple[_ApprovedManifest, ...]]
     source_only_manifest: Path
     source_only_entries: dict[str, dict[str, object]]
+    word_ids: _ResearchWordIds | None = None
 
 
 def _read_json_object(path: Path, label: str) -> dict[str, object]:
@@ -1464,7 +1495,7 @@ def parse_canonical_verse_key(value: str) -> tuple[str, int, int]:
 def _open_sqlite_read_only(path: Path) -> tuple[sqlite3.Connection, str]:
     if not path.is_file():
         raise FileNotFoundError(f"SQLite 파일을 찾을 수 없음: {path}")
-    uri = "file:" + path.resolve().as_posix() + "?mode=ro&immutable=1"
+    uri = path.resolve().as_uri() + "?mode=ro&immutable=1"
     try:
         connection = sqlite3.connect(uri, uri=True)
     except sqlite3.Error as error:
@@ -2020,6 +2051,54 @@ def _strong_from_word_id(value: object) -> str | None:
     return legacy.normalize_strong_number(match.group(1)) if match else None
 
 
+def _load_research_word_ids(work_db: Path | None) -> _ResearchWordIds | None:
+    if work_db is None:
+        return None
+    connection, _ = _open_sqlite_read_only(work_db)
+    try:
+        strong_by_id = dict(
+            connection.execute('SELECT id, "스트롱넘버" FROM WORD_TABLE')
+        )
+        mappings: defaultdict[str, list[tuple[str, int]]] = defaultdict(list)
+        columns = _table_columns(connection, "LEGACY_WORD_ID_MAP")
+        if columns:
+            if not {"legacy_word_id", "word_uuid", "was_live"} <= set(columns):
+                raise SourceSchemaError("work DB LEGACY_WORD_ID_MAP 필수 column 누락")
+            for legacy_id, uuid, was_live in connection.execute(
+                "SELECT legacy_word_id, word_uuid, was_live FROM LEGACY_WORD_ID_MAP"
+            ):
+                mappings[legacy_id].append((uuid, was_live))
+        return _ResearchWordIds(strong_by_id, dict(mappings))
+    finally:
+        connection.close()
+
+
+def _approved_word_reference(
+    word_id: object,
+    label: str,
+    word_ids: _ResearchWordIds | None,
+    *,
+    require_canonical_legacy: bool = False,
+) -> tuple[str, str]:
+    if not isinstance(word_id, str):
+        raise ManifestError(f"{label}.word_id가 Strong word ID가 아님")
+    if WORD_UUID_RE.fullmatch(word_id):
+        strong = word_ids.strong_by_id.get(word_id) if word_ids else None
+        if isinstance(strong, str) and re.fullmatch(r"[GH][0-9]{4}", strong):
+            return strong, word_id
+        raise ManifestError(
+            f"{label}.word_id UUID의 현재 DB Strong을 확인할 수 없음: {word_id}"
+        )
+    strong = _strong_from_word_id(word_id)
+    if strong is None or (
+        require_canonical_legacy and re.fullmatch(r"[GH][0-9]{4}_.+", word_id) is None
+    ):
+        raise ManifestError(f"{label}.word_id가 Strong word ID가 아님")
+    if word_ids is not None:
+        word_id = word_ids.resolve_legacy(word_id, strong, label)
+    return strong, word_id
+
+
 def _validate_approved_word_note_replacements(
     payload: dict[str, object], path: Path
 ) -> None:
@@ -2086,7 +2165,9 @@ def _validate_approved_supersessions(
     return tuple(supersessions)
 
 
-def _load_approved_manifest(path: Path) -> _ApprovedManifest:
+def _load_approved_manifest(
+    path: Path, word_refs: _ResearchWordIds | None = None
+) -> _ApprovedManifest:
     payload = _read_json_object(path, "approved content manifest")
     format_version = payload.get("format_version")
     base_keys = {
@@ -2138,10 +2219,9 @@ def _load_approved_manifest(path: Path) -> _ApprovedManifest:
         row_label = f"{path.name} meaning_replacements[{index}]"
         if not isinstance(row, dict) or set(row) != {"word_id", "before", "after"}:
             raise ManifestError(f"{row_label}의 필드가 approved content 계약과 다름")
-        word_id = row.get("word_id")
-        strong = _strong_from_word_id(word_id)
-        if not isinstance(word_id, str) or strong is None:
-            raise ManifestError(f"{row_label}.word_id가 Strong word ID가 아님")
+        strong, word_id = _approved_word_reference(
+            row.get("word_id"), row_label, word_refs
+        )
         before = row.get("before")
         after = row.get("after")
         if not isinstance(before, list) or not isinstance(after, list) or any(
@@ -2176,14 +2256,9 @@ def _load_approved_manifest(path: Path) -> _ApprovedManifest:
                 raise ManifestError(
                     f"{row_label}의 필드가 approved content 계약과 다름"
                 )
-            word_id = row.get("word_id")
-            strong = _strong_from_word_id(word_id)
-            if (
-                not isinstance(word_id, str)
-                or re.fullmatch(r"[GH][0-9]{4}_.+", word_id) is None
-                or strong is None
-            ):
-                raise ManifestError(f"{row_label}.word_id가 Strong word ID가 아님")
+            strong, word_id = _approved_word_reference(
+                row.get("word_id"), row_label, word_refs, require_canonical_legacy=True
+            )
             meanings = row.get("meanings")
             previous_seq = 0
             if not isinstance(meanings, list) or not meanings:
@@ -2251,8 +2326,9 @@ def _approved_projections_by_strong(
 
 def _load_approved_manifests(
     paths: tuple[Path, ...],
+    word_refs: _ResearchWordIds | None = None,
 ) -> tuple[_ApprovedManifest, ...]:
-    manifests = tuple(_load_approved_manifest(path) for path in paths)
+    manifests = tuple(_load_approved_manifest(path, word_refs) for path in paths)
     by_batch_id: dict[str, _ApprovedManifest] = {}
     for manifest in manifests:
         existing = by_batch_id.get(manifest.batch_id)
@@ -2311,6 +2387,8 @@ def _approved_strongs(path: Path) -> set[str]:
 
 def discover_approved_content_manifests(
     repository_root: Path = REPOSITORY_ROOT,
+    *,
+    work_db: Path | None = None,
 ) -> tuple[Path, ...]:
     root = repository_root.resolve()
     manifest_dir = root / "tool" / "data_provenance" / "manifests"
@@ -2355,7 +2433,7 @@ def discover_approved_content_manifests(
         root.joinpath(*PurePosixPath(relative).parts)
         for relative in approved_relative_paths
     )
-    _load_approved_manifests(paths)
+    _load_approved_manifests(paths, _load_research_word_ids(work_db))
     return paths
 
 
@@ -2508,11 +2586,16 @@ def _source_only_entry(path: Path, target: str) -> dict[str, object] | None:
 def _projection_matches_source_only(
     projection: list[dict[str, object]],
     entry: dict[str, object],
+    target: str,
+    word_ids: _ResearchWordIds | None,
 ) -> bool:
     if len(projection) != 1:
         return False
     current = projection[0]
-    if current["word_id"] != entry.get("word_id"):
+    word_id = entry.get("word_id")
+    if word_ids is not None and isinstance(word_id, str):
+        word_id = word_ids.resolve_legacy(word_id, target, "source-only manifest")
+    if current["word_id"] != word_id:
         return False
     expected_expressions = [
         {
@@ -2547,6 +2630,7 @@ def _completion_gate_state_with_target_approvals(
     target_approvals: tuple[_ApprovedManifest, ...] | list[_ApprovedManifest],
     source_only: dict[str, object] | None,
     source_only_manifest_name: str,
+    word_ids: _ResearchWordIds | None,
 ) -> dict[str, object]:
     superseded_batch_ids = {
         supersession.batch_id
@@ -2628,7 +2712,9 @@ def _completion_gate_state_with_target_approvals(
             ),
             "application_approval_ledger": "not_applicable_mvp1",
         }
-    if source_only is not None and _projection_matches_source_only(projection, source_only):
+    if source_only is not None and _projection_matches_source_only(
+        projection, source_only, target, word_ids
+    ):
         return {
             "state": "source_only",
             "evidence": [
@@ -2655,11 +2741,14 @@ def _completion_gate_state_with_target_approvals(
 def load_completion_gate_authority(
     approved_manifest: Path | list[Path] | tuple[Path, ...],
     source_only_manifest: Path,
+    *,
+    work_db: Path | None = None,
 ) -> CompletionGateAuthority:
     """전체 진행표처럼 반복 판정할 때 authority source를 한 번만 검증한다."""
 
+    word_ids = _load_research_word_ids(work_db)
     approved_manifests = _load_approved_manifests(
-        _ordered_approved_manifests(approved_manifest)
+        _ordered_approved_manifests(approved_manifest), word_ids
     )
     approved_by_strong_lists: defaultdict[str, list[_ApprovedManifest]] = defaultdict(
         list
@@ -2691,6 +2780,7 @@ def load_completion_gate_authority(
         },
         source_only_manifest=source_only_manifest,
         source_only_entries=source_only_entries,
+        word_ids=word_ids,
     )
 
 
@@ -2707,6 +2797,7 @@ def completion_gate_state_from_authority(
         authority.approved_by_strong.get(target, ()),
         authority.source_only_entries.get(target),
         authority.source_only_manifest.name,
+        authority.word_ids,
     )
 
 
@@ -2715,11 +2806,14 @@ def completion_gate_state(
     projection: list[dict[str, object]],
     approved_manifest: Path | list[Path] | tuple[Path, ...],
     source_only_manifest: Path,
+    *,
+    work_db: Path | None = None,
 ) -> dict[str, object]:
     """단일 Strong용 기존 completion gate 호출 계약."""
 
+    word_ids = _load_research_word_ids(work_db)
     approved_manifests = _load_approved_manifests(
-        _ordered_approved_manifests(approved_manifest)
+        _ordered_approved_manifests(approved_manifest), word_ids
     )
     target_approvals = tuple(
         manifest
@@ -2732,6 +2826,7 @@ def completion_gate_state(
         target_approvals,
         _source_only_entry(source_only_manifest, target),
         source_only_manifest.name,
+        word_ids,
     )
 
 
@@ -2803,7 +2898,7 @@ def build_evidence_packet(
         )
 
     approved_manifests = (
-        discover_approved_content_manifests()
+        discover_approved_content_manifests(work_db=work_db)
         if approved_manifest is None
         else _ordered_approved_manifests(approved_manifest)
     )
@@ -2821,7 +2916,10 @@ def build_evidence_packet(
         reshet_projection,
         approved_manifests,
         source_only_manifest,
+        work_db=work_db,
     )
+    if sha256_file(work_db) != work_db_provenance["sha256_after"]:
+        raise EvidencePacketError("work DB SHA-256이 승인 projection 확인 중 변경됨")
 
     (
         _,

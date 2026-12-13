@@ -23,7 +23,7 @@ import strong_source_mapping as strong_mapping
 
 
 TOOL_NAME = "Reshet Semantic Progress Report"
-TOOL_VERSION = "1.2.0"
+TOOL_VERSION = "1.3.0"
 SCHEMA_VERSION = 2
 JSON_FILENAME = "semantic_progress.json"
 CSV_FILENAME = "semantic_progress.csv"
@@ -733,13 +733,14 @@ def collect_progress_snapshot(
     outgoing, incoming, relation_index = discovery.build_relation_indexes(
         strong_paths, strong_provenance
     )
+    projections, database_anomalies, work_database = load_work_database(work_db)
     selected_approved = (
         tuple(approved_manifests)
         if approved_manifests is not None
-        else evidence.discover_approved_content_manifests()
+        else evidence.discover_approved_content_manifests(work_db=work_db)
     )
     completion_authority = evidence.load_completion_gate_authority(
-        selected_approved, source_only_manifest
+        selected_approved, source_only_manifest, work_db=work_db
     )
     selected_approved = tuple(
         manifest.path for manifest in completion_authority.approved_manifests
@@ -750,8 +751,6 @@ def collect_progress_snapshot(
             occurrence_manifest, cache_dir, allow_fetch=allow_fetch
         )
     )
-    projections, database_anomalies, work_database = load_work_database(work_db)
-
     source_fingerprints = {
         "strong_manifest": _fingerprint(strong_manifest),
         "strong_sources": strong_provenance,
@@ -775,6 +774,8 @@ def collect_progress_snapshot(
         *selected_approved,
     }
     input_hashes = {path: evidence.sha256_file(path) for path in input_paths}
+    if input_hashes[work_db] != work_database["sha256_after"]:
+        raise SemanticProgressReportError("work DB SHA-256이 승인 projection 확인 중 변경됨")
     snapshot = assemble_progress_snapshot(
         canonical_rows=canonical_rows,
         projections=projections,

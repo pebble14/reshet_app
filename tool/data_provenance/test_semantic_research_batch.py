@@ -94,6 +94,8 @@ class SemanticResearchBatchTest(unittest.TestCase):
         _projection: list[dict[str, object]],
         _approved: list[Path],
         _source_only: Path,
+        *,
+        work_db: Path,
     ) -> dict[str, object]:
         return {
             "state": "explicit_approved" if strong == "H0101" else "source_only",
@@ -233,10 +235,12 @@ class SemanticResearchBatchTest(unittest.TestCase):
             projection: list[dict[str, object]],
             approved: list[Path],
             source_only: Path,
+            *,
+            work_db: Path,
         ) -> dict[str, object]:
             if strong == "H0102":
                 return {"state": "explicit_approved", "evidence": ["fixture"]}
-            return self._gate(strong, projection, approved, source_only)
+            return self._gate(strong, projection, approved, source_only, work_db=work_db)
 
         with self._patch_runtime(gate=overlapping_gate):
             with self.assertRaisesRegex(

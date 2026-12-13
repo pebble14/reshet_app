@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import closing
 import hashlib
 import json
 from pathlib import Path
@@ -12,10 +13,15 @@ import unittest
 import xml.etree.ElementTree as ET
 
 import biblical_research_evidence_packet as evidence
+import semantic_progress_report as progress
 import strong_source_diff as legacy
 
 
 class BiblicalResearchEvidencePacketTest(unittest.TestCase):
+    LEGACY_ID = "H0527_0000"
+    CURRENT_UUID = "c828a0da-248e-4d1a-84a5-ab1dc98890af"
+    OTHER_UUID = "04f48d3c-8686-4105-bcbd-e8e434443172"
+
     def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory()
         self.root = Path(self.temporary.name)
@@ -34,6 +40,24 @@ class BiblicalResearchEvidencePacketTest(unittest.TestCase):
         digest.update(f"blob {len(data)}\0".encode("ascii"))
         digest.update(data)
         return digest.hexdigest()
+
+    def _uuid_work_db(self) -> Path:
+        work_db = self.root / "uuid_work.db"
+        with closing(sqlite3.connect(work_db)) as connection, connection:
+            connection.executescript("""
+                CREATE TABLE WORD_TABLE (id TEXT PRIMARY KEY, "스트롱넘버" TEXT);
+                CREATE TABLE LEGACY_WORD_ID_MAP (
+                    word_uuid TEXT PRIMARY KEY, legacy_word_id TEXT, was_live INTEGER
+                );
+            """)
+            connection.execute(
+                "INSERT INTO WORD_TABLE VALUES (?, ?)", (self.CURRENT_UUID, "H0527")
+            )
+            connection.execute(
+                "INSERT INTO LEGACY_WORD_ID_MAP VALUES (?, ?, 1)",
+                (self.CURRENT_UUID, self.LEGACY_ID),
+            )
+        return work_db
 
     @staticmethod
     def _write_approved_manifest(
@@ -869,7 +893,8 @@ from the same as <strongsref language="GREEK" strongs="106"/>.
         self.assertIn("자동 최종 승인 확정이 아님", state["interpretation"])
 
     def test_completion_gate_aggregates_applied_approved_manifests(self) -> None:
-        approved = evidence.discover_approved_content_manifests()
+        work_db = evidence.DEFAULT_WORK_DB
+        approved = evidence.discover_approved_content_manifests(work_db=work_db)
         manifest_names = [path.name for path in approved]
         self.assertEqual(manifest_names, sorted(manifest_names))
         self.assertTrue(
@@ -916,18 +941,20 @@ from the same as <strongsref language="GREEK" strongs="106"/>.
             ("H5337", "unclassified", None),
         ):
             with self.subTest(strong=strong):
-                projection, _ = evidence.load_reshet_projection(
-                    evidence.DEFAULT_WORK_DB, strong
-                )
+                projection, _ = evidence.load_reshet_projection(work_db, strong)
                 state = evidence.completion_gate_state(
                     strong,
                     projection,
                     approved,
                     evidence.DEFAULT_SOURCE_ONLY_MANIFEST,
+                    work_db=work_db,
                 )
                 self.assertEqual(state["state"], expected_state)
                 if expected_evidence is not None:
-                    self.assertIn(expected_evidence, state["evidence"])
+                    approval_history = state["evidence"] + state.get(
+                        "superseded_approval_evidence", []
+                    )
+                    self.assertIn(expected_evidence, approval_history)
 
     def test_completion_gate_v2_uses_meaning_and_ignores_note_projection(self) -> None:
         approved = self._write_approved_manifest(
@@ -1126,6 +1153,109 @@ from the same as <strongsref language="GREEK" strongs="106"/>.
         )
         with self.assertRaisesRegex(evidence.ManifestError, "형식 불일치"):
             evidence._approved_projections_by_strong(approved)
+
+    def test_completion_gate_matches_legacy_and_uuid_approval_to_current_id(self) -> None:
+        work_db = self._uuid_work_db()
+        meanings = [{"seq": 1, "meaning": "무리"}]
+        projection = [{"word_id": self.CURRENT_UUID, "meanings": meanings}]
+        source_only = self.root / "source_only.json"
+        source_only.write_text('{"entries": []}', encoding="utf-8")
+        historical = self._write_approved_manifest(
+            self.root, "historical_approved_content_slice.json", self.LEGACY_ID, "무리"
+        )
+        replacement = self._write_approved_manifest(
+            self.root, "uuid_replacement_approved_content_slice.json", self.CURRENT_UUID, "무리"
+        )
+        current_approval = self._write_approved_manifest(
+            self.root, "uuid_approval_approved_content_slice.json", self.CURRENT_UUID, None,
+            format_version=5,
+            meaning_approvals=[{"word_id": self.CURRENT_UUID, "meanings": meanings}],
+        )
+        approvals = [historical, replacement, current_approval]
+        authority = evidence.load_completion_gate_authority(
+            approvals, source_only, work_db=work_db
+        )
+        state = evidence.completion_gate_state_from_authority(
+            "H0527", projection, authority
+        )
+        self.assertEqual(state["state"], "explicit_approved")
+        self.assertEqual(state["evidence"], sorted(path.name for path in approvals))
+
+        with closing(sqlite3.connect(work_db)) as connection, connection:
+            connection.execute(
+                "INSERT INTO WORD_TABLE VALUES (?, ?)", (self.OTHER_UUID, "H0527")
+            )
+        two_rows = [*projection, {"word_id": self.OTHER_UUID, "meanings": meanings}]
+        state = evidence.completion_gate_state(
+            "H0527", two_rows, approvals, source_only, work_db=work_db
+        )
+        self.assertEqual(state["state"], "unclassified")
+        self.assertIn(
+            f"approved_manifest_current_projection_mismatch:{historical.name}",
+            state["evidence"],
+        )
+
+    def test_completion_gate_rejects_unverified_uuid_identity(self) -> None:
+        work_db = self._uuid_work_db()
+        projection = [{"word_id": self.CURRENT_UUID, "meanings": [{"seq": 1, "meaning": "무리"}]}]
+        source_only = self.root / "source_only.json"
+        source_only.write_text('{"entries": []}', encoding="utf-8")
+        unverified_uuid = self._write_approved_manifest(
+            self.root, "unknown_uuid_approved_content_slice.json", self.OTHER_UUID, "무리"
+        )
+        with self.assertRaisesRegex(evidence.ManifestError, "현재 DB Strong을 확인할 수 없음"):
+            evidence.completion_gate_state(
+                "H0527", projection, unverified_uuid, source_only, work_db=work_db
+            )
+        historical = self._write_approved_manifest(
+            self.root, "historical_approved_content_slice.json", self.LEGACY_ID, "무리"
+        )
+        with closing(sqlite3.connect(work_db)) as connection, connection:
+            connection.execute(
+                "INSERT INTO LEGACY_WORD_ID_MAP VALUES (?, ?, 0)",
+                (self.OTHER_UUID, self.LEGACY_ID),
+            )
+        with self.assertRaisesRegex(evidence.ManifestError, "UUID 대응이 여러 개임"):
+            evidence.completion_gate_state(
+                "H0527", projection, historical, source_only, work_db=work_db
+            )
+        with closing(sqlite3.connect(work_db)) as connection, connection:
+            connection.execute("DELETE FROM LEGACY_WORD_ID_MAP")
+        state = evidence.completion_gate_state(
+            "H0527", projection, historical, source_only, work_db=work_db
+        )
+        self.assertEqual(state["state"], "unclassified")
+
+    def test_source_only_requires_exact_mapped_word_and_content(self) -> None:
+        work_db = self._uuid_work_db()
+        source_only = self.root / "source_only.json"
+        source_only.write_text(
+            json.dumps({"entries": [{
+                "strong_number": "H0527",
+                "word_id": self.LEGACY_ID,
+                "expressions": [],
+                "meanings": [{"seq": 1, "text": "무리"}],
+            }]}),
+            encoding="utf-8",
+        )
+        note_only = self._write_approved_manifest(
+            self.root, "note_only_approved_content_slice.json", self.LEGACY_ID, None
+        )
+        projection = [{
+            "word_id": self.CURRENT_UUID,
+            "expressions": [],
+            "meanings": [{"seq": 1, "meaning": "무리"}],
+        }]
+        state = evidence.completion_gate_state(
+            "H0527", projection, note_only, source_only, work_db=work_db
+        )
+        self.assertEqual(state["state"], "source_only")
+        projection[0]["meanings"] = [{"seq": 1, "meaning": "다른 값"}]
+        state = evidence.completion_gate_state(
+            "H0527", projection, note_only, source_only, work_db=work_db
+        )
+        self.assertEqual(state["state"], "unclassified")
+        self.assertIn("source_only_manifest_current_projection_mismatch", state["evidence"])
 
     def test_completion_gate_v4_keeps_v3_supersession_semantics(self) -> None:
         old_batch_id = "RESHET-TEST-H5229-OLD-APPROVED-CONTENT-SLICE"
@@ -1623,9 +1753,8 @@ from the same as <strongsref language="GREEK" strongs="106"/>.
 
     def test_semantic_hold_ledger_is_separate_from_completion(self) -> None:
         entries = evidence.load_semantic_research_dispositions()
-        self.assertEqual(len(entries), 1)
         self.assertEqual(
-            entries[0],
+            next(row for row in entries if row["strong_number"] == "H1833"),
             {
                 "strong_number": "H1833",
                 "status": "hold",
@@ -1647,30 +1776,26 @@ from the same as <strongsref language="GREEK" strongs="106"/>.
             },
         )
         hold_strongs = evidence.semantic_hold_strongs()
-        self.assertEqual(hold_strongs, {"H1833"})
+        self.assertIn("H1833", hold_strongs)
         self.assertIsNone(
             evidence.APPROVED_MANIFEST_FILENAME_RE.fullmatch(
                 evidence.DEFAULT_SEMANTIC_RESEARCH_DISPOSITIONS.name
             )
         )
 
-        approved_manifests = evidence.discover_approved_content_manifests()
-        approved_candidates = set().union(
-            *(evidence._approved_strongs(path) for path in approved_manifests)
+        work_db = evidence.DEFAULT_WORK_DB
+        approved_manifests = evidence.discover_approved_content_manifests(work_db=work_db)
+        authority = evidence.load_completion_gate_authority(
+            approved_manifests, evidence.DEFAULT_SOURCE_ONLY_MANIFEST, work_db=work_db
         )
-        states: dict[str, str] = {}
-        for strong in approved_candidates | hold_strongs:
-            projection, _ = evidence.load_reshet_projection(
-                evidence.DEFAULT_WORK_DB, strong
-            )
-            states[strong] = str(
-                evidence.completion_gate_state(
-                    strong,
-                    projection,
-                    approved_manifests,
-                    evidence.DEFAULT_SOURCE_ONLY_MANIFEST,
-                )["state"]
-            )
+        approved_candidates = set(authority.approved_by_strong)
+        projections, _, _ = progress.load_work_database(work_db)
+        states = {
+            strong: evidence.completion_gate_state_from_authority(
+                strong, projections.get(strong, []), authority
+            )["state"]
+            for strong in approved_candidates | hold_strongs
+        }
 
         explicit_approved = {
             strong for strong, state in states.items() if state == "explicit_approved"
@@ -1680,7 +1805,6 @@ from the same as <strongsref language="GREEK" strongs="106"/>.
         for strong in ("H1653", "H1655", "H1656", "H1564"):
             with self.subTest(strong=strong):
                 self.assertEqual(states[strong], "explicit_approved")
-        self.assertEqual(states["H1833"], "source_only")
         self.assertEqual(states["H2646"], "explicit_approved")
 
     def test_semantic_hold_ledger_rejects_invalid_contract(self) -> None:

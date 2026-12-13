@@ -21,7 +21,7 @@ import strong_source_mapping as strong_mapping
 
 
 TOOL_NAME = "Reshet Recursive Lexical Research Preparation"
-TOOL_VERSION = "1.0.0"
+TOOL_VERSION = "1.1.0"
 STATE_SCHEMA_VERSION = 1
 RELATION_SCHEMA_VERSION = 1
 STATE_FILENAME = "00_research_state.json"
@@ -182,7 +182,7 @@ def _load_sources_and_authority(
     outgoing, incoming, index_stats = discovery.build_relation_indexes(
         source_paths, strong_provenance
     )
-    approved_manifests = evidence.discover_approved_content_manifests()
+    approved_manifests = evidence.discover_approved_content_manifests(work_db=work_db)
     dispositions = evidence.load_semantic_research_dispositions(
         dispositions_manifest
     )
@@ -452,6 +452,7 @@ def _classify_nodes(
             projection,
             list(approved_manifests),
             source_only_manifest,
+            work_db=work_db,
         )
         disposition = dispositions.get(strong)
         classification = semantic_status_from_authority(
