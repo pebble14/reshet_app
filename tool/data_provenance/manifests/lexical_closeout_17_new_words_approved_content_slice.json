@@ -1,0 +1,37 @@
+{
+  "format_version": 5,
+  "batch_id": "RESHET-EC-LEXICAL-CLOSEOUT-17-NEW-WORDS-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/lexical_closeout_17_20261214/00_user_approval.json",
+    "document_sha256": "64b22ab9bfa89105854dcba246185dd008b04f7e284d35c6e057c777f8ada462"
+  },
+  "target": {
+    "expected_work_sha256": "c2517e185f87619880927cea8e96ca8a24231f34c7aa7e64593851c336302d59",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [],
+  "word_note_replacements": [],
+  "relation_creates": [],
+  "relation_replacements": [],
+  "meaning_approvals": [
+    {
+      "word_id": "f675818f-fb65-453e-b514-4c74c99880c7",
+      "meanings": [
+        {
+          "seq": 1,
+          "meaning": "야일·야우르·야이르 (인)"
+        }
+      ]
+    },
+    {
+      "word_id": "fc7e3a15-8b4c-4595-a242-001fc7cd6b48",
+      "meanings": [
+        {
+          "seq": 1,
+          "meaning": "호바·예훕바·훕바 (인)"
+        }
+      ]
+    }
+  ],
+  "supersedes": []
+}

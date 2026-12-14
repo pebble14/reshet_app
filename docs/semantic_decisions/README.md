@@ -40,6 +40,7 @@
 
 | 결정 단위 | 대상 | 상태 | 복원 수준 | 결정/최초 적용일 | 기록 |
 |---|---|---|---|---|---|
+| 미완료 어휘 17개 마감 | 기존 15개 뜻·비고, 신규 단어 2개, 어휘 보류 8건 해제 | active | 높음 | 2026-12-14 | [결정 기록](lexical_closeout_17_approved_content_slice.md) |
 | H0584 신음 어휘군 | 뜻·비고 각 2건, 파생 관계 1건 (R1 A·B) | active | 보통 | 2026-12-14 | [결정 기록](h584_cluster_approved_content_slice.md) |
 | H0581 아람어 복수 대명사 | 뜻·비고 각 1건, 의미 유사 관계 1건 (R1 A·B·C) | active | 높음 | 2026-12-10 | [결정 기록](h581_cluster_approved_content_slice.md) |
 | H0578 탄식과 H0579 닥치다·기회 관계 후속 승인 | 신규 10건 | active | 높음 | 2026-12-07 | [결정 기록](h578_h579_relation_followup_approved_content_slice.md) |
