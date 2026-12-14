@@ -1,0 +1,315 @@
+{
+  "format_version": 5,
+  "batch_id": "RESHET-EC-H588-H598-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/h588_h598_20261214/00_user_approval.json",
+    "document_sha256": "2fc0199694c55c876af2ec8f99f3c20311e2766c8289d7ba0d23291969c559c7"
+  },
+  "target": {
+    "expected_work_sha256": "c2517e185f87619880927cea8e96ca8a24231f34c7aa7e64593851c336302d59",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [
+    {
+      "word_id": "be04c2f8-b449-4f21-b2ab-781e221dea78",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "아나하랏 (지)"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "아나하랏·아나하라트 (지)"
+        }
+      ]
+    },
+    {
+      "word_id": "fef29326-fbf0-4648-b19c-919b84606c90",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "나홀"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "나홀·나호르 (인)"
+        },
+        {
+          "seq": 2,
+          "meaning": "나홀·나호르 (지)[창 24:10 지명 풀이]"
+        }
+      ]
+    },
+    {
+      "word_id": "20de6c74-fea8-403e-94f6-5949cfdc77f8",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "나홀"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "나홀·나호르 (인)"
+        }
+      ]
+    },
+    {
+      "word_id": "e3f34905-af08-46d2-a1d4-b9563a2e39bb",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "나하래 Naharai"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "나하래·나하라이·나흐라이 (인)"
+        }
+      ]
+    },
+    {
+      "word_id": "acab33bd-3c0b-4742-abfa-f679661ea13c",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "콧구멍 nostril"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "콧구멍"
+        }
+      ]
+    },
+    {
+      "word_id": "60910fb9-5136-4897-b21e-bc11da85a434",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "콧김을 불다"
+        },
+        {
+          "seq": 2,
+          "meaning": "콧소리냄"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "콧김 소리"
+        }
+      ]
+    },
+    {
+      "word_id": "2a14efed-7f78-4d6e-8b8c-9b3d20944648",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "배(ship)"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "배"
+        },
+        {
+          "seq": 2,
+          "meaning": "선단(船團)"
+        }
+      ]
+    },
+    {
+      "word_id": "1d3f70aa-47b2-48e8-8f45-cef943277de9",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "배(ship), 선원"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "배"
+        }
+      ]
+    },
+    {
+      "word_id": "ca352038-f6e6-4dc0-970b-dda8f798a3bd",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "불평하다, 원망하다"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "불평하다(不平하다)"
+        }
+      ]
+    },
+    {
+      "word_id": "584b9ac0-e2e1-4ca4-af43-66e8926b0f6a",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "강요하다, 강제하다"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "강요하다(強要하다)"
+        }
+      ]
+    },
+    {
+      "word_id": "39b084fe-65fd-43ad-bc13-9f6144ab27c4",
+      "before": [
+        {
+          "seq": 1,
+          "meaning": "압박하다, 괴롭히다"
+        }
+      ],
+      "after": [
+        {
+          "seq": 1,
+          "meaning": "곤란하게 하다(困難하게 하다)"
+        }
+      ]
+    }
+  ],
+  "word_note_replacements": [
+    {
+      "word_id": "be04c2f8-b449-4f21-b2ab-781e221dea78",
+      "before": null,
+      "after": "수 19:19에서 잇사갈 자손에게 배정된 성읍 가운데 하나로 나온다. 아나하랏은 한국어 성경의 이름이고 아나하라트는 히브리어 읽기에 가깝게 적은 것이다. Strong은 좁은 골짜기나 고개라는 풀이와 H5170과의 어근 관련성을 추정하지만, 본문은 성읍 이름만 전한다."
+    },
+    {
+      "word_id": "fef29326-fbf0-4648-b19c-919b84606c90",
+      "before": null,
+      "after": "창 11:22–25의 나홀은 데라의 아버지이며, 26–29절의 나홀은 데라의 아들이자 아브라함의 형제다. 나호르는 히브리어 이름의 교재식 읽기다. 창 24:10의 ‘나홀의 성’은 이어지는 친족 이야기와 새번역을 따라 나홀이 살던 성으로 읽는 쪽을 우선한다. 다만 마리 문서에 나오는 성읍 나후르와 연결하여 나홀 자체를 지명으로 보는 견해도 있다. 히브리어 구문만으로는 두 풀이를 가르기 어려우며, 둘째 뜻은 이 한 곳에만 해당하는 후보다. 이름을 H5170과 연결하는 어원은 확실하지 않다."
+    },
+    {
+      "word_id": "20de6c74-fea8-403e-94f6-5949cfdc77f8",
+      "before": null,
+      "after": "눅 3:34에서 데라와 스룩 사이에 나오는 나홀은 아브라함의 할아버지다. 히브리어 נָחוֹר를 그리스어로 옮긴 이름이다. 나홀은 관용명, 나호르는 히브리어 이름의 교재식 읽기이며 그리스어 Ναχώρ는 나코르에 가깝게 읽는다. 아브라함의 형제인 나홀과 구별한다."
+    },
+    {
+      "word_id": "e3f34905-af08-46d2-a1d4-b9563a2e39bb",
+      "before": null,
+      "after": "삼하 23:37과 대상 11:39에서 요압의 무기를 들던 브에롯 사람이다. 나하래는 한국어 성경의 이름이다. 나하라이는 Strong 표제 נַחֲרַי를, 나흐라이는 두 절의 OSHB 본문 נַחְרַי를 구별해 적은 것이다. ‘흐’의 모음은 자음이 이어지는 소리를 한글로 나타내기 위한 근사다. H5170과 어근이 같다는 풀이는 확실하지 않다."
+    },
+    {
+      "word_id": "acab33bd-3c0b-4742-abfa-f679661ea13c",
+      "before": null,
+      "after": "욥 41:12(한국어 41:20)에서 리워야단의 콧구멍으로 연기가 나오는 장면에 쓰인다. 본문은 한 쌍을 나타내는 쌍수형에 ‘그것의’에 해당하는 접미사가 붙은 형태다. H5170이 가리키는 콧김 소리와 달리 여기서는 연기가 나오는 신체 부위를 가리킨다."
+    },
+    {
+      "word_id": "60910fb9-5136-4897-b21e-bc11da85a434",
+      "before": null,
+      "after": "말이 콧김을 세게 내뿜을 때 나는 소리다. 욥 39:20에서는 그 소리의 위세가 두려움을 일으키고, 렘 8:16에서는 이 소리가 말의 울음소리와 나란히 나온다. 욥기에서는 남성 명사, 예레미야에서는 여성 명사로 쓰인다. 영어 킹제임스역은 욥기에서 콧구멍으로 옮기지만, 두 구절을 함께 보면 소리를 가리키는 풀이가 더 잘 맞는다."
+    },
+    {
+      "word_id": "2a14efed-7f78-4d6e-8b8c-9b3d20944648",
+      "before": null,
+      "after": "배를 가리키며, 단수 형태로 여러 척을 한데 이르는 데에도 쓰인다. 사 33:21에서는 노를 저어 가는 배를 말한다. 왕상 10:22의 다시스 배와 히람의 배는 대하 9:21에서 복수형으로 나오는 왕의 배들과 견주어 선단으로 이해할 수 있다. 왕상 9:26–27과 10:11에서도 선단으로 읽을 수 있으나 각각 몇 척인지는 분명하지 않다. H0579에서 비롯했다는 설명은 추정이다."
+    },
+    {
+      "word_id": "1d3f70aa-47b2-48e8-8f45-cef943277de9",
+      "before": null,
+      "after": "배 한 척을 가리키거나 복수로 여러 척을 가리키는 여성 명사다. 왕상 9:27에서 ‘뱃사람’으로 옮기는 것은 ‘배들’에 ‘사람들’이 붙은 표현 전체다. 겔 27:9·29도 배와 선원을 구별한다. 사 23:1·14에서 배를 향해 통곡하라고 하는 것은 그 배를 타는 사람들까지 아우르는 표현이다. 사 43:14에서 마소라 본문은 배로 읽지만, 모음을 달리 읽어 통곡으로 풀이하는 견해도 있다."
+    },
+    {
+      "word_id": "ca352038-f6e6-4dc0-970b-dda8f798a3bd",
+      "before": null,
+      "after": "두 용례 모두 히트폴렐형이다. 민 11:1에서는 백성이 여호와께서 들으시는 데서 불평하고, 애 3:39에서는 살아 있는 사람이 자기 죄와 관련해 어찌 불평하겠느냐고 묻는다. 두 곳 모두 ‘원망하다’로도 옮길 수 있지만, 누구를 탓하는지까지 동사 자체가 정하지는 않는다."
+    },
+    {
+      "word_id": "584b9ac0-e2e1-4ca4-af43-66e8926b0f6a",
+      "before": null,
+      "after": "에 1:8에서 잔치에 온 사람들에게 술을 억지로 마시게 하는 이가 없었다는 말에 쓰인다. 왕이 각 사람의 뜻대로 하도록 지시했다는 설명이 이어진다. 마시는 일은 이 구절의 상황이며, ‘없었다’는 뜻은 앞의 부정어에서 나온다."
+    },
+    {
+      "word_id": "39b084fe-65fd-43ad-bc13-9f6144ab27c4",
+      "before": null,
+      "after": "단 4:6(한국어 4:9)에서 왕은 어떤 비밀도 다니엘을 곤란하게 하지 못한다고 말한다. 꿈의 해석을 부탁하는 문맥에서 다니엘이 풀기에 너무 어려운 비밀이 없다는 뜻이다. 히브리어 H0597과 어근이 통하지만, 여기서는 사람이 다른 사람에게 행동을 강요하는 상황이 아니다."
+    }
+  ],
+  "relation_creates": [
+    {
+      "word_id_1": "60910fb9-5136-4897-b21e-bc11da85a434",
+      "word_id_2": "acab33bd-3c0b-4742-abfa-f679661ea13c",
+      "category_code": "etymological",
+      "relation_type": "root_shared",
+      "status_code": "hypothesized",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "콧구멍을 뜻하는 נְחִיר와 콧김 소리를 나타내는 נַחַר는 어근을 공유할 가능성이 있다. 한 명사가 다른 명사에서 직접 나왔다는 뜻은 아니다.",
+      "source": "HebrewStrong H5156·H5170, BDB H5156, Job 39:20, 41:12 MT, Jer 8:16"
+    },
+    {
+      "word_id_1": "1d3f70aa-47b2-48e8-8f45-cef943277de9",
+      "word_id_2": "2a14efed-7f78-4d6e-8b8c-9b3d20944648",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w2_to_w1",
+      "description": null,
+      "relation_group_id": null,
+      "note": "אֳנִיָּה는 אֳנִי에 대응하는 여성형 명사다. 왕상 9:27에서 두 형태가 함께 나오며 אֳנִי는 집합적으로도 쓰인다.",
+      "source": "HebrewStrong H0590·H0591, OSHB 1 Kgs 9:27, 10:22, 2 Chr 9:21"
+    },
+    {
+      "word_id_1": "39b084fe-65fd-43ad-bc13-9f6144ab27c4",
+      "word_id_2": "584b9ac0-e2e1-4ca4-af43-66e8926b0f6a",
+      "category_code": "etymological",
+      "relation_type": "root_shared",
+      "status_code": "asserted",
+      "direction_code": "undirected",
+      "description": null,
+      "relation_group_id": null,
+      "note": "히브리어 אָנַס와 아람어 אֲנַס는 공통 어근을 가진 대응형이다. 에 1:8에서는 사람의 의사에 반하여 행동을 강요하는 데 쓰이고, 단 4:6에서는 비밀이 사람을 곤란하게 하는 데 쓰인다. 두 용법은 상대에게 압박이나 부담을 준다는 점에서 연결해 이해할 수 있다.",
+      "source": "HebrewStrong H0598 corresponding to H0597, OSHB Esth 1:8, Dan 4:6"
+    }
+  ],
+  "relation_replacements": [
+    {
+      "relation_id": 3989,
+      "word_id_1": "20de6c74-fea8-403e-94f6-5949cfdc77f8",
+      "word_id_2": "fef29326-fbf0-4648-b19c-919b84606c90",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "related",
+        "status_code": "inferred",
+        "direction_code": "unknown",
+        "description": null,
+        "relation_group_id": null,
+        "note": null,
+        "source": "WORD_TABLE.관련1"
+      },
+      "after": {
+        "category_code": "transliteration",
+        "relation_type": "direct_transliteration",
+        "status_code": "asserted",
+        "direction_code": "w2_to_w1",
+        "description": null,
+        "relation_group_id": null,
+        "note": "히브리어 이름 נָחוֹר를 그리스어 Ναχώρ로 옮겼다. 눅 3:34의 나홀은 데라의 아버지다.",
+        "source": "HebrewStrong H5152, GreekStrong G3493, Gen 11:22–25, 1 Chr 1:26, Luke 3:34–35"
+      }
+    }
+  ],
+  "meaning_approvals": [],
+  "supersedes": []
+}
