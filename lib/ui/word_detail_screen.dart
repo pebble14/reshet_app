@@ -333,6 +333,7 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
         left: false,
         right: false,
         child: WordInfoPanel(
+          wordId: _wordId,
           displayItem: _displayItem,
           onEdit: widget.showEditAction ? _openEdit : null,
           onShowGraph: _openGraph,

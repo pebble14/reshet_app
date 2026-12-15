@@ -65,6 +65,7 @@ flutter:
   uses-material-design: true
 
   assets:
+    - assets/strong_v1/
     - data/reshet_seed.db
     - assets/lexical_languages.json
     - assets/migrations/legacy_seed_word_ids.json

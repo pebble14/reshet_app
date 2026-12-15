@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../domain/word/word_detail_like_display_item.dart';
 import 'word_detail_clipboard_payload.dart';
+import 'strong_source_section.dart';
 
 String formatWordDisplayStrong(String strong) {
   final trimmed = strong.trim();
@@ -21,6 +22,7 @@ String formatWordDisplayStrong(String strong) {
 }
 
 class WordInfoPanel extends StatelessWidget {
+  final String? wordId;
   final WordDetailLikeDisplayItem displayItem;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
@@ -32,6 +34,7 @@ class WordInfoPanel extends StatelessWidget {
   const WordInfoPanel({
     super.key,
     required this.displayItem,
+    this.wordId,
     this.onEdit,
     this.onDelete,
     this.onFocusDetail,
@@ -99,6 +102,14 @@ class WordInfoPanel extends StatelessWidget {
                 ],
               ],
             ),
+          ),
+        if (wordId != null && _hasText(displayItem.displayStrongNumber))
+          StrongSourceSection(
+            key: ValueKey((wordId, displayItem.displayStrongNumber)),
+            wordId: wordId!,
+            strong: displayItem.displayStrongNumber!,
+            detailBuilder: (id, item) =>
+                WordInfoPanel(wordId: id, displayItem: item),
           ),
         if (sections.isNotEmpty) const SizedBox(height: 20),
         Wrap(

@@ -22,13 +22,22 @@ Reshet는 원자료에서 표기·음역·발음·정의 일부를 추출하고 
 
 헬라어 Strong 자료
 
-출처: morphgnt/strongs-dictionary-xml, strongsgreek.xml v1.9
+출처: Ulrik Sandborg-Petersen, morphgnt/strongs-dictionary-xml, strongsgreek.xml v1.9
 원본 버전: dd6758b82f46b620804a8ea677d715844679eea1
 라이선스: CC0 1.0
 출처: https://github.com/morphgnt/strongs-dictionary-xml
 라이선스: https://creativecommons.org/publicdomain/zero/1.0/
 
 Reshet는 표기·음역·발음·정의 일부를 추출·정리하고 한국어 설명과 연구 관계를 추가·검토했습니다.
+
+Strong 원자료 표시
+
+위 두 디지털 판본의 항목 본문을 오프라인으로 제공합니다. 헬라어판은 Michael Grier의 ASCII 전자본을 거쳐 Ulrik Sandborg-Petersen이 XML과 유니코드로 옮기고 교정한 판본입니다. 인쇄본과 표기·약어·참조가 다를 수 있습니다.
+
+Reshet는 XML 구조를 JSON으로 변환하고 항목 바깥쪽 들여쓰기를 제거했습니다. 본문과 인라인 요소의 순서를 유지하며 헬라어 표기와 발음은 XML 속성에서 표시합니다. 참조 숫자를 앱 내부 링크로 표시하고 대상 번호를 정규화했습니다. 링크는 사전의 참조이며 Reshet의 연구 승인이나 관계 판정을 뜻하지 않습니다.
+
+https://raw.githubusercontent.com/openscriptures/HebrewLexicon/21c9add13bc727d3a951361778e97e3ff7afd1ce/readme.md
+https://raw.githubusercontent.com/morphgnt/strongs-dictionary-xml/dd6758b82f46b620804a8ea677d715844679eea1/README.md
 
 연구 참고자료
 

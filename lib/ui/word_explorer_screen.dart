@@ -1244,6 +1244,7 @@ class _WordExplorerScreenState extends State<WordExplorerScreen> {
     }
 
     return WordInfoPanel(
+      wordId: _selectedWordId,
       displayItem: displayItem,
       onEdit: _openEditSelectedWord,
       onFocusDetail: () => _focusSelectedWordDetailPane(usableWidth),
