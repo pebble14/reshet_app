@@ -249,6 +249,49 @@ void main() {
       );
     });
 
+    test('v6 삭제 전 전체 필드와 사유를 요구하고 중복·작업 충돌을 거부한다', () {
+      final d = _deleteRow(42);
+      final base = _v6Delete(d);
+      expect(_parseMap(base).writeRequest.operationCount, 1);
+      for (final invalid in [
+        {...base, 'format_version': 5},
+        {
+          ...base,
+          'relation_deletions': [d, d],
+        },
+        _v6Delete({...d, 'reason': '   '}),
+        _v6Delete({...d, 'decision_ref': ''}),
+        _v6Delete({
+          ...d,
+          'before': {...d['before'] as Map}..remove('updated_at'),
+        }),
+        {
+          ...base,
+          'relation_creates': [
+            _relationCreateRow(
+              wordId1: _relationWordIdA,
+              wordId2: _relationWordIdB,
+            ),
+          ],
+        },
+        {
+          ...base,
+          'relation_replacements': [
+            _relationReplacementRow(
+              relationId: 42,
+              wordId1: _relationWordIdC,
+              wordId2: _relationWordIdD,
+            ),
+          ],
+        },
+      ]) {
+        expect(
+          () => _parseMap(invalid),
+          throwsA(isA<ApprovedContentValidationException>()),
+        );
+      }
+    });
+
     test('valid v5 approval-only manifest를 파싱한다', () {
       final manifest = _parseMap(
         _v5Manifest(
@@ -495,7 +538,7 @@ void main() {
 
     test('invalid version, type, required field, unknown operation을 거부한다', () {
       final invalidVersion = _fixtureMap(p1ManifestFile)
-        ..['format_version'] = 6;
+        ..['format_version'] = 7;
       expect(
         () => _parseMap(invalidVersion),
         throwsA(isA<ApprovedContentValidationException>()),
@@ -818,6 +861,139 @@ void main() {
           ),
         ),
       );
+    });
+
+    test('v6 삭제 전 ID·끝점·메타데이터를 검증하고 삭제만으로도 한 번에 복원한다', () async {
+      final fixture = await _createRelationFixture(caseDirectory!, p1Snapshot);
+      final d = _deleteRow(fixture.relationId);
+      final runner = ApprovedContentBatchRunner(projectRoot: repoRoot);
+      Future<ApprovedContentDryRunResult> run(Map<String, Object?> row) async {
+        final input = await _writeManifest(
+          caseDirectory!,
+          'deletion.json',
+          _v6Delete(row, fixture: fixture),
+        );
+        return runner.dryRun(
+          manifestFile: input,
+          databaseFile: fixture.database,
+        );
+      }
+
+      for (final invalid in [
+        {...d, 'relation_id': fixture.collisionRelationId},
+        {...d, 'word_id_2': _relationWordIdD},
+        for (final key in [
+          'source',
+          'note',
+          'description',
+          'created_at',
+          'updated_at',
+          'relation_group_id',
+          'status_code',
+          'category_code',
+          'relation_type',
+          'direction_code',
+        ])
+          {
+            ...d,
+            'before': {
+              ...d['before'] as Map,
+              key: key == 'direction_code' ? 'unknown' : 'changed',
+            },
+          },
+      ]) {
+        await expectLater(
+          run(invalid),
+          throwsA(isA<ApprovedContentValidationException>()),
+        );
+      }
+      final result = await run(d);
+      expect(result.didUndo, isTrue);
+      expect(result.historyRowCount, 1);
+      expect(result.relationDeletionCount, 1);
+      expect(
+        result.deletionImpact.every((r) => r['before'] == 2 && r['after'] == 1),
+        isTrue,
+      );
+      expect(
+        await ApprovedContentSha256.file(fixture.database),
+        fixture.sha256,
+      );
+    });
+
+    test('v6 혼합 배치는 최종 고립을 계산하고 중간 오류 시 삭제와 이력을 롤백한다', () async {
+      final f = await _createRelationFixture(caseDirectory!, p1Snapshot);
+      final db = await databaseFactory.openDatabase(
+        f.database.path,
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      try {
+        final id = await db.insert('WORD_RELATION', {
+          'word_id_1': _relationWordIdC,
+          'word_id_2': _relationWordIdD,
+          ..._relationBeforeProjection(),
+          'source': null,
+        });
+        final old = await _relationRowById(db, id);
+        final d = {
+          ..._deleteRow(id),
+          'word_id_1': _relationWordIdC,
+          'word_id_2': _relationWordIdD,
+          'before': {
+            for (final k in ApprovedContentRelationDeletion.fields) k: old[k],
+          },
+        };
+        final payload = _v6Delete(d, fixture: f)
+          ..['relation_replacements'] = [
+            _relationReplacementRow(
+              relationId: f.relationId,
+              wordId1: _relationWordIdA,
+              wordId2: _relationWordIdB,
+            ),
+          ]
+          ..['relation_creates'] = [
+            _relationCreateRow(
+              wordId1: _relationWordIdA,
+              wordId2: _relationWordIdC,
+            ),
+          ];
+        (payload['target'] as Map)['expected_work_sha256'] =
+            await ApprovedContentSha256.file(f.database);
+        final input = await _writeManifest(
+          caseDirectory!,
+          'mixed.json',
+          payload,
+        );
+        final result = await ApprovedContentBatchRunner(
+          projectRoot: repoRoot,
+        ).dryRun(manifestFile: input, databaseFile: f.database);
+        expect(result.historyRowCount, 3);
+        expect(result.didUndo, isTrue);
+        expect(
+          result.deletionImpact.singleWhere((r) => r['after'] == 0)['word_id'],
+          _relationWordIdD,
+        );
+        final history = await db.rawQuery(
+          'SELECT COUNT(*) FROM CHANGE_HISTORY',
+        );
+        await db.execute(
+          "CREATE TRIGGER stop_create BEFORE INSERT ON WORD_RELATION BEGIN SELECT RAISE(ABORT,'forced'); END",
+        );
+        await expectLater(
+          WordRepository().applyApprovedContentBatch(
+            _parseMap(payload).writeRequest,
+            database: db,
+          ),
+          throwsA(isA<DatabaseException>()),
+        );
+        expect(await _relationRowById(db, id), old);
+        expect(
+          await db.rawQuery('SELECT COUNT(*) FROM CHANGE_HISTORY'),
+          history,
+        );
+      } finally {
+        await db.close();
+      }
     });
 
     test('v4 relation replacement exact DB precondition 위반을 거부한다', () async {
@@ -2210,6 +2386,32 @@ Map<String, dynamic> _v4Manifest({
     ..['format_version'] = 4
     ..['relation_replacements'] = relationReplacements;
 }
+
+Map<String, Object?> _deleteRow(int id) => {
+  'relation_id': id,
+  'word_id_1': _relationWordIdA,
+  'word_id_2': _relationWordIdB,
+  'reason': '테스트 삭제',
+  'decision_ref': 'TEST-01',
+  'before': {
+    ..._relationBeforeProjection(),
+    'created_at': '2026-01-01T00:00:00.000000',
+    'updated_at': '2026-01-02T00:00:00.000000',
+  },
+};
+
+Map<String, dynamic> _v6Delete(
+  Map<String, Object?> row, {
+  _RelationFixture? fixture,
+}) =>
+    (fixture == null
+          ? _v5Manifest()
+          : _v5Manifest(
+              expectedWorkSha256: fixture.sha256,
+              expectedUserVersion: fixture.userVersion,
+            ))
+      ..['format_version'] = 6
+      ..['relation_deletions'] = [row];
 
 Map<String, dynamic> _v5Manifest({
   String batchId = 'RESHET-TEST-MEANING-APPROVAL-APPROVED-CONTENT-SLICE',

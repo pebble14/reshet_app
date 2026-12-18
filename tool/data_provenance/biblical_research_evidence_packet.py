@@ -2179,35 +2179,38 @@ def _load_approved_manifest(
         "relation_creates",
     }
     expected_keys = base_keys
-    if format_version in (2, 3, 4, 5):
+    if format_version in (2, 3, 4, 5, 6):
         expected_keys |= {"word_note_replacements"}
-    if format_version in (3, 4, 5):
+    if format_version in (3, 4, 5, 6):
         expected_keys |= {"supersedes"}
-    if format_version in (4, 5):
+    if format_version in (4, 5, 6):
         expected_keys |= {"relation_replacements"}
-    if format_version == 5:
+    if format_version == 6:
+        expected_keys.add("relation_deletions")
+    if format_version in (5, 6):
         expected_keys |= {"meaning_approvals"}
     batch_id = payload.get("batch_id")
     if (
         set(payload) != expected_keys
         or type(format_version) is not int
-        or format_version not in (1, 2, 3, 4, 5)
+        or format_version not in (1, 2, 3, 4, 5, 6)
         or not isinstance(batch_id, str)
         or not batch_id.endswith(APPROVED_BATCH_ID_SUFFIX)
         or not isinstance(payload.get("provenance"), dict)
         or not isinstance(payload.get("target"), dict)
+        or (format_version == 6 and not isinstance(payload.get("relation_deletions"), list))
         or not isinstance(payload.get("relation_creates"), list)
         or (
-            format_version in (4, 5)
+            format_version in (4, 5, 6)
             and not isinstance(payload.get("relation_replacements"), list)
         )
     ):
         raise ManifestError(f"approved content manifest format 계약 불일치: {path.name}")
-    if format_version in (2, 3, 4, 5):
+    if format_version in (2, 3, 4, 5, 6):
         _validate_approved_word_note_replacements(payload, path)
     supersedes = (
         _validate_approved_supersessions(payload, path)
-        if format_version in (3, 4, 5)
+        if format_version in (3, 4, 5, 6)
         else ()
     )
     rows = payload.get("meaning_replacements")
@@ -2244,7 +2247,7 @@ def _load_approved_manifest(
                 ],
             }
         )
-    if format_version == 5:
+    if format_version in (5, 6):
         approval_rows = payload.get("meaning_approvals")
         if not isinstance(approval_rows, list):
             raise ManifestError(

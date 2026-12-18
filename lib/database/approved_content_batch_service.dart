@@ -81,9 +81,9 @@ final class ApprovedContentBatchManifest {
       root['format_version'],
       r'$.format_version',
     );
-    if (formatVersion < 1 || formatVersion > 5) {
+    if (formatVersion < 1 || formatVersion > 6) {
       throw ApprovedContentValidationException(
-        'manifest format_version은 1, 2, 3, 4 또는 5여야 합니다: $formatVersion',
+        'manifest format_version은 1~6여야 합니다: $formatVersion',
       );
     }
     final requiredRootKeys = <String>{
@@ -97,6 +97,7 @@ final class ApprovedContentBatchManifest {
       if (formatVersion >= 3) 'supersedes',
       if (formatVersion >= 4) 'relation_replacements',
       if (formatVersion >= 5) 'meaning_approvals',
+      if (formatVersion >= 6) 'relation_deletions',
     };
     _requireExactKeys(root, r'$', required: requiredRootKeys);
 
@@ -387,6 +388,54 @@ final class ApprovedContentBatchManifest {
       );
     }
 
+    final deletionValues = formatVersion >= 6
+        ? _requireList(root['relation_deletions'], r'$.relation_deletions')
+        : const [];
+    final deletions = <ApprovedContentRelationDeletion>[];
+    for (final (index, raw) in deletionValues.indexed) {
+      final path = '\$.relation_deletions[$index]';
+      final value = _requireObject(raw, path);
+      _requireExactKeys(
+        value,
+        path,
+        required: const {
+          'relation_id',
+          'word_id_1',
+          'word_id_2',
+          'before',
+          'reason',
+          'decision_ref',
+        },
+      );
+      final old = _requireObject(value['before'], '$path.before');
+      _requireExactKeys(
+        old,
+        '$path.before',
+        required: ApprovedContentRelationDeletion.fields,
+      );
+      deletions.add(
+        ApprovedContentRelationDeletion(
+          relationId: _requireInt(value['relation_id'], '$path.relation_id'),
+          wordId1: _requireNonEmptyString(
+            value['word_id_1'],
+            '$path.word_id_1',
+          ),
+          wordId2: _requireNonEmptyString(
+            value['word_id_2'],
+            '$path.word_id_2',
+          ),
+          reason: _requireNonEmptyString(value['reason'], '$path.reason'),
+          decisionRef: _requireNonEmptyString(
+            value['decision_ref'],
+            '$path.decision_ref',
+          ),
+          before: {
+            for (final key in ApprovedContentRelationDeletion.fields)
+              key: _requireNullableString(old[key], '$path.before.$key'),
+          },
+        ),
+      );
+    }
     final request = ApprovedContentBatchWriteRequest(
       batchId: batchId,
       meaningReplacements: List<ApprovedContentMeaningReplacement>.unmodifiable(
@@ -399,6 +448,7 @@ final class ApprovedContentBatchManifest {
       relationCreates: List<ApprovedContentRelationCreate>.unmodifiable(
         relationCreates,
       ),
+      relationDeletions: List.unmodifiable(deletions),
       relationReplacements:
           List<ApprovedContentRelationReplacement>.unmodifiable(
             relationReplacements,
@@ -443,6 +493,8 @@ final class ApprovedContentBatchManifest {
       'meaning_replacements': writeRequest.meaningReplacements.length,
       'word_note_replacements': writeRequest.wordNoteReplacements.length,
       'relation_creates': writeRequest.relationCreates.length,
+      if (formatVersion >= 6)
+        'relation_deletions': writeRequest.relationDeletions.length,
       'relation_replacements': writeRequest.relationReplacements.length,
       'total': writeRequest.operationCount,
     },
@@ -493,6 +545,8 @@ final class ApprovedContentDryRunResult {
     required this.meaningReplacementCount,
     required this.wordNoteReplacementCount,
     required this.relationCreateCount,
+    this.relationDeletionCount = 0,
+    this.deletionImpact = const [],
     required this.relationReplacementCount,
     required this.didUndo,
     required this.writeExecuted,
@@ -511,6 +565,8 @@ final class ApprovedContentDryRunResult {
   final int meaningReplacementCount;
   final int wordNoteReplacementCount;
   final int relationCreateCount;
+  final int relationDeletionCount;
+  final List<Map<String, Object?>> deletionImpact;
   final int relationReplacementCount;
   final bool didUndo;
   final bool writeExecuted;
@@ -531,6 +587,11 @@ final class ApprovedContentDryRunResult {
     'meaning_replacement_count': meaningReplacementCount,
     'word_note_replacement_count': wordNoteReplacementCount,
     'relation_create_count': relationCreateCount,
+    'relation_deletion_count': relationDeletionCount,
+    'deletion_impact': deletionImpact,
+    'newly_isolated_words': deletionImpact
+        .where((r) => r['after'] == 0)
+        .toList(),
     'relation_replacement_count': relationReplacementCount,
     'did_undo': didUndo,
     'write_executed': writeExecuted,
@@ -665,7 +726,10 @@ final class ApprovedContentBatchRunner {
       databaseFile: workFile,
       verifyExpectedHash: true,
     );
-    await _executeDryRun(manifest: manifest, checked: firstCheck);
+    final rehearsal = await _executeDryRun(
+      manifest: manifest,
+      checked: firstCheck,
+    );
 
     final checked = await _preflightDatabase(
       manifest: manifest,
@@ -865,6 +929,15 @@ final class ApprovedContentBatchRunner {
       'history_group_id': writeResult.groupId,
       'history_row_count': writeResult.historyRowCount,
       'exclusive_transaction': true,
+      'deleted_relations': [
+        for (final d in manifest.writeRequest.relationDeletions)
+          {
+            'before': d.fullRow,
+            'reason': d.reason,
+            'decision_ref': d.decisionRef,
+          },
+      ],
+      'deletion_impact': rehearsal.deletionImpact,
       'created_relations': writeResult.createdRelations
           .map((relation) => relation.row)
           .toList(growable: false),
@@ -887,6 +960,7 @@ final class ApprovedContentBatchRunner {
       'history rows: ${writeResult.historyRowCount}\n'
       'meaning replacements: ${manifest.writeRequest.meaningReplacements.length}\n'
       'word note replacements: ${manifest.writeRequest.wordNoteReplacements.length}\n'
+      'relation deletions: ${manifest.writeRequest.relationDeletions.length}\n'
       'relation creates: ${manifest.writeRequest.relationCreates.length}\n'
       'relation replacements: ${manifest.writeRequest.relationReplacements.length}\n'
       'snapshot: ${snapshotFile.path}\n'
@@ -1070,6 +1144,7 @@ final class ApprovedContentBatchRunner {
     }
 
     ApprovedContentBatchWriteResult? writeResult;
+    List<Map<String, Object?>> impact = const [];
     var didUndo = false;
     Object? executionError;
     try {
@@ -1092,6 +1167,7 @@ final class ApprovedContentBatchRunner {
             result: writeResult!,
             baseline: baseline,
           );
+          impact = await _deletionImpact(database, manifest.writeRequest);
           await _verifyIntegrityAndForeignKeys(database);
 
           final undoResult = await WordRepository().undoLastChange();
@@ -1151,6 +1227,8 @@ final class ApprovedContentBatchRunner {
       relationCreateCount: manifest.writeRequest.relationCreates.length,
       relationReplacementCount:
           manifest.writeRequest.relationReplacements.length,
+      relationDeletionCount: manifest.writeRequest.relationDeletions.length,
+      deletionImpact: impact,
       didUndo: didUndo,
       writeExecuted: true,
     );
@@ -1266,9 +1344,10 @@ final class _DatabaseBaseline {
       outsideRelationDigest: _digestRows(
         await _relationRows(
           database,
-          excludedIds: request.relationReplacements
-              .map((replacement) => replacement.relationId)
-              .toList(growable: false),
+          excludedIds: [
+            for (final r in request.relationReplacements) r.relationId,
+            for (final d in request.relationDeletions) d.relationId,
+          ],
         ),
       ),
       historyDigest: _digestRows(await _historyRows(database)),
@@ -1445,6 +1524,11 @@ void _validateManifestOperationShape(
     }
   }
 
+  try {
+    request.validateDeletions();
+  } on ArgumentError catch (e) {
+    throw ApprovedContentValidationException(e.message.toString());
+  }
   final replacementIds = <int>{};
   final replacementPairs = <String>{};
   for (final replacement in request.relationReplacements) {
@@ -1725,6 +1809,39 @@ Future<void> _verifyMeaningApprovals(
   }
 }
 
+// 사본에 전체 작업을 적용한 뒤 최종 차수를 읽는다. 교체는 양 끝점을 보존한다.
+Future<List<Map<String, Object?>>> _deletionImpact(
+  DatabaseExecutor db,
+  ApprovedContentBatchWriteRequest request,
+) async {
+  final removed = <String, int>{};
+  for (final d in request.relationDeletions) {
+    for (final id in [d.wordId1, d.wordId2]) {
+      removed[id] = (removed[id] ?? 0) + 1;
+    }
+  }
+  final rows = <Map<String, Object?>>[];
+  for (final id in removed.keys) {
+    final row = (await db.rawQuery(
+      'SELECT 스트롱넘버 AS strong, (SELECT COUNT(*) FROM WORD_RELATION WHERE word_id_1=? OR word_id_2=?) AS degree FROM WORD_TABLE WHERE id=?',
+      [id, id, id],
+    )).single;
+    final added = [
+      for (final r in request.relationCreates)
+        if (r.wordId1 == id) r.wordId2 else if (r.wordId2 == id) r.wordId1,
+    ];
+    final after = row['degree'] as int;
+    rows.add({
+      'word_id': id,
+      'strong': row['strong'],
+      'before': after + removed[id]! - added.length,
+      'after': after,
+      'added_neighbors': added,
+    });
+  }
+  return rows;
+}
+
 Future<void> _verifyAppliedBatch({
   required DatabaseExecutor database,
   required ApprovedContentBatchWriteRequest request,
@@ -1787,6 +1904,16 @@ Future<void> _verifyAppliedBatch({
 
   if (result.replacedRelations.length != request.relationReplacements.length) {
     throw StateError('교체 relation 결과 수가 manifest와 다릅니다.');
+  }
+  for (final d in request.relationDeletions) {
+    if ((await database.query(
+      'WORD_RELATION',
+      columns: ['id'],
+      where: 'id = ?',
+      whereArgs: [d.relationId],
+    )).isNotEmpty) {
+      throw StateError('삭제한 관계가 남았습니다: ${d.relationId}');
+    }
   }
   final replacementIds = <int>[];
   for (var index = 0; index < request.relationReplacements.length; index++) {
@@ -1966,6 +2093,16 @@ Future<void> _verifyHistoryPayloads({
   final wordRowIndexes = <String, int>{};
   final consumedHistoryIds = <Object?>{};
 
+  for (final d in request.relationDeletions) {
+    final row = relationRowsByEntity['relation:${d.relationId}'];
+    if (row == null ||
+        row['action_type'] != 'delete' ||
+        row['after_json'] != null ||
+        !d.matches(_decodeHistoryJson(row['before_json'], 'before_json')) ||
+        !consumedHistoryIds.add(row['id'])) {
+      throw StateError('관계 삭제 이력 불일치: ${d.relationId}');
+    }
+  }
   Map<String, Object?> takeWordRow(String wordId) {
     final rows = wordRowsById[wordId] ?? const <Map<String, Object?>>[];
     final index = wordRowIndexes[wordId] ?? 0;
@@ -2149,6 +2286,7 @@ Future<void> _verifyOutsideState({
     }
   }
   final outsideRelationIds = <int>{
+    ...request.relationDeletions.map((d) => d.relationId),
     ...excludedRelationIds,
     ...request.relationReplacements.map(
       (replacement) => replacement.relationId,
@@ -2342,6 +2480,7 @@ List<Object> _allTargetWordIds(ApprovedContentBatchWriteRequest request) {
   final ids = <String>{
     ...request.meaningReplacements.map((item) => item.wordId),
     ...request.wordNoteReplacements.map((item) => item.wordId),
+    ...request.relationDeletions.expand((item) => [item.wordId1, item.wordId2]),
     ...request.relationCreates.expand((item) => [item.wordId1, item.wordId2]),
     ...request.relationReplacements.expand(
       (item) => [item.wordId1, item.wordId2],

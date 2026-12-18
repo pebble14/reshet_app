@@ -1,6 +1,8 @@
 import 'dart:convert';
 
-import 'package:flutter/services.dart';
+import 'language_catalog_bundle_io.dart'
+    if (dart.library.ui) 'package:flutter/services.dart'
+    show AssetBundle, rootBundle;
 
 class CatalogLanguage {
   final String code;

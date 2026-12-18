@@ -101,13 +101,15 @@ class BiblicalResearchEvidencePacketTest(unittest.TestCase):
             ),
             "relation_creates": [],
         }
-        if format_version in (2, 3, 4, 5):
+        if format_version in (2, 3, 4, 5, 6):
             payload["word_note_replacements"] = word_note_replacements or []
-        if format_version in (3, 4, 5):
+        if format_version in (3, 4, 5, 6):
             payload["supersedes"] = supersedes or []
-        if format_version in (4, 5):
+        if format_version in (4, 5, 6):
             payload["relation_replacements"] = relation_replacements or []
-        if format_version == 5:
+        if format_version == 6:
+            payload["relation_deletions"] = []
+        if format_version in (5, 6):
             payload["meaning_approvals"] = meaning_approvals or []
         path.write_text(
             json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
@@ -1075,6 +1077,20 @@ from the same as <strongsref language="GREEK" strongs="106"/>.
         )
         with self.assertRaisesRegex(evidence.ManifestError, "format 계약 불일치"):
             evidence._approved_projections_by_strong(approved)
+
+    def test_completion_gate_v6_deletion_is_not_meaning_approval(self) -> None:
+        path = self._write_approved_manifest(
+            self.root, "h1674_v6_approved_content_slice.json",
+            "H1674_0000", None, format_version=6,
+        )
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload["relation_deletions"] = [{"relation_id": 42}]
+        path.write_text(json.dumps(payload), encoding="utf-8")
+        self.assertEqual(evidence._approved_projections_by_strong(path), {})
+        payload["relation_deletions"] = None
+        path.write_text(json.dumps(payload), encoding="utf-8")
+        with self.assertRaises(evidence.ManifestError):
+            evidence._approved_projections_by_strong(path)
 
     def test_completion_gate_v5_approves_exact_current_meaning_projection(
         self,

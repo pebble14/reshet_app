@@ -3602,21 +3602,30 @@ class WordRepository {
         throw Exception('삭제할 관계를 찾을 수 없습니다: $relationId');
       }
 
-      await _insertHistory(
-        txn,
-        groupId: groupId,
-        actionType: 'delete',
-        entityType: 'relation',
-        entityId: relationId.toString(),
-        beforeJson: before,
-      );
-
-      await txn.delete(
-        'WORD_RELATION',
-        where: 'id = ?',
-        whereArgs: [relationId],
-      );
+      await _deleteRelationWithHistory(txn, groupId, relationId, before);
     });
+  }
+
+  Future<void> _deleteRelationWithHistory(
+    DatabaseExecutor txn,
+    String groupId,
+    int relationId,
+    Map<String, Object?> before,
+  ) async {
+    await _insertHistory(
+      txn,
+      groupId: groupId,
+      actionType: 'delete',
+      entityType: 'relation',
+      entityId: relationId.toString(),
+      beforeJson: before,
+    );
+    final count = await txn.delete(
+      'WORD_RELATION',
+      where: 'id = ?',
+      whereArgs: [relationId],
+    );
+    if (count != 1) throw StateError('관계 삭제 행 수 오류: $relationId ($count)');
   }
 
   /// RELATION_CATEGORY lookup 목록
@@ -4899,6 +4908,14 @@ class WordRepository {
       }
 
       final prepared = await _prepareApprovedContentBatch(txn, request);
+      for (final deletion in request.relationDeletions) {
+        await _deleteRelationWithHistory(
+          txn,
+          groupId,
+          deletion.relationId,
+          deletion.fullRow,
+        );
+      }
       final createdRelations = <ApprovedContentCreatedRelation>[];
       final replacedRelations = <ApprovedContentReplacedRelation>[];
 
@@ -5122,6 +5139,7 @@ class WordRepository {
       }
     }
 
+    request.validateDeletions();
     final relationCreatePairs = <String>{};
     const directionCodes = {'w1_to_w2', 'w2_to_w1', 'undirected', 'unknown'};
     for (final relation in request.relationCreates) {
@@ -5473,6 +5491,12 @@ class WordRepository {
     }
 
     final relationChanges = <_ApprovedRelationPreparedChange>[];
+    for (final deletion in request.relationDeletions) {
+      final row = await _getRelationRowById(db, deletion.relationId);
+      if (row == null || !deletion.matches(row)) {
+        throw StateError('삭제 전 관계 전체 행 불일치: ${deletion.relationId}');
+      }
+    }
     for (final replacement in request.relationReplacements) {
       final before = await _getRelationRowById(db, replacement.relationId);
       if (before == null) {

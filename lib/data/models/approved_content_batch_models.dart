@@ -137,6 +137,49 @@ final class ApprovedContentRelationReplacement {
   final ApprovedContentRelationProjection after;
 }
 
+/// 삭제 전에는 nullable 필드와 시각까지 원래 값 그대로 비교한다.
+final class ApprovedContentRelationDeletion {
+  ApprovedContentRelationDeletion({
+    required this.relationId,
+    required this.wordId1,
+    required this.wordId2,
+    required this.reason,
+    required this.decisionRef,
+    required Map<String, String?> before,
+  }) : before = Map.unmodifiable(before);
+
+  static const fields = {
+    'category_code',
+    'relation_type',
+    'status_code',
+    'direction_code',
+    'source',
+    'note',
+    'description',
+    'relation_group_id',
+    'created_at',
+    'updated_at',
+  };
+  final int relationId;
+  final String wordId1, wordId2, reason, decisionRef;
+  final Map<String, String?> before;
+
+  Map<String, Object?> get fullRow => {
+    'id': relationId,
+    'word_id_1': wordId1,
+    'word_id_2': wordId2,
+    ...before,
+  };
+
+  bool matches(Map<String, Object?> row) {
+    final expected = fullRow;
+    return row.length == expected.length &&
+        expected.entries.every(
+          (e) => row.containsKey(e.key) && row[e.key] == e.value,
+        );
+  }
+}
+
 final class ApprovedContentBatchWriteRequest {
   const ApprovedContentBatchWriteRequest({
     required this.batchId,
@@ -144,6 +187,7 @@ final class ApprovedContentBatchWriteRequest {
     required this.wordNoteReplacements,
     required this.relationCreates,
     required this.relationReplacements,
+    this.relationDeletions = const [],
   });
 
   final String batchId;
@@ -152,11 +196,45 @@ final class ApprovedContentBatchWriteRequest {
   final List<ApprovedContentRelationCreate> relationCreates;
   final List<ApprovedContentRelationReplacement> relationReplacements;
 
+  final List<ApprovedContentRelationDeletion> relationDeletions;
+
+  /// CLI와 Repository 직접 호출에 동일한 충돌 기준을 적용한다.
+  void validateDeletions() {
+    final ids = relationReplacements.map((r) => r.relationId).toSet();
+    final pairs = {
+      for (final r in relationCreates) (r.wordId1, r.wordId2),
+      for (final r in relationReplacements) (r.wordId1, r.wordId2),
+    };
+    for (final d in relationDeletions) {
+      if (d.relationId <= 0 ||
+          d.wordId1.trim().isEmpty ||
+          d.wordId1.compareTo(d.wordId2) >= 0 ||
+          d.reason.trim().isEmpty ||
+          d.decisionRef.trim().isEmpty ||
+          d.before.length != ApprovedContentRelationDeletion.fields.length ||
+          !d.before.keys.every(
+            ApprovedContentRelationDeletion.fields.contains,
+          ) ||
+          !const {
+            'w1_to_w2',
+            'w2_to_w1',
+            'undirected',
+            'unknown',
+          }.contains(d.before['direction_code'])) {
+        throw ArgumentError('관계 삭제 입력 오류: ${d.relationId}');
+      }
+      if (!ids.add(d.relationId) || !pairs.add((d.wordId1, d.wordId2))) {
+        throw ArgumentError('관계 삭제 ID 또는 단어 쌍 충돌: ${d.relationId}');
+      }
+    }
+  }
+
   int get operationCount =>
       meaningReplacements.length +
       wordNoteReplacements.length +
       relationCreates.length +
-      relationReplacements.length;
+      relationReplacements.length +
+      relationDeletions.length;
 }
 
 final class ApprovedContentCreatedRelation {
