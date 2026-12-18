@@ -10,6 +10,7 @@ import 'dart:io';
 import 'package:path/path.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import '../domain/relation/strong_reference.dart';
 import 'approved_content_sha256.dart';
 import 'database_seed_asset_loader.dart';
 import 'database_bootstrap.dart';
@@ -520,6 +521,13 @@ class DatabaseService {
       label: '풀이 번역',
       description: '의미 풀이를 보완해 옮긴 번역 관계',
       sortOrder: 3,
+    ),
+    (
+      code: StrongReference.type,
+      categoryCode: 'unspecified',
+      label: StrongReference.label,
+      description: 'Strong 원자료의 참조를 바탕으로 한 연구 전 탐색용 연결',
+      sortOrder: 2,
     ),
     (
       code: 'related',

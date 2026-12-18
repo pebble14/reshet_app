@@ -148,6 +148,80 @@ void main() {
   });
 
   group('Phase 36-D relation editor state', () {
+    testWidgets('Strong 참조 라벨·근거 표시와 상태 잠금 및 유형 전환', (tester) async {
+      await tester.runAsync(() async {
+        final db = await DatabaseService.openDatabaseFile();
+        final id = await _insertRelation(
+          db,
+          wordId1: _centerWordId,
+          wordId2: _editTargetWordId,
+          categoryCode: 'unspecified',
+          relationType: 'strong_reference',
+          statusCode: 'unknown',
+          directionCode: 'w1_to_w2',
+        );
+        await db.update(
+          'WORD_RELATION',
+          {
+            'source': 'Strong H0403 (H3559 참조)',
+            'description': 'from 3559 (compare 3651);',
+          },
+          where: 'id = ?',
+          whereArgs: [id],
+        );
+      });
+      await _pumpGraph(tester);
+      final lines = tester.widget<CustomPaint>(
+        find.byKey(const Key('graph-edge-lines')),
+      );
+      final canvas = _EdgeCanvas();
+      lines.painter!.paint(canvas, lines.size);
+      // Zoom changes the scale of both segments equally.
+      expect(canvas.lengths[0], closeTo(canvas.lengths[1] * 10, 0.001));
+      expect(canvas.lengths[2], closeTo(canvas.lengths[0], 0.001));
+      expect(canvas.lengths[3], closeTo(canvas.lengths[1], 0.001));
+      await _openFirstEdgeDetailDialog(tester);
+      expect(find.text('Strong 참조', skipOffstage: false), findsWidgets);
+      expect(find.text('Strong 원자료 참조'), findsOneWidget);
+      expect(find.text('from 3559 (compare 3651);'), findsOneWidget);
+      expect(find.text('Strong H0403 (H3559 참조)'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('relation-edit-mode-button')));
+      final status = _dropdownByPrefix('relation-edit-status:unknown');
+      await _pumpUntil(
+        tester,
+        () => status.evaluate().isNotEmpty,
+        reason: '미정 상태 표시',
+      );
+      expect(
+        tester.widget<DropdownButtonFormField<String>>(status).onChanged,
+        isNull,
+      );
+      await _selectDropdownOption(
+        tester,
+        keyPrefix: 'relation-edit-type:',
+        optionLabel: '일반 관련',
+      );
+      expect(
+        tester.widget<DropdownButtonFormField<String>>(status).onChanged,
+        isNotNull,
+      );
+      await _selectDropdownOption(
+        tester,
+        keyPrefix: 'relation-edit-status:',
+        optionLabel: assertedStatusLabel,
+      );
+      await _selectDropdownOption(
+        tester,
+        keyPrefix: 'relation-edit-type:',
+        optionLabel: 'Strong 원자료 참조',
+      );
+      expect(
+        tester.widget<DropdownButtonFormField<String>>(status).onChanged,
+        isNull,
+      );
+      await _disposeRuntimeApp(tester);
+    });
+
     group('edit dialog', () {
       setUp(() async {
         final db = await DatabaseService.openDatabaseFile();
@@ -351,12 +425,31 @@ void main() {
         await _selectDropdownOption(
           tester,
           keyPrefix: 'relation-add-category:',
+          optionLabel: '미분류 관계',
+        );
+        await _selectDropdownOption(
+          tester,
+          keyPrefix: 'relation-add-type:',
+          optionLabel: 'Strong 원자료 참조',
+        );
+        final locked = _dropdownByPrefix('relation-add-status:unknown');
+        expect(
+          tester.widget<DropdownButtonFormField<String>>(locked).onChanged,
+          isNull,
+        );
+        await _selectDropdownOption(
+          tester,
+          keyPrefix: 'relation-add-category:',
           optionLabel: semanticCategoryLabel,
         );
         await _selectDropdownOption(
           tester,
           keyPrefix: 'relation-add-type:',
           optionLabel: similarTypeLabel,
+        );
+        expect(
+          tester.widget<DropdownButtonFormField<String>>(locked).onChanged,
+          isNotNull,
         );
         expect(find.text(similarTypeLabel), findsWidgets);
 
@@ -662,4 +755,13 @@ Future<int> _insertRelation(
     'direction_code': directionCode,
     'updated_at': DateTime.now().toIso8601String(),
   });
+}
+
+class _EdgeCanvas extends Fake implements Canvas {
+  final lengths = <double>[];
+
+  @override
+  void drawLine(Offset p1, Offset p2, Paint paint) {
+    lengths.add((p2 - p1).distance);
+  }
 }

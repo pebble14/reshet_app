@@ -371,6 +371,7 @@ CREATE TABLE WORD_LEGACY_EXPRESSION_VALUE (
 
 - 실제 스키마에는 `CHECK(word_id_1 < word_id_2)` 제약이 있어 두 단어 ID는 정렬 저장을 전제로 한다.
 - `relation_type`은 방향성을 포함하지 않으며, 방향 해석은 `direction_code`가 담당한다.
+- `strong_reference`는 앱이 관계 유형 목록에 등록한다. 생성·수정 시 상태는 `unknown`으로 제한하고 방향은 별도로 기록한다. DB 열기나 복원만으로 참조 관계를 생성하지 않는다.
 - `status_code`의 스키마 기본값은 `asserted`다.
 - relation create/update는 스키마 기본값에 암묵적으로 의존하지 않고, trim 후 비어 있지 않으며 `RELATION_STATUS.code`에 존재하는 상태를 같은 transaction에서 검증해 `status_code`에 명시적으로 저장한다.
 - 기존 relation의 다른 필드를 편집해도 기존 `status_code`를 `asserted`로 자동 승격하지 않는다.
@@ -452,6 +453,7 @@ CREATE TABLE WORD_LEGACY_EXPRESSION_VALUE (
 | `morphological` | `variant` | 형태 변이 |
 | `morphological` | `compound` | 합성 |
 | `unspecified` | `related` | 일반 관련 |
+| `unspecified` | `strong_reference` | Strong 원자료 참조 |
 
 현행 relation 분류 해석과 용어 설명은 [RELATION_MODEL_v1.md](./RELATION_MODEL_v1.md)를 참고한다.  
 [SCHEMA_v2.md](./SCHEMA_v2.md)는 차기 구조 설계 문서다.

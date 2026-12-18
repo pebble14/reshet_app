@@ -1,3 +1,5 @@
+import 'strong_reference.dart';
+
 enum RelationDirection { forward, reverse, neutral }
 
 class RelationPatternText {
@@ -32,6 +34,14 @@ class RelationPattern {
 }
 
 class RelationPatterns {
+  static const RelationPattern strongReference = RelationPattern(
+    neutral: RelationPatternText(
+      shortLabel: StrongReference.shortLabel,
+      phraseTemplate: '{target:with} Strong 원자료 참조로 연결',
+      sentenceTemplate: '{center:with} {target:topic} Strong 원자료 참조로 연결된다',
+    ),
+  );
+
   static const RelationPattern compound = RelationPattern(
     neutral: RelationPatternText(
       shortLabel: '합성',
@@ -160,6 +170,7 @@ class RelationPatterns {
 
   static const Map<String, RelationPattern> _patterns = {
     'compound': compound,
+    StrongReference.type: strongReference,
     'related': related,
     'root-related': rootRelated,
     'variant': variant,

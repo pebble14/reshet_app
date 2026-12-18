@@ -26,6 +26,7 @@ import '../domain/graph/graph_word_label_display_item.dart';
 import '../domain/graph/layout/graph_layout_options.dart';
 import '../domain/graph/layout/graph_layout_strategy_resolver.dart';
 import '../domain/relation/relation_formatter.dart';
+import '../domain/relation/strong_reference.dart';
 import '../domain/word/duplicate_candidate_display_item.dart';
 import '../domain/word/word_detail_like_display_item.dart';
 import '../domain/word/word_edit_save_result.dart';
@@ -376,7 +377,7 @@ PeripheralNodeLodLevel resolvePeripheralNodeLodForTesting({
   };
 }
 
-enum _GraphEdgeSemanticStyle { solid, dashed, dotted }
+enum _GraphEdgeSemanticStyle { solid, dashed, dotted, dashDot }
 
 enum _GraphEdgeVisualPriority { selected, center, expansion }
 
@@ -4900,6 +4901,8 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
             placeholderNodeIds.contains(edge.targetId);
         final strokeStyle = isPlaceholder
             ? _GraphEdgeSemanticStyle.solid
+            : edge.relationType == StrongReference.type
+            ? _GraphEdgeSemanticStyle.dashDot
             : _edgeStyleForRelationStatuses(
                 edgeInfos.isEmpty
                     ? [edge.statusCode]
@@ -6537,6 +6540,9 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
                                   categoryCode: selectedCategoryCode,
                                   allRelationTypeItems: types,
                                 );
+                            if (selectedRelationType == StrongReference.type) {
+                              selectedStatusCode = StrongReference.status;
+                            }
                           }),
                         ),
                       const SizedBox(height: 14),
@@ -6613,13 +6619,16 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
                                   ),
                                 )
                                 .toList(growable: false),
-                            onChanged: (value) => setState(() {
-                              selectedStatusCode =
-                                  normalizeRelationStatusCodeForEditor(
-                                    rawValue: value,
-                                    statusItems: statuses,
-                                  );
-                            }),
+                            onChanged:
+                                selectedRelationType == StrongReference.type
+                                ? null
+                                : (value) => setState(() {
+                                    selectedStatusCode =
+                                        normalizeRelationStatusCodeForEditor(
+                                          rawValue: value,
+                                          statusItems: statuses,
+                                        );
+                                  }),
                           ),
                       ],
                       const SizedBox(height: 6),
@@ -7377,6 +7386,9 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
                             categoryCode: selectedCategoryCode,
                             allRelationTypeItems: types,
                           );
+                          if (selectedRelationType == StrongReference.type) {
+                            selectedStatusCode = StrongReference.status;
+                          }
                         }),
                       ),
                       const SizedBox(height: 12),
@@ -7422,13 +7434,15 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
                               ),
                             )
                             .toList(growable: false),
-                        onChanged: (value) => setState(() {
-                          selectedStatusCode =
-                              normalizeRelationStatusCodeForEditor(
-                                rawValue: value,
-                                statusItems: statuses,
-                              );
-                        }),
+                        onChanged: selectedRelationType == StrongReference.type
+                            ? null
+                            : (value) => setState(() {
+                                selectedStatusCode =
+                                    normalizeRelationStatusCodeForEditor(
+                                      rawValue: value,
+                                      statusItems: statuses,
+                                    );
+                              }),
                       ),
                       const SizedBox(height: 6),
                       Align(
@@ -7851,6 +7865,17 @@ class _GraphLinePainter extends CustomPainter {
       case _GraphEdgeSemanticStyle.solid:
         canvas.drawLine(start, end, paint);
         return;
+      case _GraphEdgeSemanticStyle.dashDot:
+        _drawSegmentedEdge(
+          canvas,
+          start,
+          end,
+          paint,
+          segmentLength: 10.0 / safeSceneScale,
+          gapLength: 5.0 / safeSceneScale,
+          alternateLength: _dottedEdgeDotLength / safeSceneScale,
+        );
+        return;
       case _GraphEdgeSemanticStyle.dashed:
         _drawSegmentedEdge(
           canvas,
@@ -7881,6 +7906,7 @@ class _GraphLinePainter extends CustomPainter {
     Paint paint, {
     required double segmentLength,
     required double gapLength,
+    double? alternateLength,
   }) {
     final delta = end - start;
     final totalLength = delta.distance;
@@ -7888,13 +7914,17 @@ class _GraphLinePainter extends CustomPainter {
 
     final direction = Offset(delta.dx / totalLength, delta.dy / totalLength);
     var drawnLength = 0.0;
+    var length = segmentLength;
 
     while (drawnLength < totalLength) {
       final segmentStart = start + direction * drawnLength;
-      final segmentEndLength = min(drawnLength + segmentLength, totalLength);
+      final segmentEndLength = min(drawnLength + length, totalLength);
       final segmentEnd = start + direction * segmentEndLength;
       canvas.drawLine(segmentStart, segmentEnd, paint);
-      drawnLength += segmentLength + gapLength;
+      drawnLength += length + gapLength;
+      if (alternateLength != null) {
+        length = length == segmentLength ? alternateLength : segmentLength;
+      }
     }
   }
 

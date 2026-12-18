@@ -1,3 +1,4 @@
+import '../../domain/relation/strong_reference.dart';
 import '../../database/word_id_migration.dart';
 import '../../domain/word/language_catalog.dart';
 import '../../domain/word/word_language.dart';
@@ -3792,6 +3793,7 @@ class WordRepository {
     final normalizedStatusCode =
         await _requireValidRelationStatusCodeOnExecutor(db, statusCode);
     final normalizedRelationType = _normalizeNullableCode(relationType);
+    StrongReference.validate(normalizedRelationType, normalizedStatusCode);
     final effectiveCategoryCode = await _resolveStoredCategoryCode(
       db: db,
       requestedCategoryCode: categoryCode,
@@ -4027,6 +4029,7 @@ class WordRepository {
       final normalizedStatusCode =
           await _requireValidRelationStatusCodeOnExecutor(txn, statusCode);
       final normalizedRelationType = _normalizeNullableCode(relationType);
+      StrongReference.validate(normalizedRelationType, normalizedStatusCode);
       final effectiveCategoryCode = await _resolveStoredCategoryCode(
         db: txn,
         requestedCategoryCode: categoryCode,
@@ -5415,6 +5418,7 @@ class WordRepository {
           'relation category lookup이 존재하지 않습니다: ${relation.categoryCode}',
         );
       }
+      StrongReference.validate(relation.relationType, relation.statusCode);
       final typeRows = await db.query(
         'RELATION_TYPE',
         columns: ['code', 'category_code'],
@@ -5504,6 +5508,10 @@ class WordRepository {
           '${replacement.after.categoryCode}',
         );
       }
+      StrongReference.validate(
+        replacement.after.relationType,
+        replacement.after.statusCode,
+      );
       final typeRows = await db.query(
         'RELATION_TYPE',
         columns: ['code', 'category_code'],

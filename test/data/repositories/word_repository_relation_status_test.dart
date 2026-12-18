@@ -72,6 +72,90 @@ void main() {
     }
   });
 
+  test('같은 단어 쌍의 일반 관계와 Strong 참조를 두 그래프 조회에서 구분한다', () async {
+    final repo = WordRepository();
+    final expected = <int, String>{};
+    for (final type in ['related', 'strong_reference']) {
+      final id = await repo.createRelation(
+        wordId1: _wordIdA,
+        wordId2: _wordIdB,
+        relationType: type,
+        categoryCode: null,
+        statusCode: type == 'related' ? 'asserted' : 'unknown',
+        directionCode: 'unknown',
+        source: null,
+        description: null,
+        note: null,
+      );
+      expected[id] = type;
+    }
+    expect(expected, hasLength(2));
+    for (final edges in [
+      await repo.getRelationEdges(_wordIdA),
+      await repo.getRelationEdgesWithinWordIdsForGraph([_wordIdA, _wordIdB]),
+    ]) {
+      expect(edges, hasLength(2));
+      expect({for (final e in edges) e.relationId: e.relationType}, expected);
+    }
+  });
+
+  test('Strong 참조의 상태·방향·근거를 보존하고 수정과 삭제를 되돌린다', () async {
+    final repo = WordRepository();
+    final db = await DatabaseService.openDatabaseFile();
+    const source = 'Strong H0403 (H3559 참조)';
+    const description = 'from 3559 (compare 3651);';
+    Future<int> create(String status) => repo.createRelation(
+      wordId1: _wordIdB,
+      wordId2: _wordIdA,
+      relationType: 'strong_reference',
+      categoryCode: null,
+      statusCode: status,
+      directionCode: 'w1_to_w2',
+      source: source,
+      description: description,
+      note: null,
+    );
+    await expectLater(create('asserted'), throwsStateError);
+    final id = await create('unknown');
+    Future<Map<String, Object?>> read() async => (await db.query(
+      'WORD_RELATION',
+      where: 'id = ?',
+      whereArgs: [id],
+    )).single;
+    final initial = await read();
+    expect(initial['category_code'], 'unspecified');
+    expect(initial['direction_code'], 'w2_to_w1');
+    expect(initial['status_code'], 'unknown');
+    expect(initial['source'], source);
+    expect(initial['description'], description);
+    expect(initial['note'], isNull);
+    Future<void> change(String type) => repo.updateRelation(
+      relationId: id,
+      relationType: type,
+      categoryCode: null,
+      statusCode: 'asserted',
+      directionCode: 'w2_to_w1',
+      source: source,
+      description: description,
+      note: '연구 메모',
+    );
+    await expectLater(change('strong_reference'), throwsStateError);
+    expect(await read(), initial);
+    expect(await _relationHistoryRows(id), hasLength(1));
+    await change('related');
+    expect((await read())['relation_type'], 'related');
+    expect((await read())['description'], description);
+    await repo.undoLastChange();
+    expect(await read(), initial);
+    await repo.deleteRelation(id);
+    expect(
+      await db.query('WORD_RELATION', where: 'id = ?', whereArgs: [id]),
+      isEmpty,
+    );
+    await repo.undoLastChange();
+    expect(await read(), initial);
+  });
+
   test('Undo가 차단 이력을 건너뛰어 예전 단어를 되돌리지 않는다', () async {
     final db = await DatabaseService.openDatabaseFile();
     await db.execute(

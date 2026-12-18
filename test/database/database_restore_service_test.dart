@@ -321,6 +321,51 @@ void main() {
     );
   });
 
+  test('구형 백업 복원 시 Strong 유형만 준비하고 관계를 생성하지 않는다', () async {
+    final before = await _bytes(candidate);
+    expect(
+      await restore(createService(useAppRuntime: true)),
+      isA<RestoreSucceeded>(),
+    );
+    final db = await harness.open();
+    final rows = await db.query(
+      'RELATION_TYPE',
+      where: 'code = ?',
+      whereArgs: ['strong_reference'],
+    );
+    expect(rows.single['category_code'], 'unspecified');
+    expect(rows.single['label'], 'Strong 원자료 참조');
+    expect(
+      await db.query(
+        'WORD_RELATION',
+        where: 'relation_type = ?',
+        whereArgs: ['strong_reference'],
+      ),
+      isEmpty,
+    );
+    final converted = File(p.join(root.path, 'strong-reference.db'));
+    await db.execute('VACUUM INTO ?', [converted.path]);
+    expect(
+      await restore(
+        createService(
+          sourcePicker: _FixedSourcePicker(converted.path),
+          useAppRuntime: true,
+        ),
+      ),
+      isA<RestoreSucceeded>(),
+    );
+    final reopened = await harness.open();
+    expect(
+      await reopened.query(
+        'RELATION_TYPE',
+        where: 'code = ?',
+        whereArgs: ['strong_reference'],
+      ),
+      hasLength(1),
+    );
+    expect(await _bytes(candidate), before);
+  });
+
   test('UUID 사본 검증 실패 시 원본 백업과 기존 work를 보존한다', () async {
     final sourceBytes = await _bytes(candidate);
     final result = await restore(

@@ -15,20 +15,20 @@ import 'package:reshet_app/domain/graph/graph_word_label_display_item.dart';
 import 'package:reshet_app/ui/word_graph_cache.dart';
 import 'package:reshet_app/ui/word_graph_screen.dart';
 
-const _centerWordId = 'T938E_CENTER';
-const _sourceAWordId = 'T938E_SOURCE_A';
-const _sourceBWordId = 'T938E_SOURCE_B';
-const _aOnlyWordId = 'T938E_A_ONLY';
-const _bOnlyWordId = 'T938E_B_ONLY';
-const _sharedWordId = 'T938E_SHARED';
-const _sameLabelEnglishWordId = 'T938E_SAME_LABEL_EN';
-const _sameLabelLatinWordId = 'T938E_SAME_LABEL_LT';
+const _centerWordId = '7f966568-2a59-43aa-9219-d370b7d6afb1';
+const _sourceAWordId = 'e4d79363-50b7-4b46-a2ee-846f5819b0b5';
+const _sourceBWordId = 'f91fdcd5-d915-44c5-8d61-488789a580bd';
+const _aOnlyWordId = '6b9e6f9d-0a46-433d-821c-ccd03bd97b2b';
+const _bOnlyWordId = '78674b88-e574-4c16-8418-53e01ca01ea3';
+const _sharedWordId = 'bc160e40-c29f-4e7d-91f4-a9fae1f32673';
+const _sameLabelEnglishWordId = '8cadf803-d52f-483d-9569-894957c2f4f1';
+const _sameLabelLatinWordId = '959a15be-4d32-4c39-86db-bf15692955c6';
 const _aExtraWordIds = [
-  'T938E_A_EXTRA_1',
-  'T938E_A_EXTRA_2',
-  'T938E_A_EXTRA_3',
-  'T938E_A_EXTRA_4',
-  'T938E_A_EXTRA_5',
+  '01bee582-8968-404c-9482-0608532a4594',
+  '04806c12-b761-47be-9f67-384e5c7e7fe0',
+  '08165f20-5447-452a-b8d5-c84facd690a7',
+  '29ff560a-6201-44ea-a2e9-e8af0d961272',
+  '4f377b44-97a8-4297-9a37-f5eaec9ea9f1',
 ];
 const _collapseLabel = '확장 접기';
 
@@ -56,7 +56,9 @@ void main() {
     await DatabaseService.closeDatabase();
     WordGraphDataCache.clear();
     isolatedRoot = await _createIsolatedWorkspace(sourceWorkDbPath);
-    Directory.current = isolatedRoot!.path;
+    DatabaseService.setDataRootOverrideForTest(
+      p.join(isolatedRoot!.path, 'data'),
+    );
 
     final db = await DatabaseService.openDatabaseFile();
     await _insertWord(db, id: _centerWordId, spelling: 'Phase38E Center');
@@ -78,7 +80,7 @@ void main() {
       spelling: '-fer',
     );
     for (final wordId in _aExtraWordIds) {
-      await _insertWord(db, id: wordId, spelling: 'Phase38E $wordId');
+      await _insertWord(db, id: wordId, spelling: 'Phase38E Z Extra $wordId');
     }
 
     relationCenterAId = await _insertRelation(
@@ -134,7 +136,7 @@ void main() {
   tearDown(() async {
     await DatabaseService.closeDatabase();
     WordGraphDataCache.clear();
-    Directory.current = repoRootPath;
+    DatabaseService.setDataRootOverrideForTest(null);
 
     if (isolatedRoot != null && isolatedRoot!.existsSync()) {
       await _deleteIsolatedWorkspace(isolatedRoot!);
@@ -618,12 +620,11 @@ Future<void> _insertWord(
   String language = 'Phase38E Language',
   required String spelling,
 }) async {
-  await db.insert('WORD_TABLE', {
-    'id': id,
-    '\uC5B8\uC5B4': language,
-    '\uD45C\uAE301': spelling,
-    '\uC74C\uC5ED1': '$spelling transliteration',
-    '\uC758\uBBF81': '$spelling meaning',
+  await db.insert('WORD_TABLE', {'id': id, '\uC5B8\uC5B4': language});
+  await db.insert('word_meaning_set', {
+    'word_id': id,
+    'seq': 1,
+    'meaning': '$spelling meaning',
   });
   await db.insert('word_expression_set', {
     'word_id': id,
