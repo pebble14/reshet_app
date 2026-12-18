@@ -1,0 +1,564 @@
+{
+  "format_version": 6,
+  "batch_id": "RESHET-EC-HH24-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/hh24_20261218/00_user_approval.json",
+    "document_sha256": "657e8aaf6f7711a9c13a9b52dffe34b479f2e87b793706b1f33df0c832bd7d1b"
+  },
+  "target": {
+    "expected_work_sha256": "22b0b7424ae1c1903b1b813b6bc704c4aadda130a4d3fa6a33aba53898503d65",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [],
+  "word_note_replacements": [],
+  "supersedes": [],
+  "meaning_approvals": [],
+  "relation_creates": [
+    {
+      "word_id_1": "a1fce544-8baa-4e82-b5bd-6bdd7e8efaec",
+      "word_id_2": "e677358b-58f2-40c0-acaf-d2d0a20dfafa",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "source": "HH24 R1 A14 · OSHB H7587/H7586 · 민 26:13의 לשאול משפחת השאולי에서 H7586과 H7587이 한 족보 공식 안에 나란히 나온다.",
+      "note": "민 26:13의 시므온 자손을 가리키는 씨족 형용사. 동명의 모든 인물로 확대하지 않음.",
+      "description": null,
+      "relation_group_id": null
+    },
+    {
+      "word_id_1": "2b0de6c2-89a0-4b95-9425-3a7f43e91c57",
+      "word_id_2": "e0fe248d-1b6c-44a7-85a7-a8fd59ef948e",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w2_to_w1",
+      "source": "HH24 R1 A13 · OSHB H6806/H6805 · 삼하 6:13의 צעדו와 ששה צעדים은 H6805 동사와 H6806 명사가 동작과 계량 단위로 함께 쓰인 예다.",
+      "note": "삼하 6:13의 동사와 동근 명사. 행로의 비유적 쓰임도 포함.",
+      "description": null,
+      "relation_group_id": null
+    },
+    {
+      "word_id_1": "6e416f48-ba3b-49b2-b9f6-71d3cd1713c3",
+      "word_id_2": "cc15ae72-e4d3-46c0-af00-65afc496e492",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "source": "HH24 R1 A12 · OSHB H6652/H6651 · 왕하 10:8의 שני צברים은 머리를 두 무더기로 놓으라는 지시다.",
+      "note": "צבר로 쌓은 결과를 가리키는 명사. 왕하 10:8과 출 8:10 대조.",
+      "description": null,
+      "relation_group_id": null
+    },
+    {
+      "word_id_1": "c9205a24-0bba-4925-b632-da527c2d1b8d",
+      "word_id_2": "fec3722e-da63-4afe-bc54-224a9724eef4",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w2_to_w1",
+      "source": "HH24 R1 A11 · OSHB H6304/H6299 · 시 130:7 פדות 다음 절에 H6299 יפדה가 나온다.",
+      "note": "시 130:7–8의 동근 명사와 동사. 출 8:19의 구별 해석은 별도.",
+      "description": null,
+      "relation_group_id": null
+    },
+    {
+      "word_id_1": "81b5cfb2-c49b-498f-b930-640f79981eb7",
+      "word_id_2": "99703baf-b8f3-419a-88e7-e2ad5fc357a0",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "source": "HH24 R1 A09 · OSHB H4890/H7832 · 합 1:10에 משחק לו와 ישחק이 함께 있다.",
+      "note": "합 1:10의 동근 명사와 동사. 해당 명사는 조롱의 대상.",
+      "description": null,
+      "relation_group_id": null
+    },
+    {
+      "word_id_1": "9d0b8693-e5fe-4a99-8906-4ac9a0b6da3c",
+      "word_id_2": "b7ec8100-0296-42a2-b646-d38b2423c661",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w1_to_w2",
+      "source": "HH24 R1 A01 · OSHB H2488/H2502 · 삿 14:19에서는 죽인 사람들에게서 취해 옷을 건네고 삼하 2:21에서는 젊은이에게서 장비를 취하도록 권한다.",
+      "note": "חלץ의 벗겨 내는 동작과 벗겨 취한 물건. 인명 경유 근거 없음.",
+      "description": null,
+      "relation_group_id": null
+    },
+    {
+      "word_id_1": "b1a3a913-c0ca-4841-a6d0-75b370555058",
+      "word_id_2": "c8cc43cd-488e-49e8-a64b-0f3edef649f7",
+      "category_code": "morphological",
+      "relation_type": "compound",
+      "status_code": "inferred",
+      "direction_code": "w2_to_w1",
+      "source": "HH24 R1 A02 · OSHB H3169/H2388 · 대하 28:12 ויחזקיהו에 חזק과 신명 요소가 보인다.",
+      "note": "H2388은 이름의 구성 요소. H3050 쪽 임시 관계 9670과 H2396 쪽 3164는 이번 변경에서 제외.",
+      "description": null,
+      "relation_group_id": null
+    },
+    {
+      "word_id_1": "697c7e1b-272b-429b-a0cf-ef84b1e21ebd",
+      "word_id_2": "d20266e6-122b-4b17-be29-c9d94161e91b",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "inferred",
+      "direction_code": "w1_to_w2",
+      "source": "HH24 R1 A04 · OSHB H4165/H3332 · 왕상 7:37의 מוצק אחד는 받침들의 주조를 말한다.",
+      "note": "יצק에서 나온 주조·응결 결과 명사로 추정. 왕상 7:23의 품사 차이를 보존.",
+      "description": null,
+      "relation_group_id": null
+    },
+    {
+      "word_id_1": "8a32f342-c600-4527-bd64-cbc27fa9fe82",
+      "word_id_2": "9653d982-cf56-423c-a818-6fa193536725",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "asserted",
+      "direction_code": "w2_to_w1",
+      "source": "HH24 R1 A16 · OSHB H8052/H8085 · 왕하 19:7과 사 37:7의 ושמע שמועה, 옵 1:1 שמועה שמענו는 H8085와 H8052를 직접 결합한다.",
+      "note": "שמע 계열의 소식 명사. 기존 H8085의 듣다·알리다·불러 모으다 가운데 청취·전달과 관련.",
+      "description": null,
+      "relation_group_id": null
+    },
+    {
+      "word_id_1": "7bd55998-fe08-4f45-b963-4bf3e4805ea0",
+      "word_id_2": "9653d982-cf56-423c-a818-6fa193536725",
+      "category_code": "etymological",
+      "relation_type": "root_shared",
+      "status_code": "inferred",
+      "direction_code": "undirected",
+      "source": "HH24 R1 B08 · OSHB H8051/H8085 · 민 13:4, 삼하 5:14와 대상 14:4, 느 11:17과 12:18 모두 이름이다.",
+      "note": "שמע 공통 어근 추정만 제안. 인명 뜻풀이와 서로 다른 인물의 동일시는 제외.",
+      "description": null,
+      "relation_group_id": null
+    },
+    {
+      "word_id_1": "33cfe4cf-9a51-4e72-89df-0d252caad00d",
+      "word_id_2": "5c16ecf2-262c-468b-806c-b2ad8940567d",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "inferred",
+      "direction_code": "w2_to_w1",
+      "source": "HH24 R1 A05 · OSHB H4295/H5186 · 신 28:13·43의 위아래 대조, 출 27:5의 아래쪽, 대상 27:23의 연령 하한 방향, 스 9:13의 정도가 이어진다.",
+      "note": "נטה 계열에서 방향 어미를 거친 간접 파생 추정.",
+      "description": null,
+      "relation_group_id": null
+    },
+    {
+      "word_id_1": "6fb312d9-5782-4da3-98e1-54cff22922d0",
+      "word_id_2": "ed2f371d-260d-4a12-b378-8c696b20a82b",
+      "category_code": "etymological",
+      "relation_type": "root_shared",
+      "status_code": "inferred",
+      "direction_code": "undirected",
+      "source": "HH24 R1 A10 · OSHB H6161/H6148 · 잠 17:18 ערב ערבה는 H6148과 H6161을 결합한다.",
+      "note": "보증·교환 문맥의 ערב에 한정한 공통 어근. 삼상 17:18의 증표 해석도 열어 둠.",
+      "description": null,
+      "relation_group_id": null
+    },
+    {
+      "word_id_1": "98c0c9c5-b723-4225-88e9-245fab181f08",
+      "word_id_2": "a6f4c690-31dd-4fac-bc76-aa8f77d80a95",
+      "category_code": "morphological",
+      "relation_type": "derived",
+      "status_code": "inferred",
+      "direction_code": "w1_to_w2",
+      "source": "HH24 R1 B04 · OSHB H4496/H4494 · 룻 1:9의 מנוחה와 3:1의 מנוח는 나오미가 구하는 안정된 자리를 두 형태로 표현한다.",
+      "note": "룻 1:9·3:1에 근거한 일반명사 여성형 관계 추정. 인명과의 임시 참조 처리는 별도 보류.",
+      "description": null,
+      "relation_group_id": null
+    }
+  ],
+  "relation_replacements": [
+    {
+      "relation_id": 9233,
+      "word_id_1": "08a40452-6d20-44fc-b3a8-1c95554e98c5",
+      "word_id_2": "1c4f4e20-06f7-47b2-a535-6ea10eda0284",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "strong_reference",
+        "status_code": "unknown",
+        "note": null,
+        "source": "Strong H4558 (H4559 참조)",
+        "direction_code": "unknown",
+        "description": "Mizpar. Compare 4559.",
+        "relation_group_id": null
+      },
+      "after": {
+        "category_code": "morphological",
+        "relation_type": "variant",
+        "status_code": "inferred",
+        "direction_code": "undirected",
+        "source": "Strong H4558 (H4559 참조) / HH24 R1 A08 · OSHB H4559/H4558 · 스 2:2 בלשן מספר בגוי와 느 7:7 בלשן מספרת בגוי가 양옆까지 맞는다.",
+        "note": "9233을 무방향 인명 이형으로 전환. 기존 H4558의 비교 출처를 보존하고 스 2:2·느 7:7 병행을 덧붙임.",
+        "description": "Mizpar. Compare 4559.",
+        "relation_group_id": null
+      }
+    }
+  ],
+  "relation_deletions": [
+    {
+      "relation_id": 14349,
+      "word_id_1": "d1030f94-680f-4807-b819-bdc8d8c5e7ce",
+      "word_id_2": "e677358b-58f2-40c0-acaf-d2d0a20dfafa",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "strong_reference",
+        "status_code": "unknown",
+        "note": null,
+        "source": "Strong H7587 (H7856 참조)",
+        "created_at": "2026-12-18 06:59:48",
+        "updated_at": "2026-12-18 06:59:48",
+        "direction_code": "w1_to_w2",
+        "description": "patronymic from 7856;",
+        "relation_group_id": null
+      },
+      "reason": "H7587의 Strong 참조 H7856가 표제어·설명과 불일치",
+      "decision_ref": "A14"
+    },
+    {
+      "relation_id": 10679,
+      "word_id_1": "2b0de6c2-89a0-4b95-9425-3a7f43e91c57",
+      "word_id_2": "b4582059-96df-4da0-b9fe-2476c76d9a00",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "strong_reference",
+        "status_code": "unknown",
+        "note": null,
+        "source": "Strong H6806 (H6804 참조)",
+        "created_at": "2026-12-18 06:59:48",
+        "updated_at": "2026-12-18 06:59:48",
+        "direction_code": "w2_to_w1",
+        "description": "from 6804;",
+        "relation_group_id": null
+      },
+      "reason": "H6806의 Strong 참조 H6804가 표제어·설명과 불일치",
+      "decision_ref": "A13"
+    },
+    {
+      "relation_id": 14314,
+      "word_id_1": "cc15ae72-e4d3-46c0-af00-65afc496e492",
+      "word_id_2": "fb482219-a38c-42fd-b729-b9ac6019df0f",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "strong_reference",
+        "status_code": "unknown",
+        "note": null,
+        "source": "Strong H6652 (H6551 참조)",
+        "created_at": "2026-12-18 06:59:48",
+        "updated_at": "2026-12-18 06:59:48",
+        "direction_code": "w2_to_w1",
+        "description": "from 6551;",
+        "relation_group_id": null
+      },
+      "reason": "H6652의 Strong 참조 H6551가 표제어·설명과 불일치",
+      "decision_ref": "A12"
+    },
+    {
+      "relation_id": 10137,
+      "word_id_1": "1bfb1c43-78c0-491b-8653-078d9331a9a2",
+      "word_id_2": "c9205a24-0bba-4925-b632-da527c2d1b8d",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "strong_reference",
+        "status_code": "unknown",
+        "note": null,
+        "source": "Strong H6304 (H6929 참조)",
+        "created_at": "2026-12-18 06:59:48",
+        "updated_at": "2026-12-18 06:59:48",
+        "direction_code": "w1_to_w2",
+        "description": "or פְּדֻת; from 6929;",
+        "relation_group_id": null
+      },
+      "reason": "H6304의 Strong 참조 H6929가 표제어·설명과 불일치",
+      "decision_ref": "A11"
+    },
+    {
+      "relation_id": 13658,
+      "word_id_1": "99703baf-b8f3-419a-88e7-e2ad5fc357a0",
+      "word_id_2": "f5e787b6-81b5-463c-a747-0fcda135a3de",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "strong_reference",
+        "status_code": "unknown",
+        "note": null,
+        "source": "Strong H4890 (H7831 참조)",
+        "created_at": "2026-12-18 06:59:48",
+        "updated_at": "2026-12-18 06:59:48",
+        "direction_code": "w2_to_w1",
+        "description": "from 7831;",
+        "relation_group_id": null
+      },
+      "reason": "H4890의 Strong 참조 H7831가 표제어·설명과 불일치",
+      "decision_ref": "A09"
+    },
+    {
+      "relation_id": 11363,
+      "word_id_1": "3d140149-26a1-4933-920e-7784e92eb2a0",
+      "word_id_2": "b7ec8100-0296-42a2-b646-d38b2423c661",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "strong_reference",
+        "status_code": "unknown",
+        "note": null,
+        "source": "Strong H2488 (H2503 참조)",
+        "created_at": "2026-12-18 06:59:48",
+        "updated_at": "2026-12-18 06:59:48",
+        "direction_code": "w1_to_w2",
+        "description": "from 2503;",
+        "relation_group_id": null
+      },
+      "reason": "H2488의 Strong 참조 H2503가 표제어·설명과 불일치",
+      "decision_ref": "A01"
+    },
+    {
+      "relation_id": 14035,
+      "word_id_1": "b1a3a913-c0ca-4841-a6d0-75b370555058",
+      "word_id_2": "fc080cf5-cf37-4eb1-ac32-0ee18b40f033",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "strong_reference",
+        "status_code": "unknown",
+        "note": null,
+        "source": "Strong H3169 (H3388 참조)",
+        "created_at": "2026-12-18 06:59:48",
+        "updated_at": "2026-12-18 06:59:48",
+        "direction_code": "w2_to_w1",
+        "description": "or יְחִזְקִיָּהוּ; from 3388 and 3050; strengthened of Jah;",
+        "relation_group_id": null
+      },
+      "reason": "H3169의 Strong 참조 H3388가 표제어·설명과 불일치",
+      "decision_ref": "A02"
+    },
+    {
+      "relation_id": 13854,
+      "word_id_1": "a50dee83-2464-4be6-a438-3e41585f88d8",
+      "word_id_2": "d20266e6-122b-4b17-be29-c9d94161e91b",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "strong_reference",
+        "status_code": "unknown",
+        "note": null,
+        "source": "Strong H4165 (H5694 참조)",
+        "created_at": "2026-12-18 06:59:48",
+        "updated_at": "2026-12-18 06:59:48",
+        "direction_code": "w1_to_w2",
+        "description": "from 5694;",
+        "relation_group_id": null
+      },
+      "reason": "H4165의 Strong 참조 H5694가 표제어·설명과 불일치",
+      "decision_ref": "A04"
+    },
+    {
+      "relation_id": 9234,
+      "word_id_1": "08a40452-6d20-44fc-b3a8-1c95554e98c5",
+      "word_id_2": "ff25da13-964c-4ff9-aa9b-074aefb27b48",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "strong_reference",
+        "status_code": "unknown",
+        "note": null,
+        "source": "Strong H4558 (H4457 참조)",
+        "created_at": "2026-12-18 06:59:48",
+        "updated_at": "2026-12-18 06:59:48",
+        "direction_code": "unknown",
+        "description": "the same as 4457; number;",
+        "relation_group_id": null
+      },
+      "reason": "H4558의 Strong 참조 H4457가 표제어·설명과 불일치",
+      "decision_ref": "A06"
+    },
+    {
+      "relation_id": 10160,
+      "word_id_1": "1c4f4e20-06f7-47b2-a535-6ea10eda0284",
+      "word_id_2": "cb60f4ef-43c1-4748-8836-973dcfe785fa",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "strong_reference",
+        "status_code": "unknown",
+        "note": null,
+        "source": "Strong H4559 (H4437 참조)",
+        "created_at": "2026-12-18 06:59:48",
+        "updated_at": "2026-12-18 06:59:48",
+        "direction_code": "w2_to_w1",
+        "description": "feminine of 4437; enumeration;",
+        "relation_group_id": null
+      },
+      "reason": "H4559의 Strong 참조 H4437가 표제어·설명과 불일치",
+      "decision_ref": "A07"
+    },
+    {
+      "relation_id": 10161,
+      "word_id_1": "1c4f4e20-06f7-47b2-a535-6ea10eda0284",
+      "word_id_2": "fec9101c-11d5-48a1-a251-817326152a72",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "strong_reference",
+        "status_code": "unknown",
+        "note": null,
+        "source": "Strong H4559 (H4458 참조)",
+        "created_at": "2026-12-18 06:59:48",
+        "updated_at": "2026-12-18 06:59:48",
+        "direction_code": "unknown",
+        "description": "Mispereth. Compare 4458.",
+        "relation_group_id": null
+      },
+      "reason": "H4559의 Strong 참조 H4458가 표제어·설명과 불일치",
+      "decision_ref": "A08"
+    },
+    {
+      "relation_id": 10217,
+      "word_id_1": "1dee2430-1242-4e09-9f08-89df25fa7b8a",
+      "word_id_2": "8a32f342-c600-4527-bd64-cbc27fa9fe82",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "strong_reference",
+        "status_code": "unknown",
+        "note": null,
+        "source": "Strong H8052 (H8074 참조)",
+        "created_at": "2026-12-18 06:59:48",
+        "updated_at": "2026-12-18 06:59:48",
+        "direction_code": "w1_to_w2",
+        "description": "feminine passive participle of 8074;",
+        "relation_group_id": null
+      },
+      "reason": "H8052의 Strong 참조 H8074가 표제어·설명과 불일치",
+      "decision_ref": "A16"
+    },
+    {
+      "relation_id": 10216,
+      "word_id_1": "1dee2430-1242-4e09-9f08-89df25fa7b8a",
+      "word_id_2": "7bd55998-fe08-4f45-b963-4bf3e4805ea0",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "strong_reference",
+        "status_code": "unknown",
+        "note": null,
+        "source": "Strong H8051 (H8074 참조)",
+        "created_at": "2026-12-18 06:59:48",
+        "updated_at": "2026-12-18 06:59:48",
+        "direction_code": "w1_to_w2",
+        "description": "from 8074; renowned;",
+        "relation_group_id": null
+      },
+      "reason": "H8051의 Strong 참조 H8074가 표제어·설명과 불일치",
+      "decision_ref": "B08"
+    },
+    {
+      "relation_id": 9708,
+      "word_id_1": "12386420-98cb-4c27-b46c-830b99abb154",
+      "word_id_2": "7e3412d2-eb45-46fe-8048-513f28fea6e8",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "strong_reference",
+        "status_code": "unknown",
+        "note": null,
+        "source": "Strong H3551 (H3854 참조)",
+        "created_at": "2026-12-18 06:59:48",
+        "updated_at": "2026-12-18 06:59:48",
+        "direction_code": "unknown",
+        "description": "(Aramaic) from a root corresponding to 3854 in the sense of piercing;",
+        "relation_group_id": null
+      },
+      "reason": "H3551의 Strong 참조 H3854가 표제어·설명과 불일치",
+      "decision_ref": "A03"
+    },
+    {
+      "relation_id": 11042,
+      "word_id_1": "33cfe4cf-9a51-4e72-89df-0d252caad00d",
+      "word_id_2": "cdfb749f-cac1-40fd-99a2-9425fa8ce005",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "strong_reference",
+        "status_code": "unknown",
+        "note": null,
+        "source": "Strong H4295 (H5786 참조)",
+        "created_at": "2026-12-18 06:59:48",
+        "updated_at": "2026-12-18 06:59:48",
+        "direction_code": "w2_to_w1",
+        "description": "from 5786 with directive enclitic appended;",
+        "relation_group_id": null
+      },
+      "reason": "H4295의 Strong 참조 H5786가 표제어·설명과 불일치",
+      "decision_ref": "A05"
+    },
+    {
+      "relation_id": 12779,
+      "word_id_1": "6fb312d9-5782-4da3-98e1-54cff22922d0",
+      "word_id_2": "cdb69789-79f3-4a64-907c-1f8778a0ed42",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "strong_reference",
+        "status_code": "unknown",
+        "note": null,
+        "source": "Strong H6161 (H6048 참조)",
+        "created_at": "2026-12-18 06:59:48",
+        "updated_at": "2026-12-18 06:59:48",
+        "direction_code": "unknown",
+        "description": "feminine passive participle of 6048 in the sense of a bargain or exchange;",
+        "relation_group_id": null
+      },
+      "reason": "H6161의 Strong 참조 H6048가 표제어·설명과 불일치",
+      "decision_ref": "A10"
+    },
+    {
+      "relation_id": 8846,
+      "word_id_1": "0025d384-5b40-45fd-bdea-2144fde4f12c",
+      "word_id_2": "395c9fbf-8449-41c3-8c4d-e85bd449d747",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "strong_reference",
+        "status_code": "unknown",
+        "note": null,
+        "source": "Strong H7790 (H7889 참조)",
+        "created_at": "2026-12-18 06:59:48",
+        "updated_at": "2026-12-18 06:59:48",
+        "direction_code": "w1_to_w2",
+        "description": "from 7889;",
+        "relation_group_id": null
+      },
+      "reason": "H7790의 Strong 참조 H7889가 표제어·설명과 불일치",
+      "decision_ref": "A15"
+    },
+    {
+      "relation_id": 12096,
+      "word_id_1": "53aedc63-e383-4fc6-87a1-96cf4060a471",
+      "word_id_2": "9a119e42-0200-4619-86f7-70b755c56648",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "strong_reference",
+        "status_code": "unknown",
+        "note": null,
+        "source": "Strong H5117 (H3241 참조)",
+        "created_at": "2026-12-18 06:59:48",
+        "updated_at": "2026-12-18 06:59:48",
+        "direction_code": "unknown",
+        "description": "cease, be confederate, lay, let down, (be) quiet, remain, (cause to, be at, give, have, make to) rest, set down. Compare 3241.",
+        "relation_group_id": null
+      },
+      "reason": "H5117의 Strong 참조 H3241가 표제어·설명과 불일치",
+      "decision_ref": "B05"
+    },
+    {
+      "relation_id": 12372,
+      "word_id_1": "5e0e11b8-19b3-4a86-b771-0bf7e2a21217",
+      "word_id_2": "d1b62eb1-88c6-4a24-b4b1-322f68c831d8",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "strong_reference",
+        "status_code": "unknown",
+        "note": null,
+        "source": "Strong H6634 (H6623 참조)",
+        "created_at": "2026-12-18 06:59:48",
+        "updated_at": "2026-12-18 06:59:48",
+        "direction_code": "unknown",
+        "description": "(Aramaic) corresponding to 6623 in the figurative sense of summoning one's wishes;",
+        "relation_group_id": null
+      },
+      "reason": "H6634의 Strong 참조 H6623가 표제어·설명과 불일치",
+      "decision_ref": "B07"
+    }
+  ]
+}
