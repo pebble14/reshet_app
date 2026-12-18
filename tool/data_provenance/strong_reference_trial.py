@@ -242,11 +242,13 @@ def merge(pair, evidence, usable):
                 source="\n".join(sources), description=description)
 
 
-def insert_trial(db, items):
+def insert_trial(db, items, *, check_start=None, check_end=None):
     ids = []
     db.execute("PRAGMA foreign_keys=ON")
     with db:
         db.execute("BEGIN IMMEDIATE")
+        if check_start is not None:
+            check_start()
         current = db.execute("SELECT * FROM RELATION_TYPE WHERE code=?", TYPE[:1]).fetchone()
         if not current:
             db.execute("INSERT INTO RELATION_TYPE VALUES(?,?,?,?,?)", TYPE)
@@ -277,6 +279,8 @@ def insert_trial(db, items):
             raise ValueError("외래키 위반")
         if db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
             raise ValueError("무결성 오류")
+        if check_end is not None:
+            check_end(ids)
     return ids
 
 
