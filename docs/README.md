@@ -24,6 +24,7 @@
 
 ## 어휘 연구와 승인 콘텐츠
 
+- [연구 대기 목록](semantic_research/review_backlog/README.md) — H–H 기존 참조 28쌍과 G–H 미반영 후보 72쌍의 검토 순서와 근거를 안내한다.
 - [한국어 어휘 표기 정책](semantic_research/korean_lexical_notation_policy.md) — meaning·비고·고유명사·음역의 필드별 기준과 승인안 검토 항목의 active authority다.
 - [Semantic 결정 기록과 색인](semantic_decisions/README.md) — 결정 기록의 작성·재사용·변경 기준과 사용자가 무엇을 왜 선택했는지 안내한다.
 - [승인 콘텐츠 batch applicator](database/APPROVED_CONTENT_BATCH_APPLICATOR.md) — 승인 payload의 입력·dry-run·적용·복구 계약이며 semantic 판단을 대신하지 않는다.

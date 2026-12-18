@@ -1,0 +1,22 @@
+# Strong 참조 연구 대기 목록
+
+| 목록 | 검토 범위 | DB 상태 |
+|---|---|---|
+| [H–H 28쌍](hh_strong_reference_review.md) | 번호 의심 24쌍과 세부 번호 확인 4쌍 | 기존 임시 관계 검토 |
+| [G–H 72쌍](gh_strong_reference_review.md) | 헬라어 표제어 60개가 참조한 H 번호 | 일괄 반영 보류 |
+
+두 목록은 2026-12-18 배치 `20261218-065332Z_HH_5676`에서 선별한 연구 과제다. H는 히브리어·아람어 사전, G는 헬라어 사전 번호다. 번호와 검토 사유만으로 의미나 관계를 승인하지 않는다.
+
+## 연구용 기기에서 이어가기
+
+1. 최신 `main`을 받은 뒤 각 표의 항목 번호와 Strong 번호로 검토 대상을 정한다. Git으로 공유되는 것은 문서이며 작업 DB와 상세 연구 자료는 별도로 관리한다.
+2. 현재 DB의 관계와 [기존 승인 결정](../../semantic_decisions/README.md)을 먼저 확인한다. 앱의 [Strong 원자료](../../architecture/strong_source_reader.md)에서 해당 참조가 놓인 문장을 읽는다. 앱 없이도 아래 XML에서 항목을 찾을 수 있다.
+3. 원문·독립 근거·반대 근거·미해결 사항을 구분한다. 정식 관계 채택, Strong 임시 참조 유지 또는 추가, 기존 관계로 충분, 제외, 보류 중 해당하는 의견을 제안한다. 단어의 의미 변경은 별도로 판단한다.
+4. 세부 연구와 사용자 판단은 외부 연구 보고서에 항목 번호와 함께 남긴다. 목록 검토만으로 연구 진도나 DB를 변경하지 않는다. 승인 후 실제 반영한 결정은 기존 결정 기록 절차를 따른다.
+
+## 원자료
+
+- [Open Scriptures Hebrew Bible Project · HebrewStrong.xml](https://github.com/openscriptures/HebrewLexicon/blob/21c9add13bc727d3a951361778e97e3ff7afd1ce/HebrewStrong.xml) · CC BY 4.0
+- [morphgnt · strongsgreek.xml 1.9](https://github.com/morphgnt/strongs-dictionary-xml/blob/dd6758b82f46b620804a8ea677d715844679eea1/strongsgreek.xml) · CC0 1.0
+
+고정 XML에서 표제어와 참조 번호를 추려 번호를 네 자리로 정리했다. 한국어 검토 사유와 분류는 Reshet의 예비 의견이다. [출처와 이용 조건](../../legal/data_attributions.md) 및 [임시 관계 설계](../../architecture/strong_reference_relation_design.md)를 함께 참조한다.
