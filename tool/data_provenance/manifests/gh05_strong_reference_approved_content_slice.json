@@ -1,0 +1,44 @@
+{
+ "format_version": 6,
+ "batch_id": "RESHET-EC-GH05-APPROVED-CONTENT-SLICE",
+ "provenance": {
+  "document_id": "data/backups/approved_content_batch/gh05_20261219/00_user_approval.json",
+  "document_sha256": "a61f7087623fd45ac440e36ffe68d9a9f795e8d111250c4f3b5e8839d5f80057"
+ },
+ "target": {
+  "expected_work_sha256": "da2b1729f397013bb47bf87888c3b486766227f2b35f5f32ea181e108007120c",
+  "expected_user_version": 0
+ },
+ "meaning_replacements": [],
+ "word_note_replacements": [],
+ "supersedes": [],
+ "meaning_approvals": [],
+ "relation_creates": [
+  {
+   "word_id_1": "198206aa-654c-4d81-8abe-c439eb7d0d3c",
+   "word_id_2": "4295e7ec-52fe-4cd1-813b-0ba5f2614a6e",
+   "category_code": "etymological",
+   "relation_type": "borrowed_from",
+   "status_code": "asserted",
+   "direction_code": "w1_to_w2",
+   "source": "Strong H1100·G0955 / OSHB 삼상 2:12·삿 20:13 / LXX 삿 20:13 A / 1QM I 1 / TAGNT 고후 6:15 / NET 고후 6:15 각주.",
+   "note": "히브리어에서 무가치함이나 악함을 나타내던 말이 후대 유대 문헌에서는 악한 세력을 가리키는 이름으로도 쓰인다. 고후 6:15에는 벨리아르 형태로 나온다. 구약의 모든 용례가 이 존재를 뜻하지는 않는다.",
+   "description": null,
+   "relation_group_id": null
+  },
+  {
+   "word_id_1": "9fec9a44-f131-4df6-81fc-e8476b360c21",
+   "word_id_2": "cb830439-2bc1-47f7-adb5-db1eadd53e77",
+   "category_code": "etymological",
+   "relation_type": "borrowed_from",
+   "status_code": "asserted",
+   "direction_code": "w2_to_w1",
+   "source": "Strong H7141·G2879 / OSHB·LXX 창 36:5·민 16:1·26:9~11 / TAGNT 유 1:11.",
+   "note": "유 1:11은 민수기 16장에서 모세에게 맞선 고라의 이름을 그리스어로 이어 쓴다. 창세기 36장의 동명이인이나 시편 표제의 고라 자손을 모두 그 사람과 동일시하지 않는다.",
+   "description": null,
+   "relation_group_id": null
+  }
+ ],
+ "relation_replacements": [],
+ "relation_deletions": []
+}
