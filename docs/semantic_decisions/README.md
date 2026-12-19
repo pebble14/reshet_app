@@ -40,6 +40,7 @@
 
 | 결정 단위 | 대상 | 상태 | 복원 수준 | 결정/최초 적용일 | 기록 |
 |---|---|---|---|---|---|
+| H–H Strong 세부 번호 4쌍 | 관계 비고 1건·파생 전환 및 비고 1건·관계 판정 보류 2쌍 | active | 높음 | 2026-12-19 | [결정 기록](hh04_strong_subnumber_approved_content_slice.md) |
 | H–H Strong 참조 24쌍 | 관계 19건 삭제·13건 생성·1건 교체 | active | 높음 | 2026-12-18 | [결정 기록](hh24_strong_reference_approved_content_slice.md) |
 | H0588·H0590·H0596·H0597 네 어휘군 | 11개 뜻·비고, 관계 3건 신규·1건 교체 | active | 높음 | 2026-12-14 | [결정 기록](h588_h598_approved_content_slice.md) |
 | 미완료 어휘 17개 마감 | 기존 15개 뜻·비고, 신규 단어 2개, 어휘 보류 8건 해제 | active | 높음 | 2026-12-14 | [결정 기록](lexical_closeout_17_approved_content_slice.md) |

@@ -1,0 +1,70 @@
+{
+  "format_version": 6,
+  "batch_id": "RESHET-EC-HH04-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/hh04_20261219/00_user_approval.json",
+    "document_sha256": "f09c40238b5ee7d123f9d453576abbadd62358918673732eff493f2b75f7fc40"
+  },
+  "target": {
+    "expected_work_sha256": "566a7a71bf95544afb5583b44f74b271bacebf13d93c448cb5e3b28a31a948ee",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [],
+  "word_note_replacements": [],
+  "supersedes": [],
+  "meaning_approvals": [],
+  "relation_creates": [],
+  "relation_replacements": [
+    {
+      "relation_id": 13706,
+      "word_id_1": "9c4a3bc3-5b24-416e-9322-699b5aab0f47",
+      "word_id_2": "9f2dcd31-acfd-42cd-9e6f-3e4823874f5e",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "strong_reference",
+        "status_code": "unknown",
+        "note": null,
+        "source": "Strong H4425 (H4448 참조)",
+        "direction_code": "unknown",
+        "description": "from 4448number 4449, corrected to 4448b (in the sense of cropping (compare 4135));",
+        "relation_group_id": null
+      },
+      "after": {
+        "category_code": "unspecified",
+        "relation_type": "strong_reference",
+        "status_code": "unknown",
+        "note": "H4448b(비비다·긁다 계열)에 한정한 사전 참조. H4448a ‘말하다’에서 이삭이 파생됐다는 뜻이 아니다.",
+        "source": "Strong H4425 (H4448 참조)",
+        "direction_code": "unknown",
+        "description": "from 4448number 4449, corrected to 4448b (in the sense of cropping (compare 4135));",
+        "relation_group_id": null
+      }
+    },
+    {
+      "relation_id": 10150,
+      "word_id_1": "1c4c64f4-c9a0-426d-9005-8b7d76011194",
+      "word_id_2": "22e8edf2-673e-4f56-8d94-33667f064db6",
+      "before": {
+        "category_code": "unspecified",
+        "relation_type": "strong_reference",
+        "status_code": "unknown",
+        "note": null,
+        "source": "Strong H4758 (H7200 참조)",
+        "direction_code": "w1_to_w2",
+        "description": "from 7200a;",
+        "relation_group_id": null
+      },
+      "after": {
+        "category_code": "morphological",
+        "relation_type": "derived",
+        "status_code": "asserted",
+        "note": "‘보다’에서 파생된 명사. 보이는 모습이나 광경, 보는 일, 환상 등을 가리킨다(출 3:3, 레 13:3, 민 8:4, 전 6:9).",
+        "source": "Strong H4758 (H7200 참조)",
+        "direction_code": "w1_to_w2",
+        "description": "from 7200a;",
+        "relation_group_id": null
+      }
+    }
+  ],
+  "relation_deletions": []
+}
