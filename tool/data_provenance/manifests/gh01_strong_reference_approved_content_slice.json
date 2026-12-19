@@ -1,0 +1,32 @@
+{
+  "format_version": 6,
+  "batch_id": "RESHET-EC-GH01-APPROVED-CONTENT-SLICE",
+  "provenance": {
+    "document_id": "data/backups/approved_content_batch/gh01_20261219/00_user_approval.json",
+    "document_sha256": "e5035fcbdd814ad994716f863d16a7b528fa7dc7a80ae74b67d7de25cf99840c"
+  },
+  "target": {
+    "expected_work_sha256": "3c46f93be861daa42600093f3057fad5cf5439e24f0b18e65f83bbb3cfb07cf0",
+    "expected_user_version": 0
+  },
+  "meaning_replacements": [],
+  "word_note_replacements": [],
+  "supersedes": [],
+  "meaning_approvals": [],
+  "relation_creates": [
+    {
+      "word_id_1": "5d90c7db-9527-4d04-bd1c-c64b4b5f139b",
+      "word_id_2": "75df046e-cf02-4302-8593-3a3052857145",
+      "category_code": "morphological",
+      "relation_type": "compound",
+      "status_code": "inferred",
+      "direction_code": "w1_to_w2",
+      "source": "Strong G0923의 H1247 참조, 행 1:23·15:22, Encyclopedia of the Bible ‘Joseph Barsabbas’",
+      "note": "바사바의 앞부분을 아람어 ‘아들’로 보는 분석이다. 뒷부분의 뜻과 두 사람의 혈연관계는 확정하지 않는다.",
+      "description": null,
+      "relation_group_id": null
+    }
+  ],
+  "relation_replacements": [],
+  "relation_deletions": []
+}
