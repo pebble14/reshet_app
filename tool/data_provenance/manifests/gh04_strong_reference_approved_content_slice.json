@@ -1,0 +1,32 @@
+{
+ "format_version": 6,
+ "batch_id": "RESHET-EC-GH04-APPROVED-CONTENT-SLICE",
+ "provenance": {
+  "document_id": "data/backups/approved_content_batch/gh04_20261219/00_user_approval.json",
+  "document_sha256": "8f8442a9d5bdd4968dd968828280c4f212018bc86489f8c9fe6243857f19eb78"
+ },
+ "target": {
+  "expected_work_sha256": "38e243f040bab557d9082b61d61db777ee222ee9441988ed8cb0eba07c549bef",
+  "expected_user_version": 0
+ },
+ "meaning_replacements": [],
+ "word_note_replacements": [],
+ "supersedes": [],
+ "meaning_approvals": [],
+ "relation_creates": [
+  {
+   "word_id_1": "274c588d-5f75-40fb-bdee-c4af17083abe",
+   "word_id_2": "ff5ce6fc-30f7-4276-8e37-da154dbdc34e",
+   "category_code": "etymological",
+   "relation_type": "borrowed_from",
+   "status_code": "asserted",
+   "direction_code": "w2_to_w1",
+   "source": "Strong H5467·G4670 / OSHB 창 19:24·사 1:9 / LXX 창 19:24·사 1:9 / TAGNT 눅 17:29·롬 9:29·계 11:8.",
+   "note": "히브리어 성경의 소돔이라는 지명이 그리스어 성경에 이어진 형태다. 사 1:9의 그리스어 번역과 롬 9:29의 인용에서 같은 이름을 확인할 수 있다. 계 11:8에서는 다른 도시를 비유적으로 부른다.",
+   "description": null,
+   "relation_group_id": null
+  }
+ ],
+ "relation_replacements": [],
+ "relation_deletions": []
+}

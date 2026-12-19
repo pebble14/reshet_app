@@ -40,6 +40,7 @@
 
 | 결정 단위 | 대상 | 상태 | 복원 수준 | 결정/최초 적용일 | 기록 |
 |---|---|---|---|---|---|
+| G–H Strong 참조 4차 10쌍 | 소돔 지명 전승 1건 추가·기존 유지 및 제외 5쌍·관계 보류 4쌍 | active | 높음 | 2026-12-19 | [결정 기록](gh04_strong_reference_approved_content_slice.md) |
 | G–H Strong 참조 3차 11쌍 | 기존 유지·제외 7쌍, 관계 보류 3쌍, GH49 기존 경로 유지. DB 변경 없음 | active | 높음 | 2026-12-19 | [결정 기록](gh03_strong_reference_decisions.md) |
 | G–H Strong 참조 2차 11쌍 및 GH20 정정 | 합성 가설 2건 추가·상태 1건 정정·비생성 7쌍·관계 보류 2쌍 | active | 높음 | 2026-12-19 | [결정 기록](gh02_strong_reference_approved_content_slice.md) |
 | G–H Strong 참조 1차 11쌍 | 추정 합성 1건 추가·기존 유지 및 제외 7쌍·관계 판정 보류 3쌍 | partially_superseded | 높음 | 2026-12-19 | [결정 기록](gh01_strong_reference_approved_content_slice.md) |
