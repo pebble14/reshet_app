@@ -1,6 +1,7 @@
 # G–H Strong 참조 1차 11쌍 결정
 
-- 상태 active · 동시 작성 · 판단 근거 복원 수준 높음 · 2026-12-19
+- [2차 정정](gh02_strong_reference_approved_content_slice.md) · GH20 관계 14525의 상태만 inferred에서 hypothesized(가설)로 변경했다. 아래는 최초 승인 당시 기록이며 나머지 결정은 유효하다.
+- 상태 partially_superseded · 동시 작성 · 판단 근거 복원 수준 높음 · 2026-12-19
 - [승인 manifest](../../tool/data_provenance/manifests/gh01_strong_reference_approved_content_slice.json) · [연구 당시 목록](../semantic_research/review_backlog/gh_strong_reference_review.md)
 - 외부 통합 보고서 `GH_01_11_20261219_3c46f93b` R1 · 이력 그룹 `1797646104122689`
 

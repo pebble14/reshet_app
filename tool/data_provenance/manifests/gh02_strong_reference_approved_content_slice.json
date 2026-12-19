@@ -1,0 +1,70 @@
+{
+ "format_version": 6,
+ "batch_id": "RESHET-EC-GH02-APPROVED-CONTENT-SLICE",
+ "provenance": {
+  "document_id": "data/backups/approved_content_batch/gh02_20261219/00_user_approval.json",
+  "document_sha256": "c1c33923e005b2f05dedf84afbdf6890f6bb0d4657e9ddacd800ff4f18771cb2"
+ },
+ "target": {
+  "expected_work_sha256": "5b4f66553dfb06d70dffe395eb4d5bc61272346478545e20323a614f399d1aaf",
+  "expected_user_version": 0
+ },
+ "meaning_replacements": [],
+ "word_note_replacements": [],
+ "supersedes": [],
+ "meaning_approvals": [],
+ "relation_creates": [
+  {
+   "word_id_1": "2f233f02-b85a-459b-a4bc-4d1e36299579",
+   "word_id_2": "47ad654e-9afe-4546-a99f-20d382bf8fc7",
+   "category_code": "morphological",
+   "relation_type": "compound",
+   "status_code": "hypothesized",
+   "direction_code": "w1_to_w2",
+   "source": "Strong G0717의 H2022 참조, 계 16:16, NABRE 계 16:16 주석, CDAMM Armageddon",
+   "note": "아마겟돈의 앞부분을 히브리어 ‘산’으로 보는 가설이다. 특정 산의 위치를 확정하지 않는다.",
+   "description": null,
+   "relation_group_id": null
+  },
+  {
+   "word_id_1": "1e210b65-c3cb-4607-8013-f0323d976876",
+   "word_id_2": "47ad654e-9afe-4546-a99f-20d382bf8fc7",
+   "category_code": "morphological",
+   "relation_type": "compound",
+   "status_code": "hypothesized",
+   "direction_code": "w1_to_w2",
+   "source": "Strong G0717의 H4023 참조, 계 16:16, 슥 12:11, 삿 5:19, 대하 35:22",
+   "note": "아마겟돈의 뒷부분을 므깃도와 연결하는 가설이다. 슥 12:11에는 끝소리가 다른 ‘므깃돈’ 형태가 나온다.",
+   "description": null,
+   "relation_group_id": null
+  }
+ ],
+ "relation_replacements": [
+  {
+   "relation_id": 14525,
+   "word_id_1": "5d90c7db-9527-4d04-bd1c-c64b4b5f139b",
+   "word_id_2": "75df046e-cf02-4302-8593-3a3052857145",
+   "before": {
+    "category_code": "morphological",
+    "relation_type": "compound",
+    "status_code": "inferred",
+    "direction_code": "w1_to_w2",
+    "source": "Strong G0923의 H1247 참조, 행 1:23·15:22, Encyclopedia of the Bible ‘Joseph Barsabbas’",
+    "note": "바사바의 앞부분을 아람어 ‘아들’로 보는 분석이다. 뒷부분의 뜻과 두 사람의 혈연관계는 확정하지 않는다.",
+    "description": null,
+    "relation_group_id": null
+   },
+   "after": {
+    "category_code": "morphological",
+    "relation_type": "compound",
+    "status_code": "hypothesized",
+    "direction_code": "w1_to_w2",
+    "source": "Strong G0923의 H1247 참조, 행 1:23·15:22, Encyclopedia of the Bible ‘Joseph Barsabbas’",
+    "note": "바사바의 앞부분을 아람어 ‘아들’로 보는 분석이다. 뒷부분의 뜻과 두 사람의 혈연관계는 확정하지 않는다.",
+    "description": null,
+    "relation_group_id": null
+   }
+  }
+ ],
+ "relation_deletions": []
+}

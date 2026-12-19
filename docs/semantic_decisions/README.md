@@ -40,7 +40,8 @@
 
 | 결정 단위 | 대상 | 상태 | 복원 수준 | 결정/최초 적용일 | 기록 |
 |---|---|---|---|---|---|
-| G–H Strong 참조 1차 11쌍 | 추정 합성 1건 추가·기존 유지 및 제외 7쌍·관계 판정 보류 3쌍 | active | 높음 | 2026-12-19 | [결정 기록](gh01_strong_reference_approved_content_slice.md) |
+| G–H Strong 참조 2차 11쌍 및 GH20 정정 | 합성 가설 2건 추가·상태 1건 정정·비생성 7쌍·관계 보류 2쌍 | active | 높음 | 2026-12-19 | [결정 기록](gh02_strong_reference_approved_content_slice.md) |
+| G–H Strong 참조 1차 11쌍 | 추정 합성 1건 추가·기존 유지 및 제외 7쌍·관계 판정 보류 3쌍 | partially_superseded | 높음 | 2026-12-19 | [결정 기록](gh01_strong_reference_approved_content_slice.md) |
 | H–H Strong 세부 번호 4쌍 | 관계 비고 1건·파생 전환 및 비고 1건·관계 판정 보류 2쌍 | active | 높음 | 2026-12-19 | [결정 기록](hh04_strong_subnumber_approved_content_slice.md) |
 | H–H Strong 참조 24쌍 | 관계 19건 삭제·13건 생성·1건 교체 | active | 높음 | 2026-12-18 | [결정 기록](hh24_strong_reference_approved_content_slice.md) |
 | H0588·H0590·H0596·H0597 네 어휘군 | 11개 뜻·비고, 관계 3건 신규·1건 교체 | active | 높음 | 2026-12-14 | [결정 기록](h588_h598_approved_content_slice.md) |
