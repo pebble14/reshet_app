@@ -1,0 +1,32 @@
+{
+ "format_version": 6,
+ "batch_id": "RESHET-EC-GH08-APPROVED-CONTENT-SLICE",
+ "provenance": {
+  "document_id": "data/backups/approved_content_batch/gh08_20261220/00_user_approval.json",
+  "document_sha256": "b15f44ac83cc9f732d44d46200bd9e49bc165411f6391a3e393b16151053e24f"
+ },
+ "target": {
+  "expected_work_sha256": "a700f46398c3816f46a2329fbbb64a3207380aa65e668c916778551119c4b4ee",
+  "expected_user_version": 0
+ },
+ "meaning_replacements": [],
+ "word_note_replacements": [],
+ "supersedes": [],
+ "meaning_approvals": [],
+ "relation_creates": [
+  {
+   "word_id_1": "0417eab5-1f42-4a53-8a6f-5e16b05684de",
+   "word_id_2": "62946974-ba7a-4e74-bc9d-77eeb03cf914",
+   "category_code": "etymological",
+   "relation_type": "root_shared",
+   "status_code": "hypothesized",
+   "direction_code": "undirected",
+   "source": "Strong G0137·H5869 / Thayer Αἰνών / TAGNT 요 3:23 / OSHB 창 16:7·출 15:27",
+   "note": "애논이라는 이름과 ‘샘’을 뜻하는 말이 같은 뿌리에서 나왔다는 가설이다. 요 3:23은 물이 많았다고 설명한다. 지명의 원형과 전달 경로는 확정되지 않았다.",
+   "description": null,
+   "relation_group_id": null
+  }
+ ],
+ "relation_replacements": [],
+ "relation_deletions": []
+}
