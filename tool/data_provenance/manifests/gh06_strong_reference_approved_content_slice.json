@@ -1,0 +1,44 @@
+{
+ "format_version": 6,
+ "batch_id": "RESHET-EC-GH06-APPROVED-CONTENT-SLICE",
+ "provenance": {
+  "document_id": "data/backups/approved_content_batch/gh06_20261220/00_user_approval.json",
+  "document_sha256": "20a50cdf0a9e993bca7fdb8bca63271e62496488eecb8507c5adad471410d7d4"
+ },
+ "target": {
+  "expected_work_sha256": "4da082d339dc75b6be92d32a5aa898ccf6f2e260126a1219bd5964dd8d96c52a",
+  "expected_user_version": 0
+ },
+ "meaning_replacements": [],
+ "word_note_replacements": [],
+ "supersedes": [],
+ "meaning_approvals": [],
+ "relation_creates": [
+  {
+   "word_id_1": "14b19365-c6ad-4aab-8ca1-ec21e0eb7cdf",
+   "word_id_2": "b72dbf79-d349-4b55-ae83-35878ea75122",
+   "category_code": "translation",
+   "relation_type": "literal_translation",
+   "status_code": "asserted",
+   "direction_code": "w1_to_w2",
+   "source": "OSHB·LXXStp 창 1:24~26·겔 38:20 / 시 104:25(그리스어 103:25) / TAGNT 약 3:7 / Strong G2062·H7431",
+   "note": "그리스어 구약은 창 1:24~26과 겔 38:20에서 땅 위를 기어 다니는 생물을 가리키는 히브리어를 이 그리스어로 옮긴다. 이 번역 대응이 두 단어의 어원이나 모든 문맥에서의 의미 범위까지 같다는 뜻은 아니다.",
+   "description": null,
+   "relation_group_id": null
+  },
+  {
+   "word_id_1": "32273ce4-3371-47d6-b809-ac3bdf334477",
+   "word_id_2": "c77fcc69-23e6-43c1-b5c2-f811f62c3d66",
+   "category_code": "translation",
+   "relation_type": "literal_translation",
+   "status_code": "asserted",
+   "direction_code": "w1_to_w2",
+   "source": "OSHB·LXXStp 출 12:11·21·레 23:5·대하 30:15·35:1 / TAGNT 막 14:12·요 11:55·고전 5:7 / Strong H6453·G3957",
+   "note": "그리스어 구약은 출 12:21에서 잡는 유월절 제물과 레 23:5의 절기 이름을 모두 파스카로 옮긴다. 역대하 30장과 35장에는 다른 표기도 나온다. 이 관계는 해당 본문의 번역 대응을 나타내며 이름이 전해진 경로는 확정하지 않는다.",
+   "description": null,
+   "relation_group_id": null
+  }
+ ],
+ "relation_replacements": [],
+ "relation_deletions": []
+}
