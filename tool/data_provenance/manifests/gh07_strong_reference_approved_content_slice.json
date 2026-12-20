@@ -1,0 +1,32 @@
+{
+ "format_version": 6,
+ "batch_id": "RESHET-EC-GH07-APPROVED-CONTENT-SLICE",
+ "provenance": {
+  "document_id": "data/backups/approved_content_batch/gh07_20261220/00_user_approval.json",
+  "document_sha256": "1a165cef080610027ffc590c56030c993ec222a4dddb78537c0f2d1793d0482f"
+ },
+ "target": {
+  "expected_work_sha256": "561f1d12509e6b00fb476eb98125771cd2d833533329fa65223b094b5f5967cc",
+  "expected_user_version": 0
+ },
+ "meaning_replacements": [],
+ "word_note_replacements": [],
+ "supersedes": [],
+ "meaning_approvals": [],
+ "relation_creates": [
+  {
+   "word_id_1": "71ec97af-664c-4dae-8665-01bbd1c13e4a",
+   "word_id_2": "eedc71a6-85dd-46d8-a8ee-f289286081f4",
+   "category_code": "translation",
+   "relation_type": "literal_translation",
+   "status_code": "asserted",
+   "direction_code": "w2_to_w1",
+   "source": "OSHB·LXXStp 창 9:21·14:18·27:28·레 10:9·욥 32:19 / TAGNT 요 2:3·눅 10:34 / Strong H3196·G3631",
+   "note": "그리스어 구약은 창 9:21과 14:18, 레 10:9에서 포도주를 이 그리스어 단어로 옮긴다. 욥 32:19의 비유에는 다른 단어가 쓰인다. 이 관계는 해당 본문의 번역 대응을 나타내며 두 단어의 기원이나 차용 방향을 확정하지 않는다.",
+   "description": null,
+   "relation_group_id": null
+  }
+ ],
+ "relation_replacements": [],
+ "relation_deletions": []
+}

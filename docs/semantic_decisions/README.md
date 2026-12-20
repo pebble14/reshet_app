@@ -40,6 +40,7 @@
 
 | 결정 단위 | 대상 | 상태 | 복원 수준 | 결정/최초 적용일 | 기록 |
 |---|---|---|---|---|---|
+| G–H Strong 참조 7차 3쌍 | 포도주 번역 관계 1건 추가·사랑하다와 랍비 기존 유지 2쌍 | active | 높음 | 2026-12-20 | [결정 기록](gh07_strong_reference_approved_content_slice.md) |
 | G–H Strong 참조 6차 7쌍 | 기는 생물·유월절 번역 관계 2건 추가·직접 제외 및 기존 유지 4쌍·관계 보류 1쌍 | active | 높음 | 2026-12-20 | [결정 기록](gh06_strong_reference_approved_content_slice.md) |
 | G–H Strong 참조 5차 8쌍 | 벨리알·고라 이름 전승 2건 추가·기존 유지 및 제외 5쌍·관계 보류 1쌍 | active | 높음 | 2026-12-19 | [결정 기록](gh05_strong_reference_approved_content_slice.md) |
 | G–H Strong 참조 4차 10쌍 | 소돔 지명 전승 1건 추가·기존 유지 및 제외 5쌍·관계 보류 4쌍 | active | 높음 | 2026-12-19 | [결정 기록](gh04_strong_reference_approved_content_slice.md) |
