@@ -40,6 +40,7 @@
 
 | 결정 단위 | 대상 | 상태 | 복원 수준 | 결정/최초 적용일 | 기록 |
 |---|---|---|---|---|---|
+| H2416 생명과 생물 | R2 의미 5개·비고 반영, 관계 4건 유지·번호 재배정 유보 | active | 높음 | 2026-12-21 | [결정 기록](h2416_cluster_approved_content_slice.md) |
 | G–H Strong 참조 9차 4쌍 | 문맥 한정 번역 4건 추가·최초 100쌍 검토 완료 | active | 높음 | 2026-12-21 | [결정 기록](gh09_strong_reference_approved_content_slice.md) |
 | G–H Strong 참조 8차 7쌍 | 애논 공통 어근 가설 1건 추가·기존 관계 유지 6쌍 | active | 높음 | 2026-12-20 | [결정 기록](gh08_strong_reference_approved_content_slice.md) |
 | G–H Strong 참조 7차 3쌍 | 포도주 번역 관계 1건 추가·사랑하다와 랍비 기존 유지 2쌍 | active | 높음 | 2026-12-20 | [결정 기록](gh07_strong_reference_approved_content_slice.md) |

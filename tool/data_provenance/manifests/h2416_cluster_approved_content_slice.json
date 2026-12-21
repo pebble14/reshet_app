@@ -1,0 +1,57 @@
+{
+ "format_version": 6,
+ "batch_id": "RESHET-EC-H2416-CLUSTER-APPROVED-CONTENT-SLICE",
+ "provenance": {
+  "document_id": "data/backups/approved_content_batch/h2416_20261221/00_user_approval.json",
+  "document_sha256": "da92facf3027f2cf84bf76879a8459d60862cb00a5efeb40a2f6408efdf1a878"
+ },
+ "target": {
+  "expected_work_sha256": "93cc581e0f7fe883f0407b76b7bd3892fef1aa139bf6a69b30f3950667800424",
+  "expected_user_version": 0
+ },
+ "meaning_replacements": [
+  {
+   "word_id": "fa133853-df0f-4b4a-ae7f-0ca95588a702",
+   "before": [
+    {
+     "seq": 1,
+     "meaning": "살아있는, 생존하여 있는"
+    }
+   ],
+   "after": [
+    {
+     "seq": 1,
+     "meaning": "살아 있는"
+    },
+    {
+     "seq": 2,
+     "meaning": "생명(生命)"
+    },
+    {
+     "seq": 3,
+     "meaning": "생물(生物)"
+    },
+    {
+     "seq": 4,
+     "meaning": "짐승"
+    },
+    {
+     "seq": 5,
+     "meaning": "무리"
+    }
+   ]
+  }
+ ],
+ "word_note_replacements": [
+  {
+   "word_id": "fa133853-df0f-4b4a-ae7f-0ca95588a702",
+   "before": null,
+   "after": "‘살아 있는’은 명사처럼 쓰여 산 자를 가리키기도 한다. 물에 쓰이면 솟거나 흐르는 물을, 살에 쓰이면 생살이나 익히지 않은 고기를 가리킨다. 생명은 목숨과 살아가는 과정 및 기간인 삶을 아우른다. 생물은 바다 생물과 에스겔이 환상에서 본 존재에도 쓰인다. 짐승은 가축과 구별되는 들짐승을 가리키기도 한다. 무리는 부대나 공동체를 가리킬 수 있다. 삼상 18:18은 ‘내 삶’과 ‘내 친족’으로 풀이가 갈린다."
+  }
+ ],
+ "supersedes": [],
+ "meaning_approvals": [],
+ "relation_creates": [],
+ "relation_replacements": [],
+ "relation_deletions": []
+}
