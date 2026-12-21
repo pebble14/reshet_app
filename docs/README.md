@@ -40,6 +40,7 @@
 
 ## 차기 설계·참고 문서
 
+- [독립 성경 어휘 연구 및 번역 환경 구축 요구사항](architecture/independent_research_and_translation_plan.md) — OMEN 인수인계, 직접 승인, 비잔틴 본문과 판본별 장절 대응, 오프라인 연구·번역의 단계별 완료 기준을 정한다.
 - [Strong 원자료 기반 임시 관계 보강 설계](architecture/strong_reference_relation_design.md) — 2단계 후보 선정, 방향 판별, 모의 집계와 구현·검증 체크리스트를 담는다.
 - [Reshet 단어 언어 체계 개편 설계](architecture/word_language_design.md) — IANA 언어 목록, 단어 DB의 언어 식별, ID 및 그래프 색상에 대한 구현 전 설계다.
 - [Architecture Overview](architecture/ARCHITECTURE.md) — high-level architecture와 historical/current 맥락을 함께 설명하는 reference다.
