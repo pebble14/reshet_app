@@ -40,6 +40,7 @@
 
 | 결정 단위 | 대상 | 상태 | 복원 수준 | 결정/최초 적용일 | 기록 |
 |---|---|---|---|---|---|
+| GH09-F04 혼·영 번역 | H5315 → G5590, H7307 → G4151 직접 번역에 한정해 5483·5480 교체 | active | 높음 | 2026-12-21 | [결정 기록](gh09_f04_approved_content_slice.md) |
 | GH09-F03 생명 번역 | H2416 → G2222 명사 생명·삶에 한정한 관계 1건 | active | 높음 | 2026-12-21 | [결정 기록](gh09_f03_approved_content_slice.md) |
 | H2416 생명과 생물 | R2 의미 5개·비고 반영, 관계 4건 유지·번호 재배정 유보 | active | 높음 | 2026-12-21 | [결정 기록](h2416_cluster_approved_content_slice.md) |
 | G–H Strong 참조 9차 4쌍 | 문맥 한정 번역 4건 추가·최초 100쌍 검토 완료 | active | 높음 | 2026-12-21 | [결정 기록](gh09_strong_reference_approved_content_slice.md) |

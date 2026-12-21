@@ -1,0 +1,70 @@
+{
+ "format_version": 6,
+ "batch_id": "RESHET-EC-GH09-F04-APPROVED-CONTENT-SLICE",
+ "provenance": {
+  "document_id": "data/backups/approved_content_batch/gh09_f04_20261221/00_user_approval.json",
+  "document_sha256": "932fc452a77ff2fe4e30068c3e941e3d98a7440bfc4eb3c4a1eff031ebbba76b"
+ },
+ "target": {
+  "expected_work_sha256": "56ca070bce4657a04c2cca01997a5e6ec6cd26ad0510dd628f80a56f83207aaf",
+  "expected_user_version": 0
+ },
+ "meaning_replacements": [],
+ "word_note_replacements": [],
+ "supersedes": [],
+ "meaning_approvals": [],
+ "relation_creates": [],
+ "relation_replacements": [
+  {
+   "relation_id": 5483,
+   "word_id_1": "1ac6caf7-2d80-4d83-b09e-024e30cfb83f",
+   "word_id_2": "a83c2535-ae3a-4bd0-b382-870e0fdc02d3",
+   "before": {
+    "category_code": "unspecified",
+    "relation_type": "related",
+    "status_code": "inferred",
+    "direction_code": "unknown",
+    "source": "WORD_TABLE.관련2",
+    "note": null,
+    "description": null,
+    "relation_group_id": null
+   },
+   "after": {
+    "category_code": "translation",
+    "relation_type": "literal_translation",
+    "status_code": "asserted",
+    "direction_code": "w1_to_w2",
+    "source": "OSHB·LXXStp 창 2:7, 14:21, 46:26, 레 17:11, 삼상 1:15, 욥 12:10 / TAGNT 고전 15:45 대조",
+    "note": "살아 있는 존재(창 2:7), 사람 수(창 46:26), 목숨과 생명(레 17:11), 속마음(삼상 1:15)을 가리키는 히브리어 명사를 그리스어 ψυχή로 직접 옮긴 경우에 한정한다. 창 14:21의 사람들은 다른 말로 옮겼다.",
+    "description": null,
+    "relation_group_id": null
+   }
+  },
+  {
+   "relation_id": 5480,
+   "word_id_1": "33e25ed7-bb96-48ad-b90c-2172eb619fb3",
+   "word_id_2": "8953efac-0d86-4690-8179-aa8fe3318047",
+   "before": {
+    "category_code": "unspecified",
+    "relation_type": "related",
+    "status_code": "inferred",
+    "direction_code": "unknown",
+    "source": "WORD_TABLE.관련2",
+    "note": null,
+    "description": null,
+    "relation_group_id": null
+   },
+   "after": {
+    "category_code": "translation",
+    "relation_type": "literal_translation",
+    "status_code": "asserted",
+    "direction_code": "w2_to_w1",
+    "source": "OSHB·LXXStp 창 6:17, 41:8, 출 14:21, 35:21, 욥 12:10, 사 7:2, 42:1 / TAGNT 마 12:18 대조",
+    "note": "바람(사 7:2), 생명의 숨(창 6:17), 사람의 숨이나 영(욥 12:10), 하나님의 영(사 42:1)을 가리키는 히브리어 명사를 그리스어 πνεῦμα로 직접 옮긴 경우에 한정한다. 창 41:8과 출 35:21의 내면을 ψυχή로 옮긴 경우는 별도 관계다.",
+    "description": null,
+    "relation_group_id": null
+   }
+  }
+ ],
+ "relation_deletions": []
+}
