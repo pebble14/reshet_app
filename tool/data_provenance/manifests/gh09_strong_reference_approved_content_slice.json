@@ -1,0 +1,68 @@
+{
+ "format_version": 6,
+ "batch_id": "RESHET-EC-GH09-APPROVED-CONTENT-SLICE",
+ "provenance": {
+  "document_id": "data/backups/approved_content_batch/gh09_20261221/00_user_approval.json",
+  "document_sha256": "b6124ebf3f99d2ec6ba6acd8ff0469408354314161b707df79ea5ba0ede91cc5"
+ },
+ "target": {
+  "expected_work_sha256": "9ae2d9278ccfb1f3d8946b66f1747713e9a44221edd0b5da2e67d32142cace56",
+  "expected_user_version": 0
+ },
+ "meaning_replacements": [],
+ "word_note_replacements": [],
+ "supersedes": [],
+ "meaning_approvals": [],
+ "relation_creates": [
+  {
+   "word_id_1": "ab0831f8-d723-43f0-b061-3c38ff01b441",
+   "word_id_2": "de878d9b-4261-40c5-a60b-eeff1c4fbaf3",
+   "category_code": "translation",
+   "relation_type": "literal_translation",
+   "status_code": "asserted",
+   "direction_code": "w1_to_w2",
+   "source": "OSHB·LXXStp 창 23:5·24:50·35:3, 출 15:21, 신 26:5·27:14 / TAGNT 마 11:25·17:4·26:62 / Strong G0611·H6030",
+   "note": "그리스어 구약에서 대화에 답하거나 정해진 말을 시작하는 문맥에 쓰인 번역이다. 기도에 대한 응답과 노래 등 모든 용례에 적용하지 않는다.",
+   "description": null,
+   "relation_group_id": null
+  },
+  {
+   "word_id_1": "6d9f6f00-6350-43e2-b00b-26631bff57b9",
+   "word_id_2": "c8b60355-b800-4ae1-80e0-dfac47d58e20",
+   "category_code": "translation",
+   "relation_type": "literal_translation",
+   "status_code": "asserted",
+   "direction_code": "w1_to_w2",
+   "source": "OSHB·LXXStp 창 44:1·45:23·50:17, 삼상 15:25·25:28, 레 16:22 / TAGNT 마 9:6, 요 1:29, 요일 3:5 / Strong G0142·H5375",
+   "note": "그리스어 구약에서 짐을 운반하거나 잘못을 용서해 달라고 할 때 이 동사로 옮긴다. 요 1:29의 죄를 짊어짐과 제거함 중 하나를 이 대응만으로 확정하지 않는다.",
+   "description": null,
+   "relation_group_id": null
+  },
+  {
+   "word_id_1": "8953efac-0d86-4690-8179-aa8fe3318047",
+   "word_id_2": "a83c2535-ae3a-4bd0-b382-870e0fdc02d3",
+   "category_code": "translation",
+   "relation_type": "literal_translation",
+   "status_code": "asserted",
+   "direction_code": "w1_to_w2",
+   "source": "OSHB·LXXStp 창 41:8, 출 35:21, 사 7:2, 욥 12:10 / Strong G5590·H7307",
+   "note": "바로의 마음이 흔들리는 장면과 사람들이 기꺼이 나서는 장면에서 내면을 가리키는 말을 이렇게 옮겼다. 바람이나 영을 뜻하는 모든 문맥에 적용하지 않는다.",
+   "description": null,
+   "relation_group_id": null
+  },
+  {
+   "word_id_1": "a83c2535-ae3a-4bd0-b382-870e0fdc02d3",
+   "word_id_2": "fa133853-df0f-4b4a-ae7f-0ca95588a702",
+   "category_code": "translation",
+   "relation_type": "literal_translation",
+   "status_code": "asserted",
+   "direction_code": "w2_to_w1",
+   "source": "OSHB 시 64:2·74:19 / LXXStp 시 63:2·73:19 / 창 2:7, 욥 12:10·38:39 대조 / Strong G5590·H2416",
+   "note": "명사 ‘생명·목숨’ 용례에 한정한다. 시편에서 원수의 위협으로부터 내 생명을 지켜 달라는 요청을 그리스어로 옮긴 사례다. 형용사 ‘살아 있는’의 번역을 뜻하지 않는다.",
+   "description": null,
+   "relation_group_id": null
+  }
+ ],
+ "relation_replacements": [],
+ "relation_deletions": []
+}
