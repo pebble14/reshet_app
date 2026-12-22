@@ -5,6 +5,7 @@ import '../domain/word/word_detail_like_display_item.dart';
 import 'word_detail_clipboard_payload.dart';
 import 'strong_source_section.dart';
 import 'meaning_approval_section.dart';
+import 'relation_approval_section.dart';
 
 String formatWordDisplayStrong(String strong) {
   final trimmed = strong.trim();
@@ -112,6 +113,7 @@ class WordInfoPanel extends StatelessWidget {
               ],
             ),
           ),
+        if (wordId != null && onEdit != null) WordRelationHistory(wordId!),
         if (meanings.isEmpty && wordId != null && onEdit != null)
           MeaningApprovalSection(
             key: ValueKey(wordId),

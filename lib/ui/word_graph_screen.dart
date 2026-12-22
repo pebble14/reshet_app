@@ -1,3 +1,6 @@
+import 'relation_presentation.dart';
+import 'relation_approval_section.dart';
+import '../domain/word/relation_approval.dart';
 import '../domain/word/word_language.dart';
 import 'word_language_picker.dart';
 
@@ -1234,7 +1237,11 @@ class CreateRelationPayload {
   final String? note;
   final String? source;
 
+  final RelationApproval? expected;
+  final bool approve;
   CreateRelationPayload({
+    this.expected,
+    this.approve = false,
     required this.categoryCode,
     required this.relationType,
     required this.statusCode,
@@ -6112,6 +6119,18 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
   }
 
   Future<void> _showSingleEdgeDetailDialog(WordRelationEdgeInfo info) async {
+    RelationApproval? approval;
+    RelationPresentation? names;
+    try {
+      approval = await relationResearch.relation(info.relationId);
+      if (approval != null) {
+        names = await RelationPresentation.korean(_repository);
+      }
+    } catch (e) {
+      if (mounted) await relationMessage(context, e);
+      return;
+    }
+    if (!mounted) return;
     await showDialog(
       context: context,
       builder: (dialogContext) {
@@ -6287,12 +6306,14 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
           }
         }
 
-        Future<void> save(StateSetter setState) async {
+        Future<void> save(StateSetter setState, {bool approve = false}) async {
           if (!hasChanges() || !hasValidSelectedStatus()) return;
 
           setState(() => isSaving = true);
           try {
             await _repository.updateRelation(
+              expected: approval,
+              approve: approve,
               relationId: info.relationId,
               categoryCode: selectedCategoryCode,
               relationType: selectedRelationType,
@@ -6332,11 +6353,19 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
           }
         }
 
-        Future<void> deleteEdge(StateSetter setState) async {
+        Future<void> deleteEdge(StateSetter setState, {String? reason}) async {
           setState(() => isSaving = true);
 
           try {
-            await _repository.deleteRelation(info.relationId);
+            if (approval == null) {
+              await _repository.deleteRelation(info.relationId);
+            } else {
+              await _repository.deleteRelation(
+                info.relationId,
+                expected: approval,
+                deletionReason: reason,
+              );
+            }
             widget.mutationImpactCollector?.recordGraphAffectedWords([
               info.wordId1,
               info.wordId2,
@@ -6451,6 +6480,19 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
                         ),
                       ),
                       const SizedBox(height: 14),
+                      if (!isEditing && approval != null)
+                        RelationApprovalSection(
+                          state: approval!,
+                          names: names!,
+                          onChanged: () async {
+                            final next = await relationResearch.relation(
+                              info.relationId,
+                            );
+                            if (dialogContext.mounted) {
+                              setState(() => approval = next);
+                            }
+                          },
+                        ),
                       // --- 카테고리 ---
                       const Text(
                         '카테고리',
@@ -6774,15 +6816,23 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
                                   '이 관계를 삭제할까요?\n이 작업은 되돌리기 어렵습니다.',
                                 ),
                                 actions: [
+                                  if (approval != null)
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(confirmContext, false),
+                                      child: const Text('삭제 승인 및 기록'),
+                                    ),
                                   TextButton(
                                     onPressed: () =>
-                                        Navigator.pop(confirmContext, false),
+                                        Navigator.pop(confirmContext),
                                     child: const Text('취소'),
                                   ),
                                   TextButton(
                                     onPressed: () =>
                                         Navigator.pop(confirmContext, true),
-                                    child: const Text('삭제'),
+                                    child: Text(
+                                      approval == null ? '삭제' : '일반 삭제',
+                                    ),
                                   ),
                                 ],
                               ),
@@ -6791,11 +6841,33 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
                             if (confirmed == true) {
                               if (!dialogContext.mounted) return;
                               await deleteEdge(setState);
+                            } else if (confirmed == false &&
+                                approval != null &&
+                                dialogContext.mounted) {
+                              final request = await askRelation(
+                                dialogContext,
+                                approval!,
+                                RelationAction.delete,
+                                names!,
+                              );
+                              if (request != null && dialogContext.mounted) {
+                                await deleteEdge(
+                                  setState,
+                                  reason: request.reason,
+                                );
+                              }
                             }
                           },
                     child: const Text('삭제'),
                   ),
 
+                  if (approval != null)
+                    FilledButton(
+                      onPressed: canSave
+                          ? () => save(setState, approve: true)
+                          : null,
+                      child: const Text('저장 후 승인'),
+                    ),
                   ElevatedButton(
                     key: const Key('relation-edit-save-button'),
                     onPressed: canSave ? () => save(setState) : null,
@@ -7107,18 +7179,25 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
           );
 
           if (existing == null) {
-            await _repository.createRelation(
-              wordId1: relationSourceWordId,
-              wordId2: createdWordPayload.wordId,
-              categoryCode: relationPayload.categoryCode,
-              relationType: relationPayload.relationType,
-              statusCode: relationPayload.statusCode,
-              directionCode: relationPayload.directionCode,
-              description: relationPayload.description,
-              relationGroupId: relationPayload.relationGroupId,
-              note: relationPayload.note,
-              source: relationPayload.source,
-            );
+            try {
+              await _repository.createRelation(
+                wordId1: relationSourceWordId,
+                wordId2: createdWordPayload.wordId,
+                expected: relationPayload.expected,
+                approve: relationPayload.approve,
+                categoryCode: relationPayload.categoryCode,
+                relationType: relationPayload.relationType,
+                statusCode: relationPayload.statusCode,
+                directionCode: relationPayload.directionCode,
+                description: relationPayload.description,
+                relationGroupId: relationPayload.relationGroupId,
+                note: relationPayload.note,
+                source: relationPayload.source,
+              );
+            } catch (e) {
+              if (mounted) await relationMessage(context, e);
+              return;
+            }
             widget.mutationImpactCollector?.recordGraphAffectedWords([
               relationSourceWordId,
               createdWordPayload.wordId,
@@ -7279,10 +7358,18 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
       await _repository.getRelationTypes(),
       codeOf: (item) => item.code,
     );
-    final statuses = _sanitizeLookupItemsByCode(
+    final allStatuses = _sanitizeLookupItemsByCode(
       await _repository.getRelationStatuses(),
       codeOf: (item) => item.code,
-    ).where((item) => item.code != 'inferred').toList(growable: false);
+    );
+    final names = RelationPresentation(
+      categories: {for (final c in categories) c.code: c.label},
+      types: {for (final t in types) t.code: t.label},
+      statuses: {for (final s in allStatuses) s.code: s.label},
+    );
+    final statuses = allStatuses
+        .where((item) => item.code != 'inferred')
+        .toList(growable: false);
     if (!mounted) return null;
 
     String? selectedCategoryCode;
@@ -7306,6 +7393,8 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
     final noteController = TextEditingController();
     final sourceController = TextEditingController();
 
+    final research = await relationResearch.hasApprovals();
+    if (!mounted) return null;
     return showDialog<CreateRelationPayload?>(
       context: context,
       builder: (context) {
@@ -7321,6 +7410,81 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
             );
             final selectedStatusDescription =
                 (selectedStatusLookup?.description ?? '').trim();
+            Future<void> submit(RelationAction? action) async {
+              if (selectedStatusLookup == null) return;
+              final payload = RelationValue(
+                a: sourceWordId,
+                b: otherWordId,
+                direction: selectedDirectionCode,
+                type: selectedRelationType,
+                category:
+                    types
+                        .where((t) => t.code == selectedRelationType)
+                        .firstOrNull
+                        ?.categoryCode ??
+                    selectedCategoryCode,
+                status: selectedStatusLookup.code,
+                description: _nullIfBlank(descriptionController.text),
+                group: _nullIfBlank(relationGroupIdController.text),
+                note: _nullIfBlank(noteController.text),
+                source: _nullIfBlank(sourceController.text),
+              );
+              try {
+                final expected = research
+                    ? await relationResearch.candidate(payload)
+                    : null;
+                if (!context.mounted) return;
+                if (research && expected == null) {
+                  throw StateError('승인 자료를 다시 확인하세요.');
+                }
+                if (expected != null && expected.blocked) {
+                  await showRelationHistory(context, expected, names);
+                  if (context.mounted) {
+                    await relationMessage(
+                      context,
+                      '단어 상세의 관계 판단 이력에서 연구를 재개한 후 다시 시도하세요.',
+                    );
+                  }
+                  return;
+                }
+                if (action == RelationAction.hold ||
+                    action == RelationAction.reject) {
+                  final request = await askRelation(
+                    context,
+                    expected!,
+                    action!,
+                    names,
+                  );
+                  if (request == null) return;
+                  await relationResearch.decideRelation(request);
+                  if (context.mounted) {
+                    await relationMessage(context, '관계선을 만들지 않고 판단을 기록했습니다.');
+                  }
+                  if (context.mounted) Navigator.pop(context);
+                  return;
+                }
+                Navigator.pop(
+                  context,
+                  CreateRelationPayload(
+                    expected: expected,
+                    approve: action == RelationAction.approve,
+                    categoryCode: payload.category,
+                    relationType: payload.type,
+                    statusCode: payload.status!,
+                    directionCode: payload.direction,
+                    description: payload.description,
+                    relationGroupId: payload.group,
+                    note: payload.note,
+                    source: payload.source,
+                  ),
+                );
+              } catch (e) {
+                if (context.mounted) await relationMessage(context, e);
+              }
+            }
+
+            final ready =
+                assertedStatusLookup != null && selectedStatusLookup != null;
             return AlertDialog(
               title: Text('관계 추가: $otherWordDisplayLabel'),
               content: SizedBox(
@@ -7494,31 +7658,23 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
                   onPressed: () => Navigator.pop(context),
                   child: const Text('취소'),
                 ),
+                if (research)
+                  for (final action in [
+                    RelationAction.hold,
+                    RelationAction.reject,
+                    RelationAction.approve,
+                  ])
+                    TextButton(
+                      onPressed: ready ? () => submit(action) : null,
+                      child: Text(
+                        action == RelationAction.approve
+                            ? '저장 후 승인'
+                            : action.label,
+                      ),
+                    ),
                 ElevatedButton(
                   key: const Key('relation-add-save-button'),
-                  onPressed:
-                      assertedStatusLookup == null ||
-                          selectedStatusLookup == null
-                      ? null
-                      : () {
-                          Navigator.pop(
-                            context,
-                            CreateRelationPayload(
-                              categoryCode: selectedCategoryCode,
-                              relationType: selectedRelationType,
-                              statusCode: selectedStatusLookup.code,
-                              directionCode: selectedDirectionCode,
-                              description: _nullIfBlank(
-                                descriptionController.text,
-                              ),
-                              relationGroupId: _nullIfBlank(
-                                relationGroupIdController.text,
-                              ),
-                              note: _nullIfBlank(noteController.text),
-                              source: _nullIfBlank(sourceController.text),
-                            ),
-                          );
-                        },
+                  onPressed: ready ? () => submit(null) : null,
                   child: const Text('저장'),
                 ),
               ],
@@ -7624,18 +7780,25 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
     }
 
     // 4) INSERT
-    await _repository.createRelation(
-      wordId1: relationSourceWordId,
-      wordId2: other.wordId,
-      categoryCode: payload.categoryCode,
-      relationType: payload.relationType,
-      statusCode: payload.statusCode,
-      directionCode: payload.directionCode,
-      description: payload.description,
-      relationGroupId: payload.relationGroupId,
-      note: payload.note,
-      source: payload.source,
-    );
+    try {
+      await _repository.createRelation(
+        wordId1: relationSourceWordId,
+        wordId2: other.wordId,
+        expected: payload.expected,
+        approve: payload.approve,
+        categoryCode: payload.categoryCode,
+        relationType: payload.relationType,
+        statusCode: payload.statusCode,
+        directionCode: payload.directionCode,
+        description: payload.description,
+        relationGroupId: payload.relationGroupId,
+        note: payload.note,
+        source: payload.source,
+      );
+    } catch (e) {
+      if (mounted) await relationMessage(context, e);
+      return;
+    }
     widget.mutationImpactCollector?.recordGraphAffectedWords([
       relationSourceWordId,
       other.wordId,

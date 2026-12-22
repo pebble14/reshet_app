@@ -4,7 +4,7 @@
 >
 > [단계별 진행표](../architecture/independent_research_and_translation_progress.md) · [요구사항](../architecture/independent_research_and_translation_plan.md) · [현행 앱 스키마](SCHEMA.md) · [이전용 SQL](../../tool/data_provenance/research_approval_schema.sql)
 
-**적용 범위** — 2026년 12월 21일 연구용 기기에서 전달한 DB로 새 시험 사본을 만드는 절차다. 2-4 앱은 이 사본의 복사본에서 의미 승인과 실행 취소를 지원한다. 자동 스키마 이전은 수행하지 않는다. 연구용 기기 전환 시에는 그 시점의 최신 원본으로 다시 검증한다. 이 시험본을 원본이나 seed로 사용하지 않는다.
+**적용 범위** — 2026년 12월 21일 연구용 기기에서 전달한 DB로 새 시험 사본을 만드는 절차다. 2-4와 2-5 앱은 각각 별도 복사본에서 의미 승인과 관계 승인을 검증한다. 자동 스키마 이전은 수행하지 않는다. 연구용 기기 전환 시에는 그 시점의 최신 원본으로 다시 검증한다. 이 시험본을 원본이나 seed로 사용하지 않는다.
 
 ## 승인한 정책 10가지
 
@@ -103,3 +103,62 @@ flutter test --no-pub --dart-define=RESHET_APPROVAL_TRIAL=true test/database/mea
 ```
 
 신규 12건을 포함한 관련 테스트 78건을 통과했다. 2-3 기준과 전용 포터블의 시작 DB 해시가 일치했고 별도 실행 검증 전후의 스키마 정의도 같았다. [화면 확인 절차](../release/windows_meaning_approval_trial.md)를 별도로 따른다. 신규 판단이 포함된 DB를 이전 앱이나 v6 도구에 적용하지 않는다. 전체 승인 집계와 종합 백업·복구 호환성은 후속 단계에서 확인한다.
+
+## 2-5 관계 승인 추가 정책 10가지
+
+기존 공통 정책 10가지와 의미 승인 정책 9가지를 유지한다.
+
+1. 양 끝 어휘의 의미 승인과 관계 승인은 별개다. 의미가 미승인이어도 관계를 승인할 수 있다.
+2. 승인으로 근거 수준을 바꾸지 않는다. 가설과 미정도 현재 수준 그대로 승인할 수 있다.
+3. 양 끝 UUID, 분류, 유형, 방향, 근거 수준, 노트, 출처, 설명, 그룹을 정확히 비교한다. 시각은 비교에서 제외한다. 차이가 있으면 재검토가 필요하다.
+4. 유효한 승인값으로 돌아오면 승인 완료로 복귀한다. 명시적인 해제·보류·삭제 이후에는 값만으로 복구하지 않는다.
+5. 비생성 범위는 정렬한 두 UUID와 유형·방향의 조합이다. 순서를 바꾸면 방향도 바꾼다. 보류·비생성이 같은 후보는 이력을 확인하고 연구를 재개한 뒤 생성한다. 다른 유형과 방향은 별도로 판단한다.
+6. 보류·비생성·삭제 승인은 사유가 필수다. 보류에는 재검토 조건을 덧붙일 수 있다. 이미 있는 관계는 보류 중 직접 승인할 수 있고 선이 없는 보류 후보는 비생성 결정을 내릴 수 있다.
+7. 일반 삭제는 과거 판단을 남기며 삭제 승인을 만들지 않는다. 삭제 승인 시 삭제 전 전체 값과 사유를 함께 보존한다.
+8. strong_reference는 unknown 제한을 유지한다. 자동 승인이나 다른 관계 유형으로의 자동 전환은 없다.
+9. 문서로만 전해지는 판단은 대상과 후속 결정을 대조하고 사용자가 확정한 범위만 별도 이전한다.
+10. 직접 판단과 관련 관계 변경은 한 트랜잭션과 이력 그룹으로 저장한다. 실행 취소는 이전 상태를 복구하고 취소 대상 ID가 있는 새 판단을 남긴다.
+
+### 저장과 복구
+
+[관계 승인 저장소](../../lib/database/relation_approval_store.dart)는 기존 테이블을 사용한다. 관계는 ID와 양 끝 UUID로 식별한다. relation_candidate는 관계 ID 없이 저장하고 WORD_RELATION에 선을 추가하지 않는다. 직접 판단은 당시 Strong과 대상·사유·출처·순번 및 스냅샷을 보존한다. 삭제 승인과 미생성 후보의 relation_exists는 0이다. 승인 테이블이 없는 DB에서는 기존 편집을 유지한다.
+
+저장 직전 현재 값과 최신 판단을 대조한다. 승인과 변경이 함께 있으면 CHANGE_HISTORY의 relation_decision과 관계 행을 역순으로 취소한다. 이전된 이력은 일반 실행 취소 범위에서 제외한다. 이력 중복이나 충돌이 발생하면 저장하지 않고 최신 자료를 다시 확인한다.
+
+### 문서에만 있는 판단의 읽기 전용 대조
+
+결정 문서 폴더의 Markdown 256개에서 비생성·보류·유지 관련 표현을 검색했다. 한 줄에 Strong 번호 두 개가 식별된 후보 166쌍 중 37쌍에 실제 연결이 있다. 미채택 대안, 기존 선 유지와 다른 유형의 관계도 섞여 있어 이 수치를 판단 건수로 쓰지 않는다. 여러 줄에 걸친 판단과 후속 결정의 의미는 개별 확인이 필요하다.
+
+- [1차](../semantic_decisions/gh01_strong_reference_approved_content_slice.md)와 [2차](../semantic_decisions/gh02_strong_reference_approved_content_slice.md)의 보류 표기는 GH19·21·67, GH35·38이다. GH20은 생성 후 관계 14525의 근거 수준을 가설로 정정한 사례다.
+- [3차](../semantic_decisions/gh03_strong_reference_decisions.md)는 11쌍 모두 직접 연결을 추가하지 않았다. 그중 GH03·13·59만 보류다. [4차](../semantic_decisions/gh04_strong_reference_approved_content_slice.md)는 GH53·64·29·41을 보류했다.
+- [5차](../semantic_decisions/gh05_strong_reference_approved_content_slice.md)의 GH66과 [6차](../semantic_decisions/gh06_strong_reference_approved_content_slice.md)의 GH60은 직접 관계만 보류했다. 간접 경로는 유지한다.
+
+위 표의 보류 14쌍 모두 양방향 직접 연결이 없었다. 다른 결정 문서의 같은 줄에서 두 Strong 번호가 함께 다시 언급된 사례를 찾지 못했다. 현재 보류 여부를 확정하지 않았고 문서 판단을 DB로 옮기지 않았다.
+
+### 검증 결과
+
+2-3의 별도 사본에서 [관계 승인 테스트](../../test/database/relation_approval_test.dart)를 앞 절과 같은 플래그로 실행했다. 신규 8건 포함 관련 128건이 통과했다. 승인 1,460건과 삭제 19건, 스냅샷 1,482건을 조회하고 기존 의미 승인 1,510개와 의미 1,839개도 대조했다.
+
+별도 실행 확인용 사본의 관계 423을 승인하고 두 번 실행했다. 아래 조회로 직접 판단 1건과 근거 수준 inferred 유지를 확인했다.
+
+```sql
+SELECT r.relation_id, d.decision_type, d.reason, r.status_code
+FROM RESEARCH_RELATION_SNAPSHOT r
+JOIN RESEARCH_DECISION d ON d.id = r.decision_id
+JOIN RESEARCH_SOURCE s ON s.id = d.source_id
+WHERE s.source_type = 'direct';
+PRAGMA integrity_check;
+PRAGMA foreign_key_check;
+```
+
+무결성은 ok, 외래키 오류는 0건이었다. 원본과 양방향 EXCEPT로 비교한 결과 스키마 정의와 기존 데이터는 같고 CHANGE_HISTORY, RESEARCH_SOURCE, RESEARCH_SUBJECT, RESEARCH_DECISION, RESEARCH_RELATION_SNAPSHOT에 각각 1행만 추가됐다. 사용자용 포터블 DB는 2-3 기준 SHA-256과 동일하다. 사용자가 [기능 시험 12개 항목](../release/windows_relation_approval_trial.md)을 모두 확인했다.
+
+### 2-5 관계 승인 화면 보완
+
+[표시 코드](../../lib/ui/relation_presentation.dart)는 관계 코드와 화면 문구를 분리한다. 현재 한국어 명칭은 기존 분류·유형·근거 수준 코드표에서 읽는다. 미등록 코드는 확인할 수 있게 원래 코드를 병기한다. 방향은 각 판단 당시의 방향 코드와 두 단어의 Strong 번호로 표시한다. 노트·출처·설명 등 입력 원문과 판단 기준은 유지한다.
+
+재검토 중인 관계는 ‘변경 내용 비교’를 사용한다. 과거 승인과 현재 관계의 값이 다르면 해당 승인 이력에서 ‘현재와 비교’를 열 수 있다. 과거 판단을 열어도 승인이 되살아나지 않는다. 차이가 있는 항목만 표시하고, 삭제는 취소선, 추가는 밑줄과 배경 강조로 구분한다. 비교 영역 폭이 560 논리 픽셀 이상이면 좌우로, 그보다 좁으면 위아래로 배치한다. 긴 글에서 변경 범위가 매우 크면 공통 앞뒤를 뺀 중간 부분을 묶어서 강조한다.
+
+[개선본 시험 안내](../release/windows_relation_approval_ui_trial.md)는 기존 2-5 사용자 시험을 마친 DB의 복사본을 기준으로 한다. 기본 동작 검증에는 계속 2-3의 별도 사본을 사용한다. 영어 전환 기능과 DB 변경은 포함하지 않는다.
+
+사용자가 개선본 시험 4개 항목을 모두 통과했다. H5315와 G5590의 과거 승인 두 건에서 각각 추가된 ‘시험’과 삭제된 ‘ 2’의 강조, 좁은 창의 상하 배치를 확인했다. H2416과의 관계에서는 승인·삭제 이력의 한국어 표시를, H5314와의 관계에서는 ‘시험 1’ 메모와 ‘기존 데이터 기반’ 표시를 확인했다.

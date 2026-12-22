@@ -1,3 +1,5 @@
+import '../../database/relation_approval_store.dart';
+import '../../domain/word/relation_approval.dart';
 import '../../domain/relation/strong_reference.dart';
 import '../../database/word_id_migration.dart';
 import '../../database/meaning_approval_store.dart';
@@ -3598,7 +3600,11 @@ class WordRepository {
   }
 
   /// WORD_RELATION 1건 삭제(트랜잭션)
-  Future<void> deleteRelation(int relationId) async {
+  Future<void> deleteRelation(
+    int relationId, {
+    RelationApproval? expected,
+    String? deletionReason,
+  }) async {
     final db = await DatabaseService.openDatabaseFile();
     final groupId = _newHistoryGroupId();
 
@@ -3608,6 +3614,20 @@ class WordRepository {
         throw Exception('삭제할 관계를 찾을 수 없습니다: $relationId');
       }
 
+      if (expected != null) {
+        await RelationApprovalStore.check(txn, relationId, expected);
+      }
+      if (deletionReason != null) {
+        await RelationApprovalStore.decide(
+          txn,
+          RelationRequest(
+            expected!,
+            RelationAction.delete,
+            reason: deletionReason,
+          ),
+          groupId,
+        );
+      }
       await _deleteRelationWithHistory(txn, groupId, relationId, before);
     });
   }
@@ -3757,6 +3777,8 @@ class WordRepository {
     String? relationGroupId,
     required String? note,
     required String? source,
+    RelationApproval? expected,
+    bool approve = false,
   }) async {
     final db = await DatabaseService.openDatabaseFile();
     final groupId = _newHistoryGroupId();
@@ -3771,6 +3793,25 @@ class WordRepository {
         : trimmedRelationGroupId;
 
     await db.transaction((txn) async {
+      if (expected != null) {
+        await RelationApprovalStore.check(txn, relationId, expected);
+      }
+      final before = await _getRelationRowById(txn, relationId);
+      if (before != null &&
+          (before['direction_code'] != normalizedDirectionCode ||
+              before['relation_type'] !=
+                  _normalizeNullableCode(relationType))) {
+        await RelationApprovalStore.guardCandidate(
+          txn,
+          RelationValue(
+            a: before['word_id_1'] as String,
+            b: before['word_id_2'] as String,
+            direction: normalizedDirectionCode,
+            type: _normalizeNullableCode(relationType),
+          ),
+        );
+      }
+
       await _updateRelationOnExecutor(
         db: txn,
         groupId: groupId,
@@ -3784,6 +3825,15 @@ class WordRepository {
         note: note,
         source: source,
       );
+      if (approve) {
+        if (expected == null) throw StateError('저장 전 관계를 확인하세요.');
+        final saved = await RelationApprovalStore.current(txn, relationId);
+        await RelationApprovalStore.decide(
+          txn,
+          RelationRequest(saved, RelationAction.approve),
+          groupId,
+        );
+      }
     });
   }
 
@@ -4023,6 +4073,8 @@ class WordRepository {
     String? relationGroupId,
     required String? note,
     required String? source,
+    RelationApproval? expected,
+    bool approve = false,
   }) async {
     final db = await DatabaseService.openDatabaseFile();
     final groupId = _newHistoryGroupId();
@@ -4076,6 +4128,11 @@ class WordRepository {
         'updated_at': DateTime.now().toIso8601String(),
       };
 
+      await RelationApprovalStore.guardCandidate(
+        txn,
+        RelationApprovalStore.fromRow(row),
+        expected: expected,
+      );
       final id = await txn.insert('WORD_RELATION', row);
 
       final after = Map<String, dynamic>.from(row);
@@ -4090,6 +4147,15 @@ class WordRepository {
         afterJson: after,
       );
 
+      if (approve) {
+        if (expected == null) throw StateError('저장 전 관계를 확인하세요.');
+        final saved = await RelationApprovalStore.current(txn, id);
+        await RelationApprovalStore.decide(
+          txn,
+          RelationRequest(saved, RelationAction.approve),
+          groupId,
+        );
+      }
       return id;
     });
   }
@@ -5998,7 +6064,15 @@ class WordRepository {
             ? null
             : Map<String, dynamic>.from(jsonDecode(afterJsonText));
 
-        if (entityType == 'meaning_decision') {
+        if (entityType == 'relation_decision') {
+          await RelationApprovalStore.undo(
+            txn,
+            row['entity_id'] as String,
+            after!['id'] as String,
+            groupId,
+            row['id'] as int,
+          );
+        } else if (entityType == 'meaning_decision') {
           await MeaningApprovalStore.undo(
             txn,
             row['entity_id'] as String,
