@@ -1,5 +1,7 @@
 import '../../domain/relation/strong_reference.dart';
 import '../../database/word_id_migration.dart';
+import '../../database/meaning_approval_store.dart';
+import '../../domain/word/meaning_approval.dart';
 import '../../domain/word/language_catalog.dart';
 import '../../domain/word/word_language.dart';
 
@@ -4807,8 +4809,12 @@ class WordRepository {
   Future<void> updateWord({
     required String id,
     required CanonicalWordWritePayload payload,
+    MeaningRequest? approval,
   }) async {
-    final db = await DatabaseService.openDatabaseFile();
+    final db = approval == null
+        ? await DatabaseService.openDatabaseFile()
+        : DatabaseService.currentWorkDatabase;
+    if (db == null) throw StateError('작업 DB가 닫혔습니다.');
     final groupId = _newHistoryGroupId();
     final canonicalExpressionSets = _normalizeCanonicalExpressionSetsForWrite(
       payload.expressionSets,
@@ -4829,6 +4835,12 @@ class WordRepository {
 
     final standard = await _resolveStandardLanguage(payload);
     await db.transaction((txn) async {
+      if (approval != null) {
+        if (approval.action != MeaningAction.approve) {
+          throw ArgumentError('편집 후 승인만 가능합니다.');
+        }
+        await MeaningApprovalStore.check(txn, id, approval);
+      }
       final beforeRaw = await _getWordRowById(txn, id);
       if (beforeRaw == null) {
         throw Exception('수정할 단어를 찾을 수 없습니다: $id');
@@ -4886,6 +4898,19 @@ class WordRepository {
         beforeJson: before,
         afterJson: afterHistory,
       );
+      if (approval != null) {
+        final saved = await MeaningApprovalStore.read(txn, id);
+        if (saved.current.length != normalizedMeanings.length ||
+            !saved.current.indexed.every(
+              (e) =>
+                  e.$2.seq == e.$1 + 1 && e.$2.text == normalizedMeanings[e.$1],
+            )) {
+          throw StateError('저장된 의미가 승인 요청과 다릅니다.');
+        }
+        if (saved.status != MeaningStatus.approved) {
+          await MeaningApprovalStore.decide(txn, saved, approval, groupId);
+        }
+      }
     });
   }
 
@@ -5920,13 +5945,17 @@ class WordRepository {
     final db = await DatabaseService.openDatabaseFile();
 
     return await db.transaction((txn) async {
-      final latestRows = await txn.rawQuery('''
+      final cutoff = await MeaningApprovalStore.importedThrough(txn);
+      final latestRows = await txn.rawQuery(
+        '''
         SELECT group_id
         FROM CHANGE_HISTORY
-        WHERE undone_at IS NULL
-        ORDER BY created_at DESC, id DESC
+        WHERE undone_at IS NULL AND id > ?
+        ORDER BY ${cutoff == null ? 'created_at DESC, ' : ''}id DESC
         LIMIT 1
-        ''');
+        ''',
+        [cutoff ?? 0],
+      );
 
       if (latestRows.isEmpty) {
         return const UndoLastChangeResult(didUndo: false);
@@ -5969,7 +5998,15 @@ class WordRepository {
             ? null
             : Map<String, dynamic>.from(jsonDecode(afterJsonText));
 
-        if (actionType == 'create') {
+        if (entityType == 'meaning_decision') {
+          await MeaningApprovalStore.undo(
+            txn,
+            row['entity_id'] as String,
+            after!['id'] as String,
+            groupId,
+            row['id'] as int,
+          );
+        } else if (actionType == 'create') {
           // 생성 취소 => 삭제
           if (entityType == 'word') {
             final createdWordId = after!['id'].toString();

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../domain/word/word_detail_like_display_item.dart';
 import 'word_detail_clipboard_payload.dart';
 import 'strong_source_section.dart';
+import 'meaning_approval_section.dart';
 
 String formatWordDisplayStrong(String strong) {
   final trimmed = strong.trim();
@@ -98,10 +99,24 @@ class WordInfoPanel extends StatelessWidget {
                     onCopyValue: (value) =>
                         _copyTextToClipboard(context, value),
                   ),
+                  if (sections[index].label == '의미' &&
+                      wordId != null &&
+                      onEdit != null)
+                    MeaningApprovalSection(
+                      key: ValueKey(wordId),
+                      wordId: wordId!,
+                      display: displayItem,
+                    ),
                   if (index < sections.length - 1) const Divider(height: 24),
                 ],
               ],
             ),
+          ),
+        if (meanings.isEmpty && wordId != null && onEdit != null)
+          MeaningApprovalSection(
+            key: ValueKey(wordId),
+            wordId: wordId!,
+            display: displayItem,
           ),
         if (wordId != null && _hasText(displayItem.displayStrongNumber))
           StrongSourceSection(

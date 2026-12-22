@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../data/repositories/word_repository.dart';
+import '../data/repositories/research_approval_repository.dart';
+import '../domain/word/meaning_approval.dart';
+import 'meaning_approval_section.dart';
 import '../domain/word/duplicate_candidate_display_item.dart';
 import '../domain/word/word_edit_save_result.dart';
 import '../domain/word/word_edit_seed.dart';
@@ -40,6 +43,8 @@ class _WordEditScreenState extends State<WordEditScreen> {
   final List<TextEditingController> _meaningControllers = [];
 
   late WordLanguage _selectedLanguage;
+  MeaningApproval? _approval;
+  bool _approvalError = false;
   bool _isSaving = false;
   bool _didAttemptExpressionSetSave = false;
   bool _isClosingExpressionSetUi = false;
@@ -65,6 +70,7 @@ class _WordEditScreenState extends State<WordEditScreen> {
     super.initState();
 
     _editSeed = _resolveInitialEditSeed();
+    _loadApproval();
     _selectedLanguage =
         _editSeed.languageIdentity ?? WordLanguage.legacy(_editSeed.language);
 
@@ -85,6 +91,17 @@ class _WordEditScreenState extends State<WordEditScreen> {
       );
     }
     _noteController = TextEditingController(text: _editSeed.note);
+  }
+
+  Future<void> _loadApproval() async {
+    try {
+      final value = await const ResearchApprovalRepository().read(
+        _editSeed.wordId,
+      );
+      if (mounted && value != null) setState(() => _approval = value);
+    } catch (_) {
+      if (mounted) setState(() => _approvalError = true);
+    }
   }
 
   @override
@@ -309,7 +326,8 @@ class _WordEditScreenState extends State<WordEditScreen> {
     );
   }
 
-  Future<void> _save() async {
+  Future<void> _save({MeaningApproval? approve}) async {
+    if (_isSaving) return;
     final expressionSetDrafts = collectExpressionSetDrafts(
       _expressionSetControllerGroups,
     );
@@ -371,11 +389,33 @@ class _WordEditScreenState extends State<WordEditScreen> {
       if (shouldContinue != true) return;
     }
 
+    if (!mounted || _isSaving) return;
+    MeaningRequest? request;
+    if (approve != null) {
+      if (payload.meanings.isEmpty) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('승인할 의미를 입력하세요.')));
+        return;
+      }
+      request = await confirmMeaning(
+        context,
+        approve,
+        MeaningAction.approve,
+        edited: payload.meanings,
+        strong: strong,
+      );
+      if (request == null || !mounted || _isSaving) return;
+    }
     setState(() => _isSaving = true);
 
     try {
       await _wordWriteService.execute(
-        UpdateWordCommand(wordId: _editSeed.wordId, payload: payload),
+        UpdateWordCommand(
+          wordId: _editSeed.wordId,
+          payload: payload,
+          approval: request,
+        ),
       );
       WordGraphDataCache.clear();
 
@@ -505,6 +545,16 @@ class _WordEditScreenState extends State<WordEditScreen> {
               decoration: const InputDecoration(labelText: '비고'),
             ),
             const SizedBox(height: 20),
+            if (_approvalError) const Text('승인 기록을 확인할 수 없어 일반 저장만 가능합니다.'),
+            if (_approval case final state?)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: FilledButton.icon(
+                  icon: const Icon(Icons.check_circle_outline),
+                  onPressed: _isSaving ? null : () => _save(approve: state),
+                  label: const Text('저장 후 승인'),
+                ),
+              ),
             ElevatedButton(
               onPressed: _isSaving ? null : _save,
               child: _isSaving

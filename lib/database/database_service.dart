@@ -727,6 +727,9 @@ class DatabaseService {
   /// 현재 application work DB의 실제 경로를 반환한다.
   static Future<String> workDatabasePath() => _workDbPath();
 
+  /// 승인 조회는 새 DB를 생성하거나 닫힌 연결을 다시 열지 않는다.
+  static Database? get currentWorkDatabase => _database;
+
   static bool get hasOpenDatabaseForTest => _database != null;
 
   static Future<File> _ensureSeedDbFile(String seedPath) async {

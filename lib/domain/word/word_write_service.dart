@@ -18,6 +18,7 @@ class WordWriteService {
       await _repository.updateWord(
         id: command.wordId,
         payload: command.payload,
+        approval: command.approval,
       );
       return WordWriteResult(
         action: WordWriteAction.update,

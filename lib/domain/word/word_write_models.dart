@@ -1,4 +1,5 @@
 import 'word_language.dart';
+import 'meaning_approval.dart';
 import '../expression/pronunciation_notation.dart';
 
 const String supplementalWithoutSpellingWriteIssueCode =
@@ -122,8 +123,13 @@ class CreateWordCommand extends WordWriteCommand {
 class UpdateWordCommand extends WordWriteCommand {
   final String wordId;
   final CanonicalWordWritePayload payload;
+  final MeaningRequest? approval;
 
-  const UpdateWordCommand({required this.wordId, required this.payload});
+  const UpdateWordCommand({
+    required this.wordId,
+    required this.payload,
+    this.approval,
+  });
 }
 
 class DeleteWordCommand extends WordWriteCommand {
