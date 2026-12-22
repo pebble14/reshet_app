@@ -28,6 +28,7 @@
 - [한국어 어휘 표기 정책](semantic_research/korean_lexical_notation_policy.md) — meaning·비고·고유명사·음역의 필드별 기준과 승인안 검토 항목의 active authority다.
 - [Semantic 결정 기록과 색인](semantic_decisions/README.md) — 결정 기록의 작성·재사용·변경 기준과 사용자가 무엇을 왜 선택했는지 안내한다.
 - [승인 콘텐츠 batch applicator](database/APPROVED_CONTENT_BATCH_APPLICATOR.md) — 승인 payload의 입력·dry-run·적용·복구 계약이며 semantic 판단을 대신하지 않는다.
+- [연구 승인 관리 정책과 이력 이전](database/RESEARCH_APPROVAL_IMPORT.md) — 2단계 승인 정책과 격리 시험 사본의 스키마·검증·복구 범위를 정리한다.
 
 ## UX와 navigation 계약
 
