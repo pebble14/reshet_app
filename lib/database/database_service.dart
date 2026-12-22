@@ -11,6 +11,7 @@ import 'package:path/path.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../domain/relation/strong_reference.dart';
+import '../domain/home/work_database_info.dart';
 import 'approved_content_sha256.dart';
 import 'database_seed_asset_loader.dart';
 import 'database_bootstrap.dart';
@@ -813,6 +814,40 @@ class DatabaseService {
       _database = null;
       rethrow;
     }
+  }
+
+  /// 표시 파일이 바뀌어도 현재 연결과 다른 경로를 안내하지 않는다.
+  static Future<WorkDatabaseInfo> readWorkDatabaseInfo() async {
+    final db = _database;
+    if (db == null || !db.isOpen) {
+      throw StateError('열린 작업 DB가 없습니다.');
+    }
+    final row = (await db.rawQuery('''
+      SELECT (SELECT COUNT(*) FROM WORD_TABLE) AS words,
+             (SELECT COUNT(*) FROM WORD_RELATION) AS relations
+    ''')).single;
+    var mode = WorkDatabaseMode.app;
+    if (Platform.isWindows) {
+      final portableDir = join(
+        dirname(Platform.resolvedExecutable),
+        'user_data',
+      );
+      if (equals(dirname(db.path), portableDir)) {
+        mode = WorkDatabaseMode.portable;
+      } else if (_dataRootOverrideForTest != null ||
+          (!const bool.fromEnvironment('dart.vm.product') &&
+              !const bool.fromEnvironment('dart.vm.profile'))) {
+        mode = WorkDatabaseMode.development;
+      } else {
+        mode = WorkDatabaseMode.windows;
+      }
+    }
+    return (
+      path: db.path,
+      mode: mode,
+      words: row['words'] as int,
+      relations: row['relations'] as int,
+    );
   }
 
   /// 현재 연결된 DB의 모든 테이블 목록을 조회한다.

@@ -25,6 +25,7 @@ import '../../domain/graph/graph_word_label_display_item.dart';
 import '../../domain/expression/read_source_debug_collector.dart';
 import '../../domain/expression/read_source_policy.dart';
 import '../../domain/home/home_default_strong_list_item.dart';
+import '../../domain/home/work_database_info.dart';
 import '../../domain/home/home_search_ranking_candidate.dart';
 import '../../domain/home/home_search_result_display_item.dart';
 import '../../domain/word/duplicate_candidate_display_item.dart';
@@ -184,6 +185,9 @@ class WordRepository {
     : _uuidGenerator = uuidGenerator ?? generateWordUuid;
 
   final String Function() _uuidGenerator;
+
+  Future<WorkDatabaseInfo> readWorkDatabaseInfo() =>
+      DatabaseService.readWorkDatabaseInfo();
 
   static const ReadSourcePolicy _defaultReadSourcePolicy =
       ReadSourcePolicy.legacy;

@@ -14,6 +14,7 @@ import '../database/database_backup_service.dart';
 import '../database/database_restore_service.dart';
 import '../domain/expression/home_word_display_summary.dart';
 import '../domain/home/home_default_strong_list_item.dart';
+import '../domain/home/work_database_info.dart';
 import '../domain/home/home_search_result_display_item.dart';
 import '../database/database_service.dart';
 import 'word_detail_route_result.dart';
@@ -508,6 +509,75 @@ class _HomeScreenState extends State<HomeScreen> {
       _dbErrorMessage = null;
     });
     unawaited(_initializeDatabase());
+  }
+
+  Future<void> _showDatabaseInfo() async {
+    final request = _repository.readWorkDatabaseInfo();
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => FutureBuilder<WorkDatabaseInfo>(
+        future: request,
+        builder: (context, snapshot) {
+          final info = snapshot.data;
+          return AlertDialog(
+            scrollable: true,
+            title: const Text('데이터베이스 정보'),
+            content: snapshot.hasError
+                ? const Text('현재 데이터베이스 정보를 읽을 수 없습니다.')
+                : info == null
+                ? const LinearProgressIndicator()
+                : SizedBox(
+                    width: 460,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(switch (info.mode) {
+                          WorkDatabaseMode.portable => 'Windows 포터블',
+                          WorkDatabaseMode.windows => 'Windows 일반 설치',
+                          WorkDatabaseMode.development => '개발 환경',
+                          WorkDatabaseMode.app => '앱 저장소',
+                        }, style: Theme.of(context).textTheme.titleMedium),
+                        const SizedBox(height: 12),
+                        Text('어휘 ${info.words}개  ·  관계 ${info.relations}건'),
+                        const SizedBox(height: 20),
+                        Text(
+                          '현재 작업 DB',
+                          style: Theme.of(context).textTheme.labelLarge,
+                        ),
+                        const SizedBox(height: 4),
+                        SelectableText(info.path),
+                      ],
+                    ),
+                  ),
+            actions: [
+              if (info != null)
+                TextButton.icon(
+                  icon: const Icon(Icons.copy_outlined),
+                  label: const Text('경로 복사'),
+                  onPressed: () async {
+                    String message;
+                    try {
+                      await Clipboard.setData(ClipboardData(text: info.path));
+                      message = '작업 DB 경로를 복사했습니다.';
+                    } catch (_) {
+                      message = '경로를 복사하지 못했습니다. 경로를 직접 선택해 주세요.';
+                    }
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(
+                        context,
+                      ).showSnackBar(SnackBar(content: Text(message)));
+                    }
+                  },
+                ),
+              FilledButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('닫기'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
   }
 
   Future<void> _confirmAndCreateBackup() async {
@@ -1495,7 +1565,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 !_isLoading &&
                 _dbErrorMessage == null,
             onSelected: (value) async {
-              if (value == 'create_backup') {
+              if (value == 'database_info') {
+                await _showDatabaseInfo();
+              } else if (value == 'create_backup') {
                 await _confirmAndCreateBackup();
               } else if (value == 'restore_backup') {
                 await _confirmAndRestoreDatabase();
@@ -1506,6 +1578,10 @@ class _HomeScreenState extends State<HomeScreen> {
               }
             },
             itemBuilder: (context) => [
+              const PopupMenuItem<String>(
+                value: 'database_info',
+                child: Text('데이터베이스 정보'),
+              ),
               const PopupMenuItem<String>(
                 value: 'create_backup',
                 child: Text('데이터 백업'),

@@ -57,6 +57,35 @@ void main() {
     );
   }
 
+  testWidgets('데이터베이스 정보는 열린 사본의 경로와 실제 건수를 표시한다', (tester) async {
+    await pumpHome(tester);
+    final db = await DatabaseService.openDatabaseFile();
+    final counts = await tester.runAsync(() async {
+      final words = (await db.rawQuery(
+        'SELECT COUNT(*) FROM WORD_TABLE',
+      )).single.values.single;
+      final relations = (await db.rawQuery(
+        'SELECT COUNT(*) FROM WORD_RELATION',
+      )).single.values.single;
+      return '어휘 $words개  ·  관계 $relations건';
+    });
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('데이터베이스 정보'));
+    await _pumpUntil(tester, () => find.text('경로 복사').evaluate().isNotEmpty);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text(counts!), findsOneWidget);
+    expect(
+      find.text(p.join(isolatedRoot.path, 'data', 'reshet_work.db')),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('닫기'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('현재 작업 DB'), findsNothing);
+  });
+
   Future<void> openBackupConfirmation(WidgetTester tester) async {
     await tester.tap(find.byType(PopupMenuButton<String>));
     await tester.pump();
