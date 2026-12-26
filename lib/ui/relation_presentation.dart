@@ -39,7 +39,7 @@ class RelationPresentation {
   }
 
   String direction(RelationApproval state, RelationValue v) {
-    final a = state.strongA ?? v.a, b = state.strongB ?? v.b;
+    final a = state.endpoint(v.a), b = state.endpoint(v.b);
     return switch (v.direction) {
       'w1_to_w2' => '$a → $b',
       'w2_to_w1' => '$b → $a',
@@ -70,6 +70,18 @@ class RelationDetails extends StatelessWidget {
   Widget build(BuildContext context) => SelectionArea(
     child: Column(
       children: [
+        for (final (id, caption) in [
+          (value.a, state.captionA),
+          (value.b, state.captionB),
+        ])
+          if (caption != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Tooltip(
+                message: '단어 ID · $id',
+                child: Text('${caption.title} · ${caption.subtitle()}'),
+              ),
+            ),
         for (final e in names.labels.entries)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 5),

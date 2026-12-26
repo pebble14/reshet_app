@@ -1,3 +1,4 @@
+import 'package:reshet_app/domain/word/approval_caption.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reshet_app/domain/word/relation_approval.dart';
@@ -49,6 +50,20 @@ void main() {
       ),
     ),
   );
+  test('음역이 없으면 발음을 사용하고 표시 정보가 없어도 UUID를 제목에 쓰지 않는다', () {
+    expect(
+      const ApprovalCaption(
+        spelling: 'angel',
+        transliteration: ' ',
+        pronunciation: '발음',
+      ).title,
+      'angel · 발음',
+    );
+    expect(const ApprovalCaption(spelling: 'angel').title, 'angel');
+    expect(const ApprovalCaption().title, '표기 없음');
+    const noNames = RelationApproval(next, null, null, [], null, false);
+    expect(names.direction(noNames, next), '현재 어휘 없음 → 현재 어휘 없음');
+  });
   test('변경된 글자와 공백을 분리하고 원문을 보존한다', () {
     final runs = relationChanges('가나 다라 마', '가 다 마');
     expect(runs.where((r) => r.changed).map((r) => r.text), ['나', '라']);

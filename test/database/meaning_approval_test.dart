@@ -407,6 +407,40 @@ void main() {
         fail('표시 누락: $text');
       }
 
+      testWidgets('번호 없는 어휘는 표기와 음역, 언어와 의미를 표시하고 UUID로 상세를 연다', (
+        tester,
+      ) async {
+        await tester.binding.setSurfaceSize(const Size(800, 1250));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        final id = await tester.runAsync(
+          () async =>
+              (await db.rawQuery(
+                    "SELECT word_id FROM word_expression_set WHERE spelling=? AND is_representative=1",
+                    ['μουσική'],
+                  )).single['word_id']
+                  as String,
+        );
+        await tester.pumpWidget(
+          const MaterialApp(home: ApprovalSummaryScreen()),
+        );
+        await waitText(tester, '번호 없음·범위 밖 846');
+        await tester.tap(find.text('번호 없음·범위 밖 846'));
+        await tester.pumpAndSettle();
+        expect(find.text('μουσική · 무시케'), findsOneWidget);
+        expect(find.text('헬라어 · 음악 · 음악에 맞춘 서정시 · 예술'), findsOneWidget);
+        expect(find.text(id!), findsNothing);
+        await tester.tap(find.text('μουσική · 무시케'));
+        await waitText(tester, '그래프 보기');
+        expect(
+          tester.widget<WordDetailScreen>(find.byType(WordDetailScreen)).wordId,
+          id,
+        );
+        await tester.pumpWidget(const SizedBox());
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
+        await tester.pump(const Duration(seconds: 11));
+      });
       testWidgets('현황에서 미등록 목록과 일반 관계 승인 목록을 열고 돌아온다', (tester) async {
         await tester.binding.setSurfaceSize(const Size(1100, 1400));
         addTearDown(() => tester.binding.setSurfaceSize(null));

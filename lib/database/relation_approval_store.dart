@@ -1,3 +1,5 @@
+import '../domain/word/approval_caption.dart';
+import 'approval_caption_store.dart';
 import 'dart:convert';
 import 'package:sqflite_common/sqlite_api.dart';
 import '../domain/word/relation_approval.dart';
@@ -52,12 +54,21 @@ class RelationApprovalStore {
       "$historyQuery WHERE s.subject_key=? ORDER BY d.revision",
       [value.key],
     );
+    final captions = await ApprovalCaptionStore.load(
+      db,
+      ids: [
+        for (final r in names)
+          if ((r['스트롱넘버'] as String?)?.trim().isNotEmpty != true)
+            r['id'] as String,
+      ],
+    );
     return fromRows(
       value,
       strong(value.a),
       strong(value.b),
       rows,
       missing: missing,
+      captions: captions,
     );
   }
 
@@ -74,6 +85,7 @@ class RelationApprovalStore {
     String? strongA,
     String? strongB,
     List<Map<String, Object?>> rows, {
+    required Map<String, ApprovalCaption> captions,
     bool missing = false,
   }) {
     final history = <RelationDecision>[], stack = <RelationDecision>[];
@@ -123,6 +135,8 @@ class RelationApprovalStore {
       List.unmodifiable(history),
       stack.lastOrNull,
       !missing && value.id != null,
+      captionA: captions[value.a],
+      captionB: captions[value.b],
     );
   }
 

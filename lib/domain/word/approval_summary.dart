@@ -1,3 +1,4 @@
+import 'approval_caption.dart';
 import 'meaning_approval.dart';
 import 'relation_approval.dart';
 
@@ -17,7 +18,16 @@ class ApprovalWord {
   final String? id, strong;
   final MeaningStatus status;
   final String preview;
-  const ApprovalWord(this.id, this.strong, this.status, this.preview);
+  final ApprovalCaption? caption;
+  const ApprovalWord(
+    this.id,
+    this.strong,
+    this.status,
+    this.preview, {
+    this.caption,
+  });
+  String get title =>
+      caption?.title ?? (strong?.trim().isNotEmpty == true ? strong! : '표기 없음');
   bool get missing => id == null;
   bool get notUsed {
     final key = strong;
@@ -48,6 +58,8 @@ class ApprovalSummary {
   final List<RelationApproval> current, candidates, deleted;
   final List<DeletedRelation> ordinary;
   final String path;
+  final Map<String, String> _titles = {};
+  String historicalTitle(String id) => _titles[id] ?? '현재 어휘 없음';
 
   ApprovalSummary(
     this.path,
@@ -59,6 +71,7 @@ class ApprovalSummary {
   ) {
     final byNumber = <String, List<ApprovalWord>>{};
     for (final word in words) {
+      if (word.id != null) _titles[word.id!] = word.title;
       (byNumber[word.strong ?? ''] ??= []).add(word);
     }
     for (final (prefix, end) in [('H', 8674), ('G', 5624)]) {

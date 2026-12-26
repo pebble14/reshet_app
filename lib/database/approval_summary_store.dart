@@ -1,3 +1,5 @@
+import '../domain/word/approval_caption.dart';
+import 'approval_caption_store.dart';
 import 'dart:convert';
 import 'package:sqflite_common/sqlite_api.dart';
 import '../domain/word/approval_summary.dart';
@@ -21,6 +23,7 @@ class ApprovalSummaryStore {
   static Future<List<ApprovalWord>> words(
     DatabaseExecutor db, {
     List<String>? ids,
+    Map<String, ApprovalCaption> captions = const {},
   }) async {
     if (ids != null && ids.isEmpty) return [];
     final slots = ids?.map((_) => '?').join(',');
@@ -67,6 +70,7 @@ class ApprovalSummaryStore {
         key,
         state.status,
         values.map((v) => v.text).join(' · '),
+        caption: captions[id],
       );
     }).toList();
   }
@@ -74,7 +78,10 @@ class ApprovalSummaryStore {
   static Future<List<RelationApproval>> relations(
     DatabaseExecutor db, {
     String? wordId,
+    Map<String, ApprovalCaption>? labels,
   }) async {
+    final captions =
+        labels ?? await ApprovalCaptionStore.load(db, connectedTo: wordId);
     final args = wordId == null ? null : [wordId, wordId];
     final events = _group(
       await db.rawQuery('''
@@ -102,6 +109,7 @@ class ApprovalSummaryStore {
           row['a'] as String?,
           row['b'] as String?,
           events.remove(value.key) ?? const [],
+          captions: captions,
         ),
       );
     }
@@ -122,6 +130,7 @@ class ApprovalSummaryStore {
           names[value.b],
           entry.value,
           missing: true,
+          captions: captions,
         );
         if (state.active?.action == RelationAction.delete ||
             (value.id == null && state.blocked)) {
@@ -133,8 +142,9 @@ class ApprovalSummaryStore {
   }
 
   static Future<ApprovalSummary> read(DatabaseExecutor db, String path) async {
-    final entries = await words(db);
-    final rows = await relations(db);
+    final captions = await ApprovalCaptionStore.load(db);
+    final entries = await words(db, captions: captions);
+    final rows = await relations(db, labels: captions);
     // 이전한 결정은 삭제 행 자체, 직접 판단은 같은 변경 묶음 내 별도 행에 연결된다.
     final ordinary = await db.rawQuery("""
       SELECT h.entity_id,h.created_at,h.before_json FROM CHANGE_HISTORY h

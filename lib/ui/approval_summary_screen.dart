@@ -351,16 +351,20 @@ class _ApprovalSummaryScreenState extends State<ApprovalSummaryScreen> {
             itemBuilder: (c, i) {
               final row = list[i];
               return ListTile(
-                title: Text(
-                  row.strong?.isNotEmpty == true ? row.strong! : row.id!,
-                ),
+                title: row.caption == null
+                    ? Text(row.title)
+                    : Tooltip(
+                        message: '단어 ID · ${row.id}',
+                        child: Text(row.title),
+                      ),
                 subtitle: Text(
                   row.missing
                       ? (row.notUsed ? 'DB 미등록 · Not Used' : 'DB 미등록')
-                      : [
-                          if (scope == WordScope.ambiguous) row.id!,
-                          row.preview.isEmpty ? '의미 없음' : row.preview,
-                        ].join(' · '),
+                      : row.caption?.subtitle(row.preview) ??
+                            [
+                              if (scope == WordScope.ambiguous) row.id!,
+                              row.preview.isEmpty ? '의미 없음' : row.preview,
+                            ].join(' · '),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -383,7 +387,12 @@ class _ApprovalSummaryScreenState extends State<ApprovalSummaryScreen> {
           final row = data.ordinary[i];
           return ListTile(
             title: Text('일반 삭제 · 관계 ${row.id}'),
-            subtitle: Text('${row.date}\n${row.a} · ${row.b}'),
+            subtitle: Tooltip(
+              message: '${row.a} · ${row.b}',
+              child: Text(
+                '${row.date}\n${data.historicalTitle(row.a)} · ${data.historicalTitle(row.b)}',
+              ),
+            ),
           );
         },
       );
@@ -476,9 +485,7 @@ class _ApprovalSummaryScreenState extends State<ApprovalSummaryScreen> {
                       for (final id in [row.value.a, row.value.b])
                         TextButton(
                           onPressed: () => _open(id),
-                          child: Text(
-                            '${id == row.value.a ? row.strongA ?? id : row.strongB ?? id} 상세',
-                          ),
+                          child: Text('${row.endpoint(id)} 상세'),
                         ),
                     ],
                   ),

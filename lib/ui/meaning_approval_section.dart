@@ -1,3 +1,4 @@
+import '../domain/word/word_detail_like_display_item.dart';
 import 'package:flutter/material.dart';
 import '../data/repositories/research_approval_repository.dart';
 import '../domain/word/meaning_approval.dart';
@@ -9,7 +10,7 @@ Future<MeaningRequest?> confirmMeaning(
   MeaningApproval state,
   MeaningAction action, {
   List<String>? edited,
-  String? strong,
+  required String title,
 }) {
   return showDialog<MeaningRequest>(
     context: context,
@@ -17,7 +18,7 @@ Future<MeaningRequest?> confirmMeaning(
       state: state,
       action: action,
       edited: edited,
-      strong: strong,
+      title: title,
     ),
   );
 }
@@ -26,12 +27,12 @@ class _DecisionDialog extends StatefulWidget {
   final MeaningApproval state;
   final MeaningAction action;
   final List<String>? edited;
-  final String? strong;
+  final String title;
   const _DecisionDialog({
     required this.state,
     required this.action,
     this.edited,
-    this.strong,
+    required this.title,
   });
   @override
   State<_DecisionDialog> createState() => _DecisionDialogState();
@@ -84,8 +85,7 @@ class _DecisionDialogState extends State<_DecisionDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                (widget.edited != null ? widget.strong : state.strong) ??
-                    state.wordId,
+                widget.title,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 10),
@@ -166,7 +166,7 @@ class _DecisionDialogState extends State<_DecisionDialog> {
 
 class MeaningApprovalSection extends StatefulWidget {
   final String wordId;
-  final Object display;
+  final WordDetailLikeDisplayItem display;
   const MeaningApprovalSection({
     super.key,
     required this.wordId,
@@ -209,11 +209,23 @@ class _MeaningApprovalSectionState extends State<MeaningApprovalSection> {
     }
   }
 
+  String _title(MeaningApproval state) {
+    final strong = state.strong?.trim();
+    if (strong != null && strong.isNotEmpty) return strong;
+    final spelling = widget.display.representativeSpelling?.trim();
+    return spelling == null || spelling.isEmpty ? '표기 없음' : spelling;
+  }
+
   Future<void> _act(MeaningApproval state, MeaningAction action) async {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      final request = await confirmMeaning(context, state, action);
+      final request = await confirmMeaning(
+        context,
+        state,
+        action,
+        title: _title(state),
+      );
       if (request == null || !mounted || state.wordId != widget.wordId) return;
       await _repo.decide(request);
       if (mounted) {
@@ -241,7 +253,7 @@ class _MeaningApprovalSectionState extends State<MeaningApprovalSection> {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('${state.strong ?? "단어"} · 의미 승인 이력'),
+        title: Text('${_title(state)} · 의미 승인 이력'),
         scrollable: true,
         content: SizedBox(
           width: 500,

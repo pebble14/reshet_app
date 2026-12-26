@@ -403,7 +403,9 @@ class _WordEditScreenState extends State<WordEditScreen> {
         approve,
         MeaningAction.approve,
         edited: payload.meanings,
-        strong: strong,
+        title: strong?.isNotEmpty == true
+            ? strong!
+            : payload.representativeSpelling,
       );
       if (request == null || !mounted || _isSaving) return;
     }

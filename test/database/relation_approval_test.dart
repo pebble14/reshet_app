@@ -132,6 +132,52 @@ void main() {
             approve: approve,
           );
 
+      test('번호 없는 846개와 관계 1235건의 양 끝을 대조하고 승인의 Strong은 그대로 둔다', () async {
+        final data = (await approvals.summary())!;
+        final expected = await db.rawQuery('''
+          SELECT w.id,e.spelling FROM WORD_TABLE w JOIN word_expression_set e
+          ON w.id=e.word_id AND e.is_representative=1 WHERE w.스트롱넘버 IS NULL
+        ''');
+        expect(expected.length, 846);
+        final titles = {for (final w in data.other) w.id!: w.title};
+        for (final r in expected) {
+          expect(titles[r['id']], startsWith(r['spelling'] as String));
+        }
+        final affected = data.current.where(
+          (r) => titles.containsKey(r.value.a) || titles.containsKey(r.value.b),
+        );
+        expect(affected.length, 1235);
+        for (final r in affected) {
+          for (final id in [r.value.a, r.value.b]) {
+            expect(
+              r.endpoint(id),
+              titles[id] ?? (id == r.value.a ? r.strongA : r.strongB),
+            );
+          }
+        }
+        final names = await RelationPresentation.korean(words);
+        final pair = await live(8);
+        expect(pair.strongA, isNull);
+        expect(names.direction(pair, pair.value), 'אַבָּא · 아빠 → G0005');
+        final both = await live(48);
+        expect(both.strongA, isNull);
+        expect(both.strongB, isNull);
+        expect(names.pair(both), contains('angel'));
+        expect(names.pair(both), contains('ángĕlus · 앙겔루스'));
+        final connected = (await approvals.connected(
+          both.value.a,
+        ))!.singleWhere((r) => r.value.id == 48);
+        expect(names.pair(connected), names.pair(both));
+        expect(connected.matches(both), isTrue);
+        await act(both, RelationAction.approve);
+        final saved = await live(48);
+        expect(saved.approved, isTrue);
+        expect(saved.strongA, isNull);
+        expect(saved.strongB, isNull);
+        expect(names.pair(saved), names.pair(both));
+        await undo();
+        expect((await live(48)).label, both.label);
+      });
       test('일반·임시 참조 분모와 연결 목록, 변경·취소 후 집계', () async {
         final summary = (await approvals.summary())!;
         expect(summary.current.length, 14320);

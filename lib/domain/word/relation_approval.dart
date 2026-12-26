@@ -1,3 +1,4 @@
+import 'approval_caption.dart';
 import 'dart:convert';
 
 enum RelationAction {
@@ -88,6 +89,13 @@ class RelationDecision {
 class RelationApproval {
   final RelationValue value;
   final String? strongA, strongB;
+  final ApprovalCaption? captionA, captionB;
+  String endpoint(String id) {
+    final strong = id == value.a ? strongA : strongB;
+    if (strong?.trim().isNotEmpty == true) return strong!;
+    return (id == value.a ? captionA : captionB)?.title ?? '현재 어휘 없음';
+  }
+
   final List<RelationDecision> history;
   final RelationDecision? active;
   final bool exists;
@@ -97,8 +105,10 @@ class RelationApproval {
     this.strongB,
     this.history,
     this.active,
-    this.exists,
-  );
+    this.exists, {
+    this.captionA,
+    this.captionB,
+  });
   bool get approved =>
       exists &&
       active?.action == RelationAction.approve &&
