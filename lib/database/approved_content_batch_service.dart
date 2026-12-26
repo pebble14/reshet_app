@@ -8,6 +8,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import '../data/models/approved_content_batch_models.dart';
 import '../data/repositories/word_repository.dart';
 import 'approved_content_sha256.dart';
+import 'approval_batch_guard.dart';
 import 'word_id_migration.dart';
 import 'database_service.dart';
 import 'database_snapshot_service.dart';
@@ -1786,6 +1787,12 @@ Future<void> _verifyMeaningApprovals(
   DatabaseExecutor database,
   List<ApprovedContentMeaningApproval> approvals,
 ) async {
+  if (approvals.isNotEmpty) {
+    await ApprovalBatchGuard.checkApprovals(
+      database,
+      approvals.map((a) => a.wordId),
+    );
+  }
   for (final approval in approvals) {
     final wordRows = await database.query(
       'WORD_TABLE',

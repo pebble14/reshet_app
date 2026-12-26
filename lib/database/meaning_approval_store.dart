@@ -135,6 +135,7 @@ class MeaningApprovalStore {
         id: id,
         action: action,
         source: source,
+        direct: row['source_type'] == 'direct',
         date: row['decided_at'] as String?,
         reason: row['reason'] as String?,
         reopen: row['reopen_condition'] as String?,

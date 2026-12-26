@@ -28,12 +28,14 @@ class MeaningDecision {
   final String id;
   final MeaningAction action;
   final String source;
+  final bool direct;
   final String? date, reason, reopen, evidence, undoTarget;
   final List<MeaningValue> values;
   const MeaningDecision({
     required this.id,
     required this.action,
     required this.source,
+    this.direct = false,
     required this.values,
     this.date,
     this.reason,

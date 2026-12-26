@@ -5,6 +5,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../support/runtime_debug_sink.dart';
 import 'database_service.dart';
+import 'research_backup_validation.dart';
 
 enum DatabaseValidationFailure {
   notSqlite,
@@ -387,6 +388,14 @@ class DatabaseRestoreSchemaValidator {
       );
     }
 
+    try {
+      await validateResearchBackup(database);
+    } catch (error) {
+      throw DatabaseValidationException(
+        DatabaseValidationFailure.integrityInvalid,
+        '연구 승인 기록 검증 실패: $error',
+      );
+    }
     await database.rawQuery('SELECT COUNT(*) AS row_count FROM WORD_TABLE');
   }
 

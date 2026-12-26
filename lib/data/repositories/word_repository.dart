@@ -1,5 +1,6 @@
 import 'research_approval_repository.dart';
 import '../../database/relation_approval_store.dart';
+import '../../database/approval_batch_guard.dart';
 import '../../domain/word/relation_approval.dart';
 import '../../domain/relation/strong_reference.dart';
 import '../../database/word_id_migration.dart';
@@ -5425,6 +5426,7 @@ class WordRepository {
     DatabaseExecutor db,
     ApprovedContentBatchWriteRequest request,
   ) async {
+    await ApprovalBatchGuard.checkWrites(db, request);
     final meaningChanges = <_ApprovedMeaningPreparedChange>[];
 
     for (final replacement in request.meaningReplacements) {
