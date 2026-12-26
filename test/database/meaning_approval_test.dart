@@ -1,3 +1,11 @@
+import 'package:reshet_app/ui/home_screen.dart';
+import 'package:reshet_app/ui/word_detail_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:reshet_app/ui/approval_summary_screen.dart';
+import 'dart:async';
+import 'package:reshet_app/domain/word/approval_summary.dart';
+import 'package:reshet_app/ui/approval_summary_controller.dart';
+import 'package:reshet_app/ui/word_search_query.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -140,6 +148,119 @@ void main() {
         },
         timeout: const Timeout(Duration(minutes: 2)),
       );
+      test(
+        '전체·등록·미등록 및 검색 상태가 일치하고 조회로 DB를 변경하지 않는다',
+        () async {
+          final before = await File(db.path).readAsBytes();
+          final watch = Stopwatch()..start();
+          final summary = (await approvals.summary())!;
+          final initial = watch.elapsedMilliseconds;
+          expect(summary.strong.length, 14298);
+          expect(summary.other.length, 846);
+          expect(summary.ambiguous, isEmpty);
+          expect(summary.words(WordScope.hebrew).length, 8674);
+          expect(summary.words(WordScope.greek).length, 5624);
+          final missing = summary.words(WordScope.missing);
+          expect(missing.length, 111);
+          expect(missing.where((e) => e.notUsed).length, 101);
+          expect(
+            summary.strong
+                .where((e) => e.status == MeaningStatus.approved)
+                .length,
+            1510,
+          );
+          expect(
+            summary.strong
+                .where((e) => e.status == MeaningStatus.pending)
+                .length,
+            12788,
+          );
+          final ids = summary.strong
+              .where((e) => e.id != null)
+              .map((e) => e.id!)
+              .take(450)
+              .toList();
+          final states = (await approvals.statuses(ids))!;
+          expect(states.length, 450);
+          for (final e in summary.strong.where(
+            (e) => states.containsKey(e.id),
+          )) {
+            expect(states[e.id], e.status);
+          }
+          expect(
+            (await runWordSearchQuery(
+              repository: words,
+              query: 'H2416',
+            )).single.approvalStatus,
+            MeaningStatus.approved,
+          );
+          final ctl = ApprovalSummaryController('');
+          addTearDown(ctl.dispose);
+          await ctl.refresh();
+          expect(ctl.error, isNull);
+          expect(
+            ctl.filtered(WordScope.strong, MeaningStatus.approved).length,
+            1510,
+          );
+          await ctl.search('H1649');
+          expect(ctl.filtered(WordScope.missing, null).single.strong, 'H1649');
+          await ctl.search('하다');
+          expect(ctl.error, isNull);
+          expect(ctl.matches!.length, greaterThan(200));
+          final matched = ctl.filtered(WordScope.strong, null);
+          expect(matched.length, greaterThan(200));
+          expect(
+            ctl.filtered(WordScope.strong, MeaningStatus.pending),
+            matched.where((e) => e.status == MeaningStatus.pending),
+          );
+          watch.reset();
+          await ctl.refresh();
+          expect(ctl.error, isNull);
+          debugPrint(
+            '2-6 전체 집계 ${initial}ms, 검색 포함 갱신 ${watch.elapsedMilliseconds}ms, 검색 결과 ${matched.length}개',
+          );
+          expect(await File(db.path).readAsBytes(), orderedEquals(before));
+        },
+        timeout: const Timeout(Duration(minutes: 2)),
+      );
+
+      test('의미 편집·보류·해제·취소 뒤 집계와 검색을 갱신한다', () async {
+        final ctl = ApprovalSummaryController('H2416');
+        addTearDown(ctl.dispose);
+        await ctl.refresh();
+        Future<void> check(MeaningStatus status) async {
+          if (ctl.loading) {
+            final done = Completer<void>();
+            void changed() {
+              if (!ctl.loading && !done.isCompleted) done.complete();
+            }
+
+            ctl.addListener(changed);
+            await done.future.timeout(const Duration(seconds: 20));
+            ctl.removeListener(changed);
+          }
+          expect(ctl.error, isNull);
+          expect(ctl.filtered(WordScope.strong, null).single.status, status);
+          expect((await approvals.statuses([life]))![life], status);
+        }
+
+        await check(MeaningStatus.approved);
+        final original = (await get(life)).current.map((e) => e.text).toList();
+        await edit(life, [...original, '시험']);
+        await check(MeaningStatus.review);
+        await undo();
+        await check(MeaningStatus.approved);
+        await approvals.decide(
+          MeaningRequest(await get(life), MeaningAction.hold, reason: '시험'),
+        );
+        await check(MeaningStatus.held);
+        await undo();
+        await check(MeaningStatus.approved);
+        await approvals.decide(
+          MeaningRequest(await get(life), MeaningAction.revoke),
+        );
+        await check(MeaningStatus.pending);
+      });
       test('이전한 승인과 과거 보류 및 관계의 독립성', () async {
         expect((await get(life)).status, MeaningStatus.approved);
         expect((await get(life)).current.length, 5);
@@ -286,6 +407,73 @@ void main() {
         fail('표시 누락: $text');
       }
 
+      testWidgets('현황에서 미등록 목록과 일반 관계 승인 목록을 열고 돌아온다', (tester) async {
+        await tester.binding.setSurfaceSize(const Size(1100, 1400));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(
+          const MaterialApp(home: ApprovalSummaryScreen()),
+        );
+        await waitText(tester, '미등록 111');
+        expect(find.text('승인 완료  1510'), findsOneWidget);
+        await tester.tap(find.text('미등록 111'));
+        await tester.pumpAndSettle();
+        expect(find.text('111개'), findsOneWidget);
+        expect(find.text('H1649'), findsOneWidget);
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('승인 완료  1459'));
+        await waitText(tester, '1459건');
+        await tester.tap(find.byType(ExpansionTile).first);
+        await tester.pumpAndSettle();
+        expect(find.text('승인 이력'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      });
+      testWidgets('UUID 작업 사본에서 홈 검색 상태와 필터를 확인하고 상세로 이동한다', (tester) async {
+        SharedPreferences.setMockInitialValues({
+          'first_run_brand_intro_seen': true,
+        });
+        await tester.binding.setSurfaceSize(const Size(800, 1600));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(const MaterialApp(home: HomeScreen()));
+        await waitText(tester, '검색 (표기·음역·의미·스트롱)');
+        final field = find.widgetWithText(TextField, '검색 (표기·음역·의미·스트롱)');
+        await tester.enterText(field, 'H2416');
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        final label = find.textContaining('승인 완료');
+        for (int step = 0; step < 60 && label.evaluate().isEmpty; step++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 40)),
+          );
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        expect(label, findsOneWidget);
+        await tester.tap(find.byTooltip('승인 상태별 검색'));
+        await tester.pump();
+        await waitText(tester, '1개');
+        expect(find.text('승인 완료'), findsOneWidget);
+        await tester.tap(find.widgetWithText(ListTile, 'H2416'));
+        for (
+          int step = 0;
+          step < 60 && find.byType(WordDetailScreen).evaluate().isEmpty;
+          step++
+        ) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 40)),
+          );
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<WordDetailScreen>(find.byType(WordDetailScreen)).wordId,
+          life,
+        );
+        await waitText(tester, '연결 관계 5건');
+        await tester.pumpWidget(const SizedBox());
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
+        await tester.pump(const Duration(seconds: 11));
+      });
       testWidgets('상세에서 미승인 의미 확인 및 승인, 이력 조회', (tester) async {
         await tester.binding.setSurfaceSize(const Size(1000, 1600));
         addTearDown(() => tester.binding.setSurfaceSize(null));

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../data/repositories/word_repository.dart';
 import '../domain/home/home_search_result_display_item.dart';
 import 'word_search_query.dart';
+import 'approval_summary_screen.dart';
 
 class MobileWordSearchScreen extends StatefulWidget {
   final WordSearchQueryRunner? queryRunner;
@@ -78,7 +79,26 @@ class _MobileWordSearchScreenState extends State<MobileWordSearchScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('검색')),
+      appBar: AppBar(
+        title: const Text('검색'),
+        actions: [
+          IconButton(
+            tooltip: '승인 상태별 검색',
+            icon: const Icon(Icons.filter_alt_outlined),
+            onPressed: () async {
+              await Navigator.push<void>(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ApprovalSummaryScreen(
+                    initialQuery: _searchController.text,
+                  ),
+                ),
+              );
+              if (mounted) _runSearch();
+            },
+          ),
+        ],
+      ),
       body: SafeArea(
         top: false,
         child: Column(
@@ -150,7 +170,7 @@ class _MobileWordSearchScreenState extends State<MobileWordSearchScreen> {
           itemCount: words.length,
           itemBuilder: (context, index) {
             final item = words[index];
-            final subtitle = item.subtitleMeaning ?? '';
+            final subtitle = item.searchSubtitle;
 
             return ListTile(
               key: ValueKey('mobile-global-search-result-${item.wordId}'),

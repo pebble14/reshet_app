@@ -1,3 +1,6 @@
+import 'package:flutter/foundation.dart';
+import '../../domain/word/approval_summary.dart';
+import '../../database/approval_summary_store.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 import '../../database/relation_approval_store.dart';
 import '../../domain/word/relation_approval.dart';
@@ -18,6 +21,33 @@ class ResearchApprovalRepository {
     }, exclusive: false);
   }
 
+  static final _revision = ValueNotifier<int>(0);
+  static ValueListenable<int> get revision => _revision;
+
+  Future<ApprovalSummary?> summary() {
+    final db = DatabaseService.currentWorkDatabase;
+    if (db == null) return Future.value();
+    return _relationRead((txn) => ApprovalSummaryStore.read(txn, db.path));
+  }
+
+  Future<List<RelationApproval>?> connected(String id) =>
+      _relationRead((txn) => ApprovalSummaryStore.relations(txn, wordId: id));
+
+  Future<Map<String, MeaningStatus>?> statuses(List<String> ids) =>
+      _relationRead((txn) async {
+        final result = <String, MeaningStatus>{};
+        for (var i = 0; i < ids.length; i += 400) {
+          final rows = await ApprovalSummaryStore.words(
+            txn,
+            ids: ids.skip(i).take(400).toList(),
+          );
+          for (final row in rows) {
+            result[row.id!] = row.status;
+          }
+        }
+        return result;
+      });
+
   Future<bool> hasApprovals() async =>
       await _relationRead((_) async => true) ?? false;
   Future<RelationApproval?> relation(int id) =>
@@ -35,6 +65,7 @@ class ResearchApprovalRepository {
     await db.transaction(
       (txn) => RelationApprovalStore.decide(txn, request, generateWordUuid()),
     );
+    _revision.value++;
   }
 
   Future<MeaningApproval?> read(String wordId) async {
@@ -62,5 +93,15 @@ class ResearchApprovalRepository {
         generateWordUuid(),
       );
     });
+    _revision.value++;
+  }
+}
+
+/// 쓰기 트랜잭션이 성공한 뒤에만 열려 있는 현황과 검색 결과를 갱신한다.
+extension ApprovalRefresh on Database {
+  Future<T> approvalTransaction<T>(Future<T> Function(Transaction) body) async {
+    final result = await transaction(body);
+    ResearchApprovalRepository._revision.value++;
+    return result;
   }
 }

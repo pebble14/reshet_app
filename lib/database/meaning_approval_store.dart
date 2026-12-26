@@ -58,8 +58,14 @@ class MeaningApprovalStore {
     )).single;
     final current = await values(db, wordId);
     final rows = await db.rawQuery(
-      """
-      SELECT s.id AS subject, d.id,d.revision,d.previous_decision_id,d.decision_type,
+      "$historyQuery AND s.word_id=? ORDER BY d.revision,m.seq",
+      [wordId],
+    );
+    return fromRows(wordId, word['스트롱넘버'] as String?, current, rows);
+  }
+
+  static const historyQuery = """
+      SELECT s.word_id, s.id AS subject, d.id,d.revision,d.previous_decision_id,d.decision_type,
              d.decided_at,d.reason,d.reopen_condition,d.operation_json,
              src.source_type,src.batch_id,src.verification_level,src.document_id,
              m.seq,m.meaning
@@ -67,11 +73,15 @@ class MeaningApprovalStore {
       LEFT JOIN RESEARCH_DECISION d ON s.id=d.subject_id
       LEFT JOIN RESEARCH_SOURCE src ON d.source_id=src.id
       LEFT JOIN RESEARCH_MEANING_SNAPSHOT m ON d.id=m.decision_id
-      WHERE s.subject_type='meaning' AND s.word_id=?
-      ORDER BY d.revision,m.seq
-    """,
-      [wordId],
-    );
+      WHERE s.subject_type='meaning'
+    """;
+
+  static MeaningApproval fromRows(
+    String wordId,
+    String? strong,
+    List<MeaningValue> current,
+    List<Map<String, Object?>> rows,
+  ) {
     final history = <MeaningDecision>[];
     final stack = <MeaningDecision>[];
     for (int i = 0; i < rows.length;) {
@@ -148,7 +158,7 @@ class MeaningApprovalStore {
     }
     return MeaningApproval(
       wordId: wordId,
-      strong: word['스트롱넘버'] as String?,
+      strong: strong,
       current: List.unmodifiable(current),
       history: List.unmodifiable(history),
       active: stack.lastOrNull,

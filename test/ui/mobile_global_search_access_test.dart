@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:reshet_app/data/repositories/word_repository.dart';
 import 'package:reshet_app/database/database_service.dart';
 import 'package:reshet_app/domain/word/word_detail_like_display_item.dart';
 import 'package:reshet_app/ui/mobile_word_search_screen.dart';
@@ -10,7 +11,6 @@ import 'package:reshet_app/ui/word_detail_screen.dart';
 import 'package:reshet_app/ui/word_graph_cache.dart';
 import 'package:reshet_app/ui/word_graph_screen.dart';
 
-const _representativeWordId = 'H0001_0000';
 const _mobileSearchActionKey = Key('mobile-global-search-action');
 const _mobileSearchFieldKey = Key('mobile-global-search-field');
 const _mobileSearchSubmitKey = Key('mobile-global-search-submit');
@@ -21,6 +21,7 @@ const _selectedPreviewKey = Key('mobile-selected-node-preview');
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  late String representativeWordId;
   late String repoRootPath;
   late String sourceWorkDbPath;
   Directory? isolatedRoot;
@@ -42,6 +43,9 @@ void main() {
     DatabaseService.setDataRootOverrideForTest(
       p.join(isolatedRoot!.path, 'data'),
     );
+    representativeWordId = (await WordRepository().searchStrongExactMap(
+      'H1',
+    )).single.wordId;
   });
 
   tearDown(() async {
@@ -73,7 +77,7 @@ void main() {
     ) async {
       _setSurfaceSize(tester, const Size(800, 900));
       await tester.pumpWidget(
-        MaterialApp(home: WordGraphScreen(centerWordId: _representativeWordId)),
+        MaterialApp(home: WordGraphScreen(centerWordId: representativeWordId)),
       );
       await _waitForGraphBootstrap(tester);
 
@@ -144,7 +148,7 @@ void main() {
     ) async {
       _setSurfaceSize(tester, const Size(900, 900));
       await tester.pumpWidget(
-        MaterialApp(home: WordGraphScreen(centerWordId: _representativeWordId)),
+        MaterialApp(home: WordGraphScreen(centerWordId: representativeWordId)),
       );
       await _waitForGraphBootstrap(tester);
 
@@ -172,7 +176,7 @@ void main() {
                 width: 360,
                 height: 900,
                 child: WordGraphScreen(
-                  centerWordId: _representativeWordId,
+                  centerWordId: representativeWordId,
                   appBarActionPrefix: _buildEmbeddedHistoryActions(),
                 ),
               ),
@@ -233,7 +237,7 @@ void main() {
                 width: 600,
                 height: 900,
                 child: WordGraphScreen(
-                  centerWordId: _representativeWordId,
+                  centerWordId: representativeWordId,
                   appBarActionPrefix: _buildEmbeddedHistoryActions(),
                 ),
               ),
@@ -260,8 +264,8 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: WordGraphScreen(
-            centerWordId: _representativeWordId,
-            selectedWordId: _representativeWordId,
+            centerWordId: representativeWordId,
+            selectedWordId: representativeWordId,
           ),
         ),
       );

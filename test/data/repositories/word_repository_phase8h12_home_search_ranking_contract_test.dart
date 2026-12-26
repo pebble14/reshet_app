@@ -69,10 +69,10 @@ void main() {
         final repository = WordRepository();
         final db = await DatabaseService.openDatabaseFile();
         const keyword = 'H812120';
-        const strongExactWordId = 'T9000_H12_RANK_1_STRONG_EXACT';
-        const strongPrefixWordId = 'T9000_H12_RANK_2_STRONG_PREFIX';
-        const spellingExactWordId = 'T9000_H12_RANK_3_SPELLING_EXACT';
-        const meaningPartialWordId = 'T9000_H12_RANK_4_MEANING_PARTIAL';
+        const strongExactWordId = '8a120000-33ab-4f40-b976-000000000001';
+        const strongPrefixWordId = '8a120000-33ab-4f40-b976-000000000002';
+        const spellingExactWordId = '8a120000-33ab-4f40-b976-000000000003';
+        const meaningPartialWordId = '8a120000-33ab-4f40-b976-000000000004';
         const targetWordIds = <String>{
           strongExactWordId,
           strongPrefixWordId,
@@ -84,7 +84,6 @@ void main() {
           db,
           id: strongExactWordId,
           strongNumber: 'h812120',
-          spelling1: 'strong exact title',
           meaning1: 'strong exact meaning',
           expressionRows: const [
             {
@@ -98,7 +97,6 @@ void main() {
           db,
           id: strongPrefixWordId,
           strongNumber: 'H8121209',
-          spelling1: 'strong prefix title',
           meaning1: 'strong prefix meaning',
           expressionRows: const [
             {
@@ -111,7 +109,6 @@ void main() {
         await _insertWord(
           db,
           id: spellingExactWordId,
-          spelling1: keyword,
           meaning1: 'spelling exact meaning',
           expressionRows: const [
             {'seq': 1, 'is_representative': 1, 'spelling': keyword},
@@ -120,7 +117,6 @@ void main() {
         await _insertWord(
           db,
           id: meaningPartialWordId,
-          spelling1: 'meaning partial title',
           meaning1: 'meaning partial $keyword marker',
           expressionRows: const [
             {
@@ -162,8 +158,9 @@ void main() {
         final repository = WordRepository();
         final db = await DatabaseService.openDatabaseFile();
         const keyword = 'phase8h12-slot-order-token';
-        const fieldIndexTwoWordId = 'T9000_H12_FIELD_A_SLOT2';
-        const fieldIndexOneWordId = 'T9000_H12_FIELD_Z_SLOT1';
+        // 두 번째 표기의 ID가 먼저 정렬되도록 두어 표기 순서가 ID보다 우선하는지 확인한다.
+        const fieldIndexTwoWordId = '8a120000-33ab-4f40-b976-000000000005';
+        const fieldIndexOneWordId = '8a120000-33ab-4f40-b976-000000000006';
         const targetWordIds = <String>{
           fieldIndexTwoWordId,
           fieldIndexOneWordId,
@@ -172,8 +169,6 @@ void main() {
         await _insertWord(
           db,
           id: fieldIndexTwoWordId,
-          spelling1: 'field two visible title',
-          spelling2: keyword,
           meaning1: 'field two meaning',
           expressionRows: const [
             {
@@ -187,7 +182,6 @@ void main() {
         await _insertWord(
           db,
           id: fieldIndexOneWordId,
-          spelling1: keyword,
           meaning1: 'field one meaning',
           expressionRows: const [
             {'seq': 1, 'is_representative': 1, 'spelling': keyword},
@@ -210,13 +204,12 @@ void main() {
     test('finds a word once by its 8th canonical meaning', () async {
       final repository = WordRepository();
       final db = await DatabaseService.openDatabaseFile();
-      const wordId = 'T9000_H12_MEANING8_ONCE';
+      const wordId = '8a120000-33ab-4f40-b976-000000000007';
       const keyword = 'phase32-home-canonical-meaning-08';
 
       await _insertWord(
         db,
         id: wordId,
-        spelling1: 'phase32 home meaning title',
         meaning1: 'phase32 home meaning 1',
         expressionRows: const [
           {
@@ -248,14 +241,13 @@ void main() {
       () async {
         final repository = WordRepository();
         final db = await DatabaseService.openDatabaseFile();
-        const wordId = 'T9000_H12_EXPR7_ONCE';
+        const wordId = '8a120000-33ab-4f40-b976-000000000008';
         const spellingKeyword = 'phase33-home-spelling-07';
         const transliterationKeyword = 'phase33-home-trans-07';
 
         await _insertWord(
           db,
           id: wordId,
-          spelling1: 'phase33 home representative',
           meaning1: 'phase33 home expression seven',
           expressionRows: [
             for (var index = 1; index <= 7; index++)
@@ -324,18 +316,10 @@ Future<void> _insertWord(
   dynamic db, {
   required String id,
   String? strongNumber,
-  required String spelling1,
-  String? spelling2,
   required String meaning1,
   required List<Map<String, Object?>> expressionRows,
 }) async {
-  await db.insert('WORD_TABLE', {
-    'id': id,
-    '언어': '테스트',
-    '스트롱넘버': strongNumber,
-    '표기1': spelling1,
-    '표기2': spelling2,
-  });
+  await db.insert('WORD_TABLE', {'id': id, '언어': '테스트', '스트롱넘버': strongNumber});
 
   for (final row in expressionRows) {
     await db.insert('word_expression_set', {'word_id': id, ...row});

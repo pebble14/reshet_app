@@ -49,16 +49,33 @@ class RelationApprovalStore {
       throw StateError('관계 대상 확인 필요');
     }
     final rows = await db.rawQuery(
-      """
- SELECT d.id AS event,d.revision,d.previous_decision_id,d.decision_type,d.reason,d.reopen_condition,d.operation_json,d.decided_at,
+      "$historyQuery WHERE s.subject_key=? ORDER BY d.revision",
+      [value.key],
+    );
+    return fromRows(
+      value,
+      strong(value.a),
+      strong(value.b),
+      rows,
+      missing: missing,
+    );
+  }
+
+  static const historyQuery = """
+ SELECT s.subject_key,d.id AS event,d.revision,d.previous_decision_id,d.decision_type,d.reason,d.reopen_condition,d.operation_json,d.decided_at,
  src.source_type,src.batch_id,src.verification_level,r.*
  FROM RESEARCH_SUBJECT s LEFT JOIN RESEARCH_DECISION d ON d.subject_id=s.id
  LEFT JOIN RESEARCH_SOURCE src ON src.id=d.source_id
  LEFT JOIN RESEARCH_RELATION_SNAPSHOT r ON r.decision_id=d.id
- WHERE s.subject_key=? ORDER BY d.revision
- """,
-      [value.key],
-    );
+ """;
+
+  static RelationApproval fromRows(
+    RelationValue value,
+    String? strongA,
+    String? strongB,
+    List<Map<String, Object?>> rows, {
+    bool missing = false,
+  }) {
     final history = <RelationDecision>[], stack = <RelationDecision>[];
     for (final row in rows) {
       final action = RelationAction.values.singleWhere(
@@ -101,8 +118,8 @@ class RelationApprovalStore {
     }
     return RelationApproval(
       value,
-      strong(value.a),
-      strong(value.b),
+      strongA,
+      strongB,
       List.unmodifiable(history),
       stack.lastOrNull,
       !missing && value.id != null,

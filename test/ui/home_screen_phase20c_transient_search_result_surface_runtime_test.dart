@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:reshet_app/data/repositories/word_repository.dart';
 import 'package:reshet_app/database/database_service.dart';
 import 'package:reshet_app/ui/home_screen.dart';
 import 'package:reshet_app/ui/word_detail_screen.dart';
@@ -70,8 +71,8 @@ void main() {
     testWidgets(
       'large-screen search returns to the Rail word after changing graph center',
       (tester) async {
-        const adamWordId = 'H0120_0000';
-        const adamNameWordId = 'H0121_0000';
+        final adamWordId = await _strongWordId(tester, 'H120');
+        final adamNameWordId = await _strongWordId(tester, 'H121');
         _setSurfaceSize(tester, const Size(1440, 1000));
         await tester.pumpWidget(const MaterialApp(home: HomeScreen()));
         final rail = _strongRailListFinder();
@@ -105,7 +106,7 @@ void main() {
         );
 
         final adamNameNode = find.byKey(
-          const ValueKey('graph-peripheral-node:$adamNameWordId'),
+          ValueKey('graph-peripheral-node:$adamNameWordId'),
         );
         await _pumpUntil(
           tester,
@@ -138,7 +139,7 @@ void main() {
 
         final searchField = find.widgetWithText(TextField, '검색 (표기·음역·의미·스트롱)');
         final candidate = find.byKey(
-          const ValueKey('large-screen-transient-search-result-$adamWordId'),
+          ValueKey('large-screen-transient-search-result-$adamWordId'),
         );
         await tester.enterText(searchField, '아담');
 
@@ -353,17 +354,16 @@ void main() {
             .state<ScrollableState>(_scrollableInside(_strongRailListFinder()))
             .position;
         final railOffsetBeforeSelection = railPosition.pixels;
+        final h2WordId = await _strongWordId(tester, 'H2');
         await tester.tap(
-          find.byKey(
-            const Key('large-screen-transient-search-result-H0002_0000'),
-          ),
+          find.byKey(Key('large-screen-transient-search-result-$h2WordId')),
         );
         final detail = find.byType(WordInfoPanel);
         await _pumpUntil(
           tester,
           () =>
               find
-                  .byKey(const Key('graph-center-node:H0002_0000'))
+                  .byKey(Key('graph-center-node:$h2WordId'))
                   .evaluate()
                   .isNotEmpty &&
               detail.evaluate().isNotEmpty,
@@ -920,18 +920,27 @@ Finder _scrollableInside(Finder parent) {
   return find.descendant(of: parent, matching: find.byType(Scrollable)).first;
 }
 
-Finder _leftSearchCandidateTiles() {
-  return find.descendant(
-    of: find.byWidgetPredicate(
-      (widget) =>
-          widget is ListView &&
-          widget.key !=
-              const Key('large-screen-transient-search-result-list') &&
-          widget.itemExtent == null,
-      description: 'left search result ListView',
-    ),
-    matching: find.byType(ListTile),
+Future<String> _strongWordId(WidgetTester tester, String strong) async {
+  final matches = await tester.runAsync(
+    () => WordRepository().searchStrongExactMap(strong),
   );
+  return matches!.single.wordId;
+}
+
+Finder _leftSearchCandidateTiles() {
+  // 왼쪽 Strong 입력란과 목록을 함께 감싼 열만 검사한다.
+  // Explorer 상세의 Strong 원자료 펼침 항목도 ListTile을 사용한다.
+  final leftPane = find
+      .ancestor(
+        of: find.widgetWithText(TextField, 'Strong/스트롱'),
+        matching: find.byType(Column),
+      )
+      .first;
+  expect(
+    find.descendant(of: leftPane, matching: _strongRailListFinder()),
+    findsOneWidget,
+  );
+  return find.descendant(of: leftPane, matching: find.byType(ListTile));
 }
 
 Finder _strongRailListFinder() {

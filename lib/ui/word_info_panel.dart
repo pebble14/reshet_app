@@ -180,6 +180,7 @@ class WordInfoPanel extends StatelessWidget {
               ),
           ],
         ),
+        if (wordId != null && onEdit != null) ConnectedApprovalSummary(wordId!),
       ],
     );
   }

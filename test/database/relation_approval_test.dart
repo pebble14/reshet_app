@@ -1,3 +1,4 @@
+import 'package:reshet_app/domain/word/approval_summary.dart';
 import 'package:reshet_app/ui/relation_presentation.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -50,6 +51,7 @@ void main() {
     await File('data/reshet_seed.db').copy(p.join(temp.path, 'reshet_work.db'));
     await reopen();
     expect(await approvals.relation(1), isNull);
+    expect(await approvals.summary(), isNull);
     expect(
       await db.rawQuery(
         "SELECT * FROM sqlite_master WHERE name LIKE 'RESEARCH_%'",
@@ -130,6 +132,72 @@ void main() {
             approve: approve,
           );
 
+      test('일반·임시 참조 분모와 연결 목록, 변경·취소 후 집계', () async {
+        final summary = (await approvals.summary())!;
+        expect(summary.current.length, 14320);
+        final general = summary.current.where(RelationScope.general.includes);
+        final refs = summary.current.where(RelationScope.reference.includes);
+        expect(general.length, 8665);
+        expect(refs.length, 5655);
+        expect(general.where((e) => e.approved).length, 1459);
+        expect(refs.where((e) => e.approved).length, 1);
+        expect(summary.deleted.length, 19);
+        expect(summary.ordinary.length, 72);
+        expect(summary.candidates, isEmpty);
+        expect(
+          (await approvals.connected(soul))!.map((r) => r.value.id),
+          summary.current
+              .where((e) => [e.value.a, e.value.b].contains(soul))
+              .map((e) => e.value.id),
+        );
+        final row = await live();
+        await change(row, '시험');
+        expect(
+          (await approvals.summary())!.current
+              .singleWhere((r) => r.value.id == 5483)
+              .label,
+          '재검토 필요',
+        );
+        await undo();
+        expect(
+          (await approvals.summary())!.current.where((e) => e.approved).length,
+          1460,
+        );
+      });
+      test('삭제 승인과 일반 삭제, 비생성 및 후보 보류를 중복 집계하지 않는다', () async {
+        Future<void> counts(
+          int liveCount,
+          int deleted,
+          int ordinary, [
+          String? candidateLabel,
+        ]) async {
+          final data = (await approvals.summary())!;
+          expect(
+            [data.current.length, data.deleted.length, data.ordinary.length],
+            [liveCount, deleted, ordinary],
+          );
+          expect(data.candidates.map((e) => e.label), [?candidateLabel]);
+        }
+
+        await words.deleteRelation(
+          5483,
+          expected: await live(),
+          deletionReason: '시험',
+        );
+        await counts(14319, 20, 72);
+        await undo();
+        await counts(14320, 19, 72);
+        await words.deleteRelation(5483);
+        await counts(14319, 19, 73);
+        await undo();
+        await act(await candidate(), RelationAction.reject, '시험');
+        await counts(14320, 19, 72, '비생성 결정');
+        await undo();
+        await act(await candidate(), RelationAction.hold, '시험');
+        await counts(14320, 19, 72, '판단 보류');
+        await act(await candidate(), RelationAction.resume);
+        await counts(14320, 19, 72);
+      });
       test('이전 관계와 삭제 스냅샷을 모두 대조한다', () async {
         final ids = await db.query(
           'RESEARCH_SUBJECT',

@@ -182,7 +182,22 @@ class _MeaningApprovalSectionState extends State<MeaningApprovalSection> {
   @override
   void initState() {
     super.initState();
+    ResearchApprovalRepository.revision.addListener(_refresh);
     _data = _repo.read(widget.wordId);
+  }
+
+  @override
+  void dispose() {
+    ResearchApprovalRepository.revision.removeListener(_refresh);
+    super.dispose();
+  }
+
+  void _refresh() {
+    if (mounted && !_busy) {
+      setState(() {
+        _data = _repo.read(widget.wordId);
+      });
+    }
   }
 
   @override

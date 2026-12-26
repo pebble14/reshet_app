@@ -162,3 +162,35 @@ PRAGMA foreign_key_check;
 [개선본 시험 안내](../release/windows_relation_approval_ui_trial.md)는 기존 2-5 사용자 시험을 마친 DB의 복사본을 기준으로 한다. 기본 동작 검증에는 계속 2-3의 별도 사본을 사용한다. 영어 전환 기능과 DB 변경은 포함하지 않는다.
 
 사용자가 개선본 시험 4개 항목을 모두 통과했다. H5315와 G5590의 과거 승인 두 건에서 각각 추가된 ‘시험’과 삭제된 ‘ 2’의 강조, 좁은 창의 상하 배치를 확인했다. H2416과의 관계에서는 승인·삭제 이력의 한국어 표시를, H5314와의 관계에서는 ‘시험 1’ 메모와 ‘기존 데이터 기반’ 표시를 확인했다.
+
+## 2-6 연구 승인 현황
+
+[Windows 시험 안내](../release/windows_approval_summary_trial.md) · [일괄 조회](../../lib/database/approval_summary_store.dart) · [집계 모델](../../lib/domain/word/approval_summary.dart)
+
+승인 관리 자료가 있는 현재 작업 DB에서 읽는다. 집계 테이블을 추가하거나 과거 승인 문서를 다시 적용하지 않는다. 의미와 관계의 현재 값은 한 트랜잭션에서 읽고, 상세 화면에서 사용하는 이력 연결·취소·스냅샷 비교 규칙으로 판정한다. 검색은 기존 순위를 유지한다. 승인 상태별 검색은 전체 일치 항목을 기준으로 필터링한다. 승인 관리 자료가 없는 DB에서는 현황을 제공하지 않는다.
+
+- 의미는 H1~H8674와 G1~G5624를 기준으로 한다. 미등록은 전체 기준 미승인에 포함하고 등록 기준 분모에서 뺀다. 기존 Strong 원자료에 명시된 G2717과 G3203~G3302가 미등록이면 Not Used로 표시한다. 번호가 없거나 범위 밖인 어휘는 따로 열람한다. 중복 번호는 하나의 UUID를 임의 선택하지 않고 상태 합계에서 분리하고, 기준 번호 분모에는 한 번만 포함한다.
+- 관계는 현재 선만 센다. 기본 분모에서 `relation_type='strong_reference'`를 제외하고 임시 참조와 전체 현황을 병기한다. 승인 여부는 근거 수준과 독립적이다. 연결 관계는 해당 단어 양쪽 방향의 현재 선을 센다.
+- 유효한 비생성 결정과 미생성 후보 보류는 별도 목록으로 표시한다. 삭제 승인과 일반 삭제는 구분한다. 기존 이전분은 삭제 이력 ID로, 직접 판단은 변경 묶음과 관계 ID로 대조해 중복을 방지한다. 취소된 삭제는 제외한다.
+
+### 2-3 기준 사본 대조
+
+의미는 전체 14,298개 중 1,510개 승인, 미승인 12,788개다. 등록 14,187개와 미등록 111개, 별도 어휘 846개를 확인했다. 일반 연구 관계 8,665건 중 승인 1,459건, 임시 참조 5,655건 중 승인 1건이다. 삭제 승인 19건과 일반 삭제 72건을 분리했다. 조회 전후 사본 파일의 바이트가 일치했다.
+
+격리한 시험 환경에서 아래 명령으로 승인·표시 테스트 31건을 통과했다. 1회 측정에서 전체 집계 459ms, ‘하다’ 검색을 포함한 갱신 750ms, 전체 Strong 검색 결과 1,979개였다. 테스트 환경 측정값이며 Windows 사용 중의 응답 시간은 사용자가 확인한다.
+
+```powershell
+flutter test --no-pub --dart-define=RESHET_APPROVAL_TRIAL=true test/database/meaning_approval_test.dart test/database/relation_approval_test.dart test/ui/relation_presentation_test.dart
+```
+
+별도의 기존 검색 검사 19건을 같은 UUID 사본에서 대조했다. 변경 전 `5560ab05`와 변경 후 모두 9건 통과, 동일한 10건 실패였다. `word_repository_phase8h12_home_search_ranking_contract_test.dart` 4건은 제거된 표기 컬럼에 삽입을 시도하고, `mobile_global_search_access_test.dart` 4건과 `home_screen_phase20c_transient_search_result_surface_runtime_test.dart` 2건은 그래프 초기화·선택과 목록 표시 조건에서 실패했다. 이 기존 테스트의 기대값은 변경하지 않았다. 현재 UUID로 홈 검색에서 승인 필터를 거쳐 H2416 상세와 연결 관계 5건을 여는 경로는 위 31건에 포함된다.
+
+### 검색 테스트 현행화 후 재검증
+
+2026-12-26에 위 세 테스트 파일을 현행화했다. 검색 순위 검사는 표기를 `word_expression_set`에만 넣고 시험용 단어에는 UUIDv4 형식의 고정 ID를 사용한다. 두 번째 표기가 ID 순으로 앞서는 조건을 유지해 표기 순위가 ID보다 우선하는지 확인했다. 화면 검사는 격리 사본에서 H1·H2·H120·H121의 실제 ID를 조회한다. 왼쪽 목록 검사는 Strong 입력란과 목록이 함께 있는 영역을 확인한 뒤 그 안의 검색 결과만 검사한다.
+
+기존 기대값을 유지하고 같은 2-3 사본에서 아래 검색 검사 19건과 위 승인 검사 31건을 재실행해 모두 통과했다. H120에서 H121로 중심을 옮긴 뒤 통합 검색으로 H120에 복귀하고 뒤로·앞으로 이동하는 경로도 통과했다. 모바일 위젯 테스트 환경에서 `shared_preferences` 플러그인을 사용할 수 없어 그래프 언어색 설정을 읽지 못했다는 로그가 남았다. 저장한 색상 복원은 이번 검증 범위에 포함되지 않는다.
+
+```powershell
+flutter test --no-pub test/data/repositories/word_repository_phase8h12_home_search_ranking_contract_test.dart test/ui/mobile_global_search_access_test.dart test/ui/home_screen_phase20c_transient_search_result_surface_runtime_test.dart
+```

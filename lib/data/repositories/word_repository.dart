@@ -1,3 +1,4 @@
+import 'research_approval_repository.dart';
 import '../../database/relation_approval_store.dart';
 import '../../domain/word/relation_approval.dart';
 import '../../domain/relation/strong_reference.dart';
@@ -3608,7 +3609,7 @@ class WordRepository {
     final db = await DatabaseService.openDatabaseFile();
     final groupId = _newHistoryGroupId();
 
-    await db.transaction((txn) async {
+    await db.approvalTransaction((txn) async {
       final before = await _getRelationRowById(txn, relationId);
       if (before == null) {
         throw Exception('삭제할 관계를 찾을 수 없습니다: $relationId');
@@ -3792,7 +3793,7 @@ class WordRepository {
         ? null
         : trimmedRelationGroupId;
 
-    await db.transaction((txn) async {
+    await db.approvalTransaction((txn) async {
       if (expected != null) {
         await RelationApprovalStore.check(txn, relationId, expected);
       }
@@ -4092,7 +4093,7 @@ class WordRepository {
         ? null
         : trimmedRelationGroupId;
 
-    return await db.transaction((txn) async {
+    return await db.approvalTransaction((txn) async {
       final normalizedStatusCode =
           await _requireValidRelationStatusCodeOnExecutor(txn, statusCode);
       final normalizedRelationType = _normalizeNullableCode(relationType);
@@ -4550,7 +4551,7 @@ class WordRepository {
     }
 
     final standard = await _resolveStandardLanguage(payload);
-    return db.transaction((txn) async {
+    return db.approvalTransaction((txn) async {
       for (var attempt = 0; attempt < 8; attempt++) {
         final id = _uuidGenerator();
         if (!isWordUuid(id)) {
@@ -4577,7 +4578,9 @@ class WordRepository {
   }) async {
     final db = await DatabaseService.openDatabaseFile();
     final standard = await _resolveStandardLanguage(payload);
-    await db.transaction((txn) => _insertWord(txn, id, payload, standard));
+    await db.approvalTransaction(
+      (txn) => _insertWord(txn, id, payload, standard),
+    );
   }
 
   Future<void> _insertWord(
@@ -4691,7 +4694,7 @@ class WordRepository {
     }
 
     final db = await DatabaseService.openDatabaseFile();
-    return await db.transaction((txn) async {
+    return await db.approvalTransaction((txn) async {
       final wordRows = await txn.query(
         'WORD_TABLE',
         columns: ['id'],
@@ -4806,7 +4809,7 @@ class WordRepository {
     final db = await DatabaseService.openDatabaseFile();
     final groupId = _newHistoryGroupId();
 
-    await db.transaction((txn) async {
+    await db.approvalTransaction((txn) async {
       final wordRows = await txn.query(
         'WORD_TABLE',
         columns: _wordCoreSnapshotColumns,
@@ -4900,7 +4903,7 @@ class WordRepository {
     );
 
     final standard = await _resolveStandardLanguage(payload);
-    await db.transaction((txn) async {
+    await db.approvalTransaction((txn) async {
       if (approval != null) {
         if (approval.action != MeaningAction.approve) {
           throw ArgumentError('편집 후 승인만 가능합니다.');
@@ -6010,7 +6013,7 @@ class WordRepository {
   Future<UndoLastChangeResult> undoLastChange() async {
     final db = await DatabaseService.openDatabaseFile();
 
-    return await db.transaction((txn) async {
+    return await db.approvalTransaction((txn) async {
       final cutoff = await MeaningApprovalStore.importedThrough(txn);
       final latestRows = await txn.rawQuery(
         '''

@@ -26,6 +26,8 @@ import 'word_graph_cache.dart';
 import 'word_graph_screen.dart';
 import 'word_explorer_screen.dart';
 import 'word_search_query.dart';
+import 'approval_summary_screen.dart';
+import '../data/repositories/research_approval_repository.dart';
 
 /// 검색·탐색 workspace와 데이터 maintenance 흐름의 최상위 화면이다.
 class HomeScreen extends StatefulWidget {
@@ -448,6 +450,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    ResearchApprovalRepository.revision.addListener(_approvalChanged);
     _initializeDatabase();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_checkAndShowFirstRunBrandIntro());
@@ -1407,7 +1410,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       final item = words[index];
                       final wordId = item.wordId;
                       final displaySummary = _buildSearchResultSummary(item);
-                      final subtitleText = item.subtitleMeaning ?? '';
+                      final subtitleText = item.searchSubtitle;
 
                       return ListTile(
                         key: ValueKey(
@@ -1550,6 +1553,16 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         actions: [
           IconButton(
+            tooltip: '연구 승인 현황',
+            icon: const Icon(Icons.fact_check_outlined),
+            onPressed:
+                _isLoading ||
+                    _dbErrorMessage != null ||
+                    _isDatabaseMaintenanceInProgress
+                ? null
+                : () => _showApprovals(),
+          ),
+          IconButton(
             onPressed: _isRestoring ? null : _showThemeDialog,
             icon: const Icon(Icons.settings_outlined),
             tooltip: '설정',
@@ -1636,6 +1649,11 @@ class _HomeScreenState extends State<HomeScreen> {
                               tooltip: '검색',
                             ),
                             IconButton(
+                              icon: const Icon(Icons.filter_alt_outlined),
+                              tooltip: '승인 상태별 검색',
+                              onPressed: () => _showApprovals(search: true),
+                            ),
+                            IconButton(
                               onPressed: _clearSearch,
                               icon: const Icon(Icons.clear),
                               tooltip: '초기화',
@@ -1661,6 +1679,11 @@ class _HomeScreenState extends State<HomeScreen> {
                               onPressed: _runSearch,
                               icon: const Icon(Icons.search),
                               tooltip: '검색',
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.filter_alt_outlined),
+                              tooltip: '승인 상태별 검색',
+                              onPressed: () => _showApprovals(search: true),
                             ),
                             IconButton(
                               onPressed: _clearSearch,
@@ -1738,7 +1761,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             final displaySummary = _buildSearchResultSummary(
                               item,
                             );
-                            final subtitleText = item.subtitleMeaning ?? '';
+                            final subtitleText = item.searchSubtitle;
                             final isCurrentLargeScreenTarget =
                                 isLargeScreen &&
                                 wordId == _largeScreenExplorerWordId;
@@ -1954,6 +1977,26 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// 현재 검색 상태에 맞춰 홈 리스트 Future를 다시 만든다.
+  void _approvalChanged() {
+    if (mounted &&
+        !_isShowingDefaultStrongList &&
+        !_isDatabaseMaintenanceInProgress) {
+      _refreshWords();
+    }
+  }
+
+  Future<void> _showApprovals({bool search = false}) async {
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ApprovalSummaryScreen(
+          initialQuery: search ? _searchController.text : null,
+        ),
+      ),
+    );
+    if (mounted) _refreshWords();
+  }
+
   void _refreshWords() {
     setState(() {
       _setVisibleWordListFuture();
@@ -1970,6 +2013,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    ResearchApprovalRepository.revision.removeListener(_approvalChanged);
     _cancelPendingStrongJump();
     _strongRailScrollController.dispose();
     _listScrollController.dispose();

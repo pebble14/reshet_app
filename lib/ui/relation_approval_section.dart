@@ -1,4 +1,5 @@
 import 'relation_presentation.dart';
+import '../domain/word/meaning_approval.dart';
 import '../data/repositories/word_repository.dart';
 import 'package:flutter/material.dart';
 import '../data/repositories/research_approval_repository.dart';
@@ -219,6 +220,122 @@ class RelationApprovalSection extends StatelessWidget {
   }
 }
 
+class ConnectedApprovalSummary extends StatefulWidget {
+  final String id;
+  const ConnectedApprovalSummary(this.id, {super.key});
+  @override
+  State<ConnectedApprovalSummary> createState() =>
+      _ConnectedApprovalSummaryState();
+}
+
+class _ConnectedApprovalSummaryState extends State<ConnectedApprovalSummary> {
+  late Future<List<RelationApproval>?> rows = relationResearch.connected(
+    widget.id,
+  );
+  @override
+  void initState() {
+    super.initState();
+    ResearchApprovalRepository.revision.addListener(_refresh);
+  }
+
+  void _refresh() => setState(() {
+    rows = relationResearch.connected(widget.id);
+  });
+  @override
+  void didUpdateWidget(ConnectedApprovalSummary oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.id != widget.id) rows = relationResearch.connected(widget.id);
+  }
+
+  @override
+  void dispose() {
+    ResearchApprovalRepository.revision.removeListener(_refresh);
+    super.dispose();
+  }
+
+  Future<void> _show(String label) async {
+    final id = widget.id;
+    final names = await RelationPresentation.korean(WordRepository());
+    if (!mounted || widget.id != id) return;
+    await showDialog<void>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text('연결 관계 · $label'),
+        content: SizedBox(
+          width: 540,
+          child: ValueListenableBuilder(
+            valueListenable: ResearchApprovalRepository.revision,
+            builder: (_, revision, child) =>
+                FutureBuilder<List<RelationApproval>?>(
+                  future: relationResearch.connected(id),
+                  builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                      return Text('조회 실패 ${snapshot.error}');
+                    }
+                    if (snapshot.connectionState != ConnectionState.done) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    final list =
+                        snapshot.data
+                            ?.where((r) => r.label == label)
+                            .toList() ??
+                        [];
+                    if (list.isEmpty) return const Text('해당 상태의 연결 관계가 없습니다.');
+                    return ListView.separated(
+                      shrinkWrap: true,
+                      itemCount: list.length,
+                      separatorBuilder: (_, _) => const Divider(),
+                      itemBuilder: (_, i) => Column(
+                        children: [
+                          RelationDetails(names, list[i], list[i].value),
+                          RelationApprovalSection(
+                            state: list[i],
+                            names: names,
+                            onChanged: () {},
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c),
+            child: const Text('닫기'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<List<RelationApproval>?>(
+    future: rows,
+    builder: (_, snapshot) {
+      if (snapshot.hasError) return const Text('연결 관계 승인 현황을 읽지 못했습니다.');
+      final list = snapshot.data;
+      if (list == null || snapshot.connectionState != ConnectionState.done) {
+        return const SizedBox.shrink();
+      }
+      return Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text('연결 관계 ${list.length}건'),
+          for (final s in MeaningStatus.values)
+            TextButton(
+              onPressed: () => _show(s.label),
+              child: Text(
+                '${s.label} ${list.where((e) => e.label == s.label).length}',
+              ),
+            ),
+        ],
+      );
+    },
+  );
+}
+
 class WordRelationHistory extends StatelessWidget {
   final String wordId;
   const WordRelationHistory(this.wordId, {super.key});
@@ -259,9 +376,9 @@ class WordRelationHistory extends StatelessWidget {
                             itemBuilder: (c, i) => RelationApprovalSection(
                               state: list[i],
                               names: names,
-                              onChanged: () => refresh(
-                                () => rows = relationResearch.relations(wordId),
-                              ),
+                              onChanged: () => refresh(() {
+                                rows = relationResearch.relations(wordId);
+                              }),
                             ),
                           );
                         },
