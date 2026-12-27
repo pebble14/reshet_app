@@ -18,7 +18,7 @@ import 'strong_source_section_test.dart' as source_test show expand, follow;
 import 'package:reshet_app/ui/word_graph_screen.dart';
 import 'package:reshet_app/ui/approval_summary_screen.dart';
 
-final folder = Directory('build/reader_trial_v2/scripture');
+final folder = Directory('build/reader_trial_v3/scripture');
 final repo = ScriptureRepository(folder);
 const approvalFile = String.fromEnvironment('READER_APPROVAL_COPY');
 final dbRoot = Directory('build/reader_word_tests');
@@ -148,12 +148,13 @@ void main() {
       'SELECT RMAC FROM RMAC_TABLE INTERSECT SELECT RMAC FROM RMAC_TABLE_KR',
     )).map((r) => r['RMAC']).toSet();
     expect(known.length, 1227);
+    final simple = RegExp(r'^G(\d+)(?:_[A-Za-z])?$');
     for (final (edition, units, extra, unknown) in [
       ('OSHB', 305507, 1214, 0),
       ('RP', 140149, 27, 31),
-      ('TAGNT', 138013, 0, 8117),
-      ('TAG_SBL', 137121, 0, 8060),
-      ('TAG_Byz', 135834, 0, 8077),
+      ('TAGNT', 138029, 0, 8119),
+      ('TAG_SBL', 137210, 0, 8070),
+      ('TAG_Byz', 137240, 0, 8184),
     ]) {
       int count = 0, multi = 0, unparsed = 0, loose = 0;
       for (final code in repo.books(edition)) {
@@ -169,10 +170,16 @@ void main() {
             }
             for (final item in group) {
               if (edition != 'OSHB' && !known.contains(item.code)) unparsed++;
-              if (edition.startsWith('TAG') &&
-                  item.raw.contains(RegExp(r'\d[A-Z]$')) &&
-                  item.numbers.isNotEmpty) {
-                fail('확장 번호 임의 연결');
+              if (edition.startsWith('TAG')) {
+                final match = simple.firstMatch(item.simpleStrong!.trim());
+                // 기존 Strong 정규화 계약은 G0001~G5624만 허용한다.
+                final value = int.tryParse(match?[1] ?? '') ?? 0;
+                final valid = value < 1 || value > 5624
+                    ? <String>[]
+                    : ['G${value.toString().padLeft(4, '0')}'];
+                if (item.numbers.join(',') != valid.join(',')) {
+                  fail('12열과 다른 번호 연결');
+                }
               }
             }
           }
@@ -184,6 +191,52 @@ void main() {
       );
     }
   }, timeout: const Timeout(Duration(minutes: 2)));
+  test('TAGNT 이전 화면 선택의 재배치와 분리된 범위 보호', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = ReaderPreferences();
+    final b = await repo.load('TAG_Byz', 'Act');
+    final row = b.rows.firstWhere((v) => v.previousPositions.indexOf(0) > 0);
+    final src = {
+      'active': 0,
+      'tab': 0,
+      'size': 21,
+      'sync': true,
+      'panes': [
+        {
+          'edition': b.edition,
+          'book': b.code,
+          'version': b.version,
+          'parsing': '',
+          'offset': 90,
+          'at': [row.chapter, row.verse, 1],
+          'ranges': [
+            [row.chapter, row.verse, 1, 0, 1],
+          ],
+        },
+      ],
+    };
+    await prefs.write(jsonEncode(src));
+    final c = ReaderController(repo, preferences: prefs);
+    await c.start();
+    expect(c.blocked, isFalse);
+    final p = c.state.panes.single;
+    expect(p.marks.single.start, row.previousPositions.indexOf(0));
+    expect(c.offsets[p], 0);
+    c.dispose();
+    const split = Passage(
+      '1',
+      '1',
+      1,
+      ['a', 'b', 'c'],
+      [],
+      [],
+      [],
+      [],
+      'source',
+      [0, -1, 1],
+    );
+    expect(() => split.previousRange(0, 2), throwsA(isA<ReaderError>()));
+  });
   test('분석 없는 판본에 외부 번호를 붙이지 않는다', () async {
     for (final e in ['RP_PA', 'RP_ACT24', 'RP_var', 'LXX', 'WEB', 'SBL']) {
       expect(
@@ -200,6 +253,10 @@ void main() {
     expect(tag.lemma, isNotEmpty);
     expect(tag.code, 'N-NSF');
     expect(tag.raw, 'G0976');
+    final expanded = (await repo.load('TAGNT', 'Mat')).rows.first.at(2).single;
+    expect(expanded.raw, 'G2424G');
+    expect(expanded.numbers, ['G2424']);
+    expect(expanded.simpleStrong, startsWith('G2424'));
     for (final source in [tag, rp]) {
       expect(await service.grammar(source), contains('주격'));
       expect(await service.grammar(source), contains('단수'));

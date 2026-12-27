@@ -18,7 +18,7 @@ import sources
 import reader_analysis as analysis
 
 BUILD = HERE.parents[1] / "build"
-DEST = BUILD / "reader_trial_v2" / "scripture"
+DEST = BUILD / "reader_trial_v3" / "scripture"
 OT = "Gen Exod Lev Num Deut Josh Judg Ruth 1Sam 2Sam 1Kgs 2Kgs 1Chr 2Chr Ezra Neh Esth Job Ps Prov Eccl Song Isa Jer Lam Ezek Dan Hos Joel Amos Obad Jonah Mic Nah Hab Zeph Hag Zech Mal".split()
 RP = "MAT MAR LUK JOH ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAM 1PE 2PE 1JO 2JO 3JO JUD REV".split()
 SBL = "Matt Mark Luke John Acts Rom 1Cor 2Cor Gal Eph Phil Col 1Thess 2Thess 1Tim 2Tim Titus Phlm Heb Jas 1Pet 2Pet 1John 2John 3John Jude Rev".split()
@@ -65,7 +65,7 @@ class Pack:
             require(ch and verse and all(units), (edition, book, ch, verse))
             repeats[ch, verse] += 1
             if len(notes)>1:
-                tokens, loose = notes[1:]
+                tokens, loose = notes[1:3]
                 require(not tokens or len(units)==len(tokens), (edition, book, ch, verse))
                 self.count[edition+" analyses"] += sum(map(len,tokens))+len(loose)
             data.append([ch, verse, repeats[ch, verse], units, refs, *notes])
@@ -80,7 +80,7 @@ class Pack:
         self.index.setdefault(edition, {})[book] = {
             "source": source + member, "version": self.pins[source],
             "hash": sources.digest(target), "rows": len(data),
-            "parsing": self.pins[parsing.relative_to(self.root).as_posix()] if parsing else ""
+            "parsing": self.pins[parsing.relative_to(self.root).as_posix()] if parsing else ("tagnt-v3" if edition.startswith("TAG") else "")
         }
 
     def oshb(self):
@@ -105,6 +105,9 @@ class Pack:
             self.book("OSHB", book, path, rows)
 
     def tagnt(self):
+        # RP와 Byz는 다른 판본이다. 같은 절 전체 철자가 일치할 때만 이동을 뒷받침한다.
+        labels = "Mat Mrk Luk Jhn Act Rom 1Co 2Co Gal Eph Php Col 1Th 2Th 1Ti 2Ti Tit Phm Heb Jas 1Pe 2Pe 1Jn 2Jn 3Jn Jud Rev".split()
+        profiles = {"TAGNT": ("NA27", "NA28"), "TAG_SBL": ("SBL",), "TAG_Byz": ("Byz",)}
         for path in sorted((self.root / "biblical_occurrences").rglob("TAGNT *.txt"), reverse=True):
             books = {}
             for line in path.read_text(encoding="utf-8-sig").splitlines():
@@ -113,15 +116,30 @@ class Pack:
                     continue
                 book, ch, verse = m.groups()
                 fields = line.split("\t")
-                editions = fields[5].split("+")
-                for key, flags in (("TAGNT", ("NA27","NA28")), ("TAG_SBL", ("SBL",)), ("TAG_Byz", ("Byz",))):
-                    if any(flag in editions for flag in flags):
-                        units, refs, tokens = books.setdefault((key, book), {}).setdefault((ch, verse), ([], [], []))
-                        tokens.append(analysis.tagnt(fields))
-                        units.append(fields[1].partition(" (")[0])
-                        refs.append(fields[0])
+                require(len(fields) == 17, "TAGNT 열 수")
+                for key, flags in profiles.items():
+                    markers = analysis.membership(fields[5], flags)
+                    if markers:
+                        books.setdefault((key, book), {}).setdefault((ch, verse), []).append(
+                            (fields, markers, bool(set(flags) & set(fields[5].split("+")))))
             for (key, book), verses in books.items():
-                self.book(key, book, path, [(c,v,u,r,[],a,[]) for (c,v),(u,r,a) in verses.items()])
+                witness = {}
+                if key != "TAGNT":
+                    j = labels.index(book)
+                    name = "SBL_"+SBL[j] if key == "TAG_SBL" else "RP_"+RP[j]
+                    for v in json.loads(gzip.decompress((self.folder/(name+".gz")).read_bytes())):
+                        witness[v[0],v[1]] = v[3]
+                rows = []
+                for (ch, verse), group in verses.items():
+                    order, state = analysis.order(group, key, witness.get((ch,verse)))
+                    self.count[key+" "+state] += 1
+                    old = {n:i for i,n in enumerate(n for n,item in enumerate(group) if item[2])}
+                    values = [group[n][0] for n in order]
+                    rows.append((ch, verse, [x[1].partition(" (")[0] for x in values],
+                                 [x[0] for x in values], [],
+                                 [analysis.tagnt(x) for x in values], [],
+                                 state, [old.get(n,-1) for n in order]))
+                self.book(key, book, path, rows)
 
     def rp(self):
         base = self.root / "editions_v1/rp/editions/rp2018-2023/csv/accented"
@@ -200,23 +218,23 @@ class Pack:
 
     def build(self):
         self.oshb()
-        self.tagnt()
         self.rp()
         self.sbl()
+        self.tagnt()
         self.usfm("LXX", "grcbrent_usfm.zip")
         self.usfm("WEB", "engwebp_usfm.zip")
         print(self.count)
         print({k:len(v) for k,v in self.index.items()})
         for key, count in {"OSHB rows":23213,"OSHB analyses":306785,
-                           "RP aligned":140149,"RP alternatives":27,"RP analyses":140176,"TAGNT units":138013,"TAG_SBL units":137121,
-                           "TAG_Byz units":135834,"RP rows":7957,"RP_var rows":7957,
+                           "RP aligned":140149,"RP alternatives":27,"RP analyses":140176,"TAGNT units":138029,"TAG_SBL units":137210,
+                           "TAG_Byz units":137240,"RP rows":7957,"RP_var rows":7957,
                            "RP_PA rows":12,"RP_ACT24 rows":3,"SBL rows":7927,
                            "SBL units":137554,"prefix":6958,"suffix":137554,
                            "notes":1231,"note only":5,"RP units":140149,"WEB verses":31103,"LXX verses":28597,"LXX suffix":317}.items():
             require(self.count[key] == count, key)
         require(len(self.front_notes)==1,"WEB front matter")
         catalog = self.folder / "catalog.json"
-        catalog.write_bytes(encode({"schema":2, "books":self.index, "webFrontNotes":self.front_notes}))
+        catalog.write_bytes(encode({"schema":3, "books":self.index, "webFrontNotes":self.front_notes}))
         (self.folder / "catalog.sha256").write_text(sources.digest(catalog), encoding="ascii")
 
 
@@ -239,7 +257,7 @@ if __name__ == "__main__":
         if DEST.exists():
             # 기존 결과는 덮어쓰지 않는다. 반복 생성 결과가 같은 경우에만 성공한다.
             def inventory(folder):
-                return {p.name: sources.digest(p) for p in folder.iterdir()}
+                return {p.name: sources.digest(p) for p in folder.iterdir() if p.name not in {"occurrences.sqlite","occurrences.sqlite.sha256"}}
             require(inventory(DEST) == inventory(out), "기존 격리 결과와 다름")
         else:
             out.rename(DEST)

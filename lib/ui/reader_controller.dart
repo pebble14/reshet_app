@@ -217,7 +217,15 @@ Future<ReaderPane> comparePassage(
 typedef ReaderState = ({List<ReaderPane> panes, int active, bool sync});
 
 class ReaderController extends ChangeNotifier {
-  ReaderController(this.repo, {this.preferences});
+  ReaderController(this.repo, {this.preferences}) : entry = null;
+
+  // 이미 검증한 책에서 별도 탐색을 시작한다. 기존 창의 위치를 읽거나 저장하지 않는다.
+  ReaderController.fromOccurrence(this.repo, ReaderPane initial)
+    : entry = initial,
+      preferences = null {
+    state = (panes: [initial], active: 0, sync: true);
+  }
+  final ReaderPane? entry;
   final ReaderPreferences? preferences;
   final offsets = Expando<double>();
   int tab = 0;
@@ -250,7 +258,9 @@ class ReaderController extends ChangeNotifier {
         final pane = await _Resume.pane(repo, p);
         if (i == data['active']) active = panes.length;
         if (i == data['tab']) tab = panes.length;
-        offsets[pane] = (p['offset'] as num).toDouble();
+        offsets[pane] = pane.book.parsing == p['parsing']
+            ? (p['offset'] as num).toDouble()
+            : 0;
         panes.add(pane);
       } on ReaderError catch (e) {
         failed.add('${p["edition"]} ${p["book"]} · ${e.message}');

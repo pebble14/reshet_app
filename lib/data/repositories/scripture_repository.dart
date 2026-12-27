@@ -19,7 +19,7 @@ const readingNames = {
   'RP_var_ACT24': 'RP · 이문 포함 ACT24',
 };
 
-String credits(String edition) {
+String credits(String edition, int schema) {
   final source = switch (edition.split('_').first) {
     'OSHB' =>
       'WLC 4.20 · Original work of the Open Scriptures Hebrew Bible available at https://github.com/openscriptures/morphhb · CC BY 4.0',
@@ -34,7 +34,7 @@ String credits(String edition) {
     _ =>
       'Brenton Greek Septuagint · Public Domain · https://ebible.org/grcbrent/',
   };
-  return '$source\n\nReshet 읽기 형식 2 · 본문과 표제를 추출해 위치 색인을 만들고 공백과 서식을 화면에 맞게 조정했습니다. 분석과 주석은 본문과 구분합니다.${source.contains('CC BY') ? '\nhttps://creativecommons.org/licenses/by/4.0/' : ''}';
+  return '$source\n\nReshet 읽기 형식 $schema · 본문과 표제를 추출해 위치 색인을 만들고 공백과 서식을 화면에 맞게 조정했습니다. 분석과 주석은 본문과 구분합니다.${source.contains('CC BY') ? '\nhttps://creativecommons.org/licenses/by/4.0/' : ''}';
 }
 
 class ReaderError implements Exception {
@@ -52,8 +52,11 @@ class TokenAnalysis {
     this.lemma,
     this.code,
     this.numbers,
-    this.warnings,
-  );
+    this.warnings, [
+    this.simpleStrong,
+    this.editions,
+  ]);
+  final String? simpleStrong, editions;
   final String reading, surface, raw, lemma, code;
   final List<String> numbers, warnings;
   factory TokenAnalysis.decode(List row) => TokenAnalysis(
@@ -64,6 +67,8 @@ class TokenAnalysis {
     row[4],
     List<String>.from(row[5]),
     List<String>.from(row[6]),
+    row.length > 7 ? row[7] : null,
+    row.length > 8 ? row[8] : null,
   );
   static List<TokenAnalysis> group(List values) => [
     for (final v in values) TokenAnalysis.decode(v),
@@ -80,7 +85,28 @@ class Passage {
     this.notes, [
     this.analyses = const [],
     this.looseReadings = const [],
+    this.order = 'base',
+    this.previousPositions = const [],
   ]);
+  final String order;
+  final List<int> previousPositions;
+  // v2 화면의 순번을 같은 원자료 참조에서 유도한 v3 위치로 옮긴다.
+  (int, int) previousRange(int start, int end) {
+    if (start < 0 || end <= start || end > previousPositions.length) {
+      throw const ReaderError('이전 범위 확인 필요');
+    }
+    final pos = previousPositions.indexOf(start);
+    if (pos < 0 || pos + end - start > previousPositions.length) {
+      throw const ReaderError('이전 위치 확인 필요');
+    }
+    for (int j = start; j < end; j++) {
+      if (previousPositions[pos + j - start] != j) {
+        throw const ReaderError('어순 변경 · 이전 범위 보존');
+      }
+    }
+    return (pos, pos + end - start);
+  }
+
   final String chapter, verse;
   final int occurrence;
   final List<String> units;
@@ -107,8 +133,22 @@ class ReadingBook {
     this.source,
     this.rows, [
     this.parsing = '',
+    this.schema = 2,
   ]);
   final String edition, code, version, source, parsing;
+  final int schema;
+  static final _digest = RegExp(r'^[a-fA-F0-9]{64}$');
+  String get analysisInfo => parsing.isEmpty
+      ? ''
+      : _digest.hasMatch(parsing)
+      ? '분석 원본 SHA-256\n$parsing'
+      : '변환 규칙 버전 · $parsing';
+  String get sourceInfo => [
+    credits(edition, schema),
+    source,
+    if (_digest.hasMatch(version)) '원자료 SHA-256\n$version',
+    if (analysisInfo.isNotEmpty) analysisInfo,
+  ].join('\n');
   final List<Passage> rows;
   int find(String chapter, String verse, [int occurrence = 1]) =>
       rows.indexWhere(
@@ -120,6 +160,7 @@ class ReadingBook {
 }
 
 typedef BookInfo = ({
+  int schema,
   String version,
   String source,
   String hash,
@@ -145,7 +186,9 @@ class ScriptureFiles {
     final data = jsonDecode(
       utf8.decode(await checked('catalog.json', hash.trim())),
     );
-    if (data['schema'] != 2) throw const ReaderError('지원하지 않는 자료 버전');
+    if (![2, 3].contains(data['schema'])) {
+      throw const ReaderError('지원하지 않는 자료 버전');
+    }
     final result = <String, Map<String, BookInfo>>{};
     for (final edition in readingNames.keys) {
       final entries = data['books'][edition] as Map<String, dynamic>;
@@ -156,6 +199,7 @@ class ScriptureFiles {
         }
         final v = entry.value;
         result[edition]![entry.key] = (
+          schema: data['schema'] as int,
           source: v['source'] as String,
           version: v['version'] as String,
           hash: v['hash'] as String,
@@ -184,12 +228,22 @@ class ScriptureFiles {
             ? [for (final group in v[6]) TokenAnalysis.group(group)]
             : const [],
         v.length > 7 ? TokenAnalysis.group(v[7]) : const [],
+        v.length > 8 ? v[8] : 'base',
+        v.length > 9 ? List<int>.from(v[9]) : const <int>[],
       );
       final n = seen.update(
         '${row.chapter}.${row.verse}',
         (x) => x + 1,
         ifAbsent: () => 1,
       );
+      if (info.parsing == 'tagnt-v3' &&
+          (row.previousPositions.length != row.units.length ||
+              !const {'base', 'moved', 'source'}.contains(row.order) ||
+              row.analyses.any(
+                (g) => g.length != 1 || g.first.simpleStrong == null,
+              ))) {
+        throw const ReaderError('TAGNT 자료 오류');
+      }
       if (n != row.occurrence ||
           (row.analyses.isNotEmpty &&
               row.analyses.length != row.units.length) ||
@@ -210,6 +264,7 @@ class ScriptureFiles {
       info.source,
       rows,
       info.parsing,
+      info.schema,
     );
   }
 }

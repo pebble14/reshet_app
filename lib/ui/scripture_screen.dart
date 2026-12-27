@@ -7,7 +7,14 @@ import '../data/repositories/reader_preferences.dart';
 import 'reader_word_sheet.dart';
 
 class ScriptureScreen extends StatefulWidget {
-  const ScriptureScreen({super.key, this.repository});
+  const ScriptureScreen({super.key, this.repository}) : entry = null;
+  const ScriptureScreen.fromOccurrence({
+    super.key,
+    required ScriptureRepository source,
+    required ReaderPane initial,
+  }) : repository = source,
+       entry = initial;
+  final ReaderPane? entry;
   final ScriptureRepository? repository;
   @override
   State<ScriptureScreen> createState() => _ScriptureScreenState();
@@ -30,6 +37,10 @@ class _ScriptureScreenState extends State<ScriptureScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.entry case final ReaderPane initial) {
+      reader = ReaderController.fromOccurrence(widget.repository!, initial);
+      return;
+    }
     reader = ReaderController(
       widget.repository ?? ScriptureRepository.portable(),
       preferences: widget.repository == null ? ReaderPreferences() : null,
@@ -56,7 +67,7 @@ class _ScriptureScreenState extends State<ScriptureScreen> {
       final selected = tab.clamp(0, panes.isEmpty ? 0 : panes.length - 1);
       return Scaffold(
         appBar: AppBar(
-          title: const Text('원문 읽기'),
+          title: Text(widget.entry == null ? '원문 읽기' : '용례 원문'),
           actions: [
             IconButton(
               tooltip: '선택 복귀',
@@ -264,7 +275,7 @@ class _BookPane extends StatelessWidget {
                       title: Text(readingNames[b.edition]!),
                       content: SingleChildScrollView(
                         child: SelectableText(
-                          '${readerBookName(b.code)} · ${b.code}\n${credits(b.edition)}\n\n${b.source}\nSHA-256\n${b.version}',
+                          '${readerBookName(b.code)} · ${b.code}\n${b.sourceInfo}',
                         ),
                       ),
                       actions: [
@@ -501,6 +512,24 @@ class _PositionedList extends StatefulWidget {
 }
 
 class _PositionedListState extends State<_PositionedList> {
+  final focusKey = GlobalKey();
+  @override
+  void initState() {
+    super.initState();
+    if (identical(widget.pane, widget.reader.entry) &&
+        widget.pane.marks.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final ctx = focusKey.currentContext;
+        if (mounted && ctx != null) {
+          Scrollable.ensureVisible(
+            ctx,
+            alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+          );
+        }
+      });
+    }
+  }
+
   late final scroll = ScrollController(
     initialScrollOffset: widget.reader.offsets[widget.pane] ?? 0,
     keepScrollOffset: false,
@@ -548,6 +577,11 @@ class _PositionedListState extends State<_PositionedList> {
           if (n > 0 && widget.rows[n - 1] + 1 != j) const Text('⋯'),
           _Verse(
             reader: widget.reader,
+            focusKey:
+                identical(widget.pane, widget.reader.entry) &&
+                    j == widget.pane.row
+                ? focusKey
+                : null,
             index: widget.index,
             row: j,
             size: widget.size,
@@ -559,7 +593,9 @@ class _PositionedListState extends State<_PositionedList> {
 }
 
 class _Verse extends StatelessWidget {
+  final GlobalKey? focusKey;
   const _Verse({
+    this.focusKey,
     required this.reader,
     required this.index,
     required this.row,
@@ -612,6 +648,8 @@ class _Verse extends StatelessWidget {
               ),
             ),
           ),
+          if (v.order == 'source') const Text('원자료 순서 · 판본 어순 미확인'),
+          if (v.order == 'moved') const Text('판본 어순 반영'),
           if (v.units.isEmpty)
             Text(v.status)
           else
@@ -623,6 +661,12 @@ class _Verse extends StatelessWidget {
                 children: [
                   for (final (j, text) in v.units.indexed)
                     Material(
+                      key:
+                          focusKey != null &&
+                              marks.isNotEmpty &&
+                              marks.first.start == j
+                          ? focusKey
+                          : null,
                       color: marks.any((m) => m.start <= j && j < m.end)
                           ? colors.secondaryContainer
                           : Colors.transparent,

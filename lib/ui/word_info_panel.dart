@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../domain/word/word_detail_like_display_item.dart';
 import 'word_detail_clipboard_payload.dart';
 import 'strong_source_section.dart';
+import 'occurrence_screen.dart';
 import 'meaning_approval_section.dart';
 import 'relation_approval_section.dart';
 
@@ -133,6 +134,8 @@ class WordInfoPanel extends StatelessWidget {
           spacing: 12,
           runSpacing: 12,
           children: [
+            if (displayItem.displayStrongNumber case final String code)
+              OccurrenceButton(code),
             Tooltip(
               message: '상세 정보 복사',
               child: OutlinedButton.icon(

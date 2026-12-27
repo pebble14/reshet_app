@@ -7,6 +7,7 @@ import '../domain/home/home_search_result_display_item.dart';
 import 'approval_summary_screen.dart';
 import 'mobile_word_search_screen.dart';
 import 'strong_source_section.dart';
+import 'occurrence_screen.dart';
 import 'word_graph_screen.dart';
 import 'word_info_panel.dart';
 import 'word_search_query.dart';
@@ -96,10 +97,15 @@ class _ReaderWordSheetState extends State<ReaderWordSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(number, style: Theme.of(context).textTheme.titleMedium),
-              const Spacer(),
+              OccurrenceButton(
+                number,
+                edition: widget.link == null ? widget.book.edition : null,
+              ),
               TextButton(
                 onPressed: () =>
                     _push(ApprovalSummaryScreen(initialQuery: number)),
@@ -195,7 +201,13 @@ class _ReaderWordSheetState extends State<ReaderWordSheet> {
         Text('기본형  ${a.lemma}')
       else
         const Text('원문 분석에 기본형 표기 없음'),
-      Text('원자료 표지  ${a.raw}'),
+      if (a.simpleStrong == null)
+        Text('원자료 표지  ${a.raw}')
+      else ...[
+        Text('세분 번호  ${a.raw}'),
+        Text('표준 번호 원자료  ${a.simpleStrong}'),
+        Text('판본 표지  ${a.editions}'),
+      ],
       FutureBuilder<String>(
         future: _grammar.putIfAbsent(a, () => repo.grammar(a)),
         builder: (context, s) =>
@@ -243,7 +255,7 @@ class _ReaderWordSheetState extends State<ReaderWordSheet> {
                 children: [for (final a in p.looseReadings) _analysis(a)],
               ),
             if (widget.book.parsing.isNotEmpty)
-              SelectableText('분석 원본 SHA-256\n${widget.book.parsing}'),
+              SelectableText(widget.book.analysisInfo),
           ],
           OutlinedButton.icon(
             onPressed: _search,

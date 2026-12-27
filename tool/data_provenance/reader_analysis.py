@@ -17,16 +17,18 @@ def hebrew(word, reading):
             parsed["standard_strongs"], parsed["warnings"]]
 
 
-def oshb(verse):
+def oshb(verse, positions=None):
+    def value(word, label):
+        return hebrew(word, label) if positions is None else positions[word]
     # 낭독형의 독립 위치를 유지한다. 여럿이거나 경계가 불분명하면 절 단위로만 표시한다.
     tokens, loose = [], []
     children = list(verse)
     for i, element in enumerate(children):
         if element.tag.endswith("}w"):
             label = "기록형" if element.get("type") == "x-ketiv" else "본문"
-            tokens.append([hebrew(element, label)])
+            tokens.append([value(element, label)])
         elif element.get("type") == "variant":
-            readings = [hebrew(w, "낭독형") for w in
+            readings = [value(w, "낭독형") for w in
                         element.findall('{*}rdg[@type="x-qere"]/{*}w')]
             if (i and children[i-1].get("type") == "x-ketiv" and len(readings) == 1
                     and (i < 2 or children[i-2].get("type") != "x-ketiv")):
@@ -36,11 +38,52 @@ def oshb(verse):
     return tokens, loose
 
 
+def membership(raw, flags):
+    result = []
+    for value in raw.split("+"):
+        match = re.fullmatch(r"([A-Za-z]+\d*)([«»]\d+(?:\.\d+)?)?", value)
+        if match and match[1] in flags:
+            result.append(match[2] or "")
+        elif value.startswith(flags):
+            raise ValueError("지원하지 않는 판본 표지 " + value)
+    return result
+
+
+def order(group, key, witness):
+    """고유한 도착 위치만 배정한다. 충돌·다른 절·불일치는 절 전체를 원순서로 둔다."""
+    original = list(range(len(group)))
+    if not any(any(item[1]) for item in group):
+        return original, "base"
+    pending = (original, "source")
+    slots = {}
+    moved = set()
+    for n, (_, markers, _) in enumerate(group):
+        if len(set(markers)) != 1 or (key == "TAGNT" and len(markers) != 2):
+            return pending
+        marker = markers[0]
+        if not marker:
+            continue
+        if "." in marker:
+            return pending
+        dest = n + (1 if marker[0] == "»" else -1) * int(marker[1:])
+        if not 0 <= dest < len(group) or dest in slots:
+            return pending
+        slots[dest] = n
+        moved.add(n)
+    rest = iter(i for i in original if i not in moved)
+    result = [slots[i] if i in slots else next(rest) for i in original]
+    if key != "TAGNT":
+        spellings = [normal(group[i][0][1].partition(" (")[0]) for i in result]
+        if not witness or not all(spellings) or spellings != list(map(normal, witness)):
+            return pending
+    return result, "moved"
+
+
 def tagnt(fields):
     raw, _, code = fields[3].partition("=")
-    strong = _normalize_tagnt_simple_strong(raw)
+    strong = _normalize_tagnt_simple_strong(fields[11])
     return [["TAGNT",fields[1].partition(" (")[0],raw,fields[4].partition("=")[0],
-             code,[strong] if strong else [],[] if strong else ["확장 번호 · 표준 번호 미확정"]]]
+             code,[strong] if strong else [],[] if strong else ["표준 번호 미확정"], fields[11], fields[5]]]
 
 
 def normal(form):

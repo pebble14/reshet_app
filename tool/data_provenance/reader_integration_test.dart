@@ -8,7 +8,7 @@ import 'package:reshet_app/data/repositories/scripture_repository.dart';
 import 'package:reshet_app/ui/reader_controller.dart';
 import 'package:reshet_app/ui/scripture_screen.dart';
 
-final folder = Directory('build/reader_trial_v2/scripture');
+final folder = Directory('build/reader_trial_v3/scripture');
 final repo = ScriptureRepository(folder);
 
 Future<ReaderPane> get(String key) async {
@@ -235,7 +235,7 @@ void main() {
       'SBL': 7927,
       'TAGNT': 7942,
       'TAG_SBL': 7917,
-      'TAG_Byz': 7951,
+      'TAG_Byz': 7954,
     });
     expect(books, 323);
   }, timeout: const Timeout(Duration(minutes: 2)));

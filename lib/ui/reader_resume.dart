@@ -27,7 +27,12 @@ class _Resume {
 
   static Future<ReaderPane> pane(ScriptureRepository repo, Map data) async {
     final book = await repo.load(data['edition'], data['book']);
-    if (book.version != data['version'] || book.parsing != data['parsing']) {
+    final migrate =
+        book.edition.startsWith('TAG') &&
+        book.parsing == 'tagnt-v3' &&
+        data['parsing'] == '';
+    if (book.version != data['version'] ||
+        (!migrate && book.parsing != data['parsing'])) {
       throw const ReaderError('판본 변경');
     }
     int index(List ref) {
@@ -39,7 +44,10 @@ class _Resume {
     final marks = <SpanRange>[];
     for (final raw in data['ranges']) {
       final i = index(raw);
-      final int start = raw[3], end = raw[4];
+      int start = raw[3], end = raw[4];
+      if (migrate) {
+        (start, end) = book.rows[i].previousRange(start, end);
+      }
       if (start < 0 || end < start || end > book.rows[i].units.length) {
         throw const ReaderError('선택 범위 오류');
       }
