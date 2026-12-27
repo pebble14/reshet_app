@@ -52,7 +52,7 @@ void main() {
     test('checks only WORD_TABLE id existence for graph navigation', () async {
       final repository = WordRepository();
       final db = await DatabaseService.openDatabaseFile();
-      const wordId = 'T9000_GRAPH_NAV_EXISTS_ONLY_ID';
+      const wordId = 'aea81f32-d5a4-48a5-9140-748d95f86caa';
 
       await db.delete('WORD_TABLE', where: 'id = ?', whereArgs: [wordId]);
       await db.insert('WORD_TABLE', {'id': wordId});

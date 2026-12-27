@@ -70,11 +70,11 @@ void main() {
       smallWidthBranch = _sourceBetween(
         homeSource,
         'if (!isLargeScreen) {',
-        'return Row(',
+        'final content = Row(',
       );
       largeWorkspaceSource = _sourceBetween(
         homeSource,
-        'return Row(',
+        'final content = Row(',
         'void _runSearch() {',
       );
       runSearchSource = _sourceBetween(
@@ -119,7 +119,11 @@ void main() {
           homeWorkspaceSearchSurfaceSource,
           contains('child: homeSearchControlArea'),
         );
-        expect(largeWorkspaceSource, contains('return Row('));
+        expect(largeWorkspaceSource, contains('final content = Row('));
+        expect(
+          largeWorkspaceSource,
+          contains('return _buildBackupGuard(content);'),
+        );
         expect(largeWorkspaceSource, contains('child: Column('));
         expect(largeWorkspaceSource, contains('homeWorkspaceSearchSurface'));
         expect(largeWorkspaceSource, contains('child: Row('));
@@ -276,7 +280,9 @@ void main() {
     });
 
     test('small-screen keeps the existing search and detail route flow', () {
-      expect(smallWidthBranch, contains('return homePane;'));
+      expect(smallWidthBranch, contains('final content = SafeArea('));
+      expect(smallWidthBranch, contains('child: homePane,'));
+      expect(smallWidthBranch, contains('return _buildBackupGuard(content);'));
       expect(smallWidthBranch, isNot(contains('homeWorkspaceSearchSurface')));
       expect(smallWidthBranch, isNot(contains('homeStrongControlArea')));
       expect(smallWidthBranch, isNot(contains('WordExplorerScreen(')));

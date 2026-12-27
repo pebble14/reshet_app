@@ -6,6 +6,7 @@
 */
 
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -27,6 +28,7 @@ import 'word_graph_screen.dart';
 import 'word_explorer_screen.dart';
 import 'word_search_query.dart';
 import 'approval_summary_screen.dart';
+import 'scripture_screen.dart';
 import '../data/repositories/research_approval_repository.dart';
 
 /// 검색·탐색 workspace와 데이터 maintenance 흐름의 최상위 화면이다.
@@ -1578,7 +1580,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 !_isLoading &&
                 _dbErrorMessage == null,
             onSelected: (value) async {
-              if (value == 'database_info') {
+              if (value == 'scripture') {
+                await Navigator.of(context).push<void>(
+                  MaterialPageRoute(builder: (_) => const ScriptureScreen()),
+                );
+              } else if (value == 'database_info') {
                 await _showDatabaseInfo();
               } else if (value == 'create_backup') {
                 await _confirmAndCreateBackup();
@@ -1591,6 +1597,11 @@ class _HomeScreenState extends State<HomeScreen> {
               }
             },
             itemBuilder: (context) => [
+              if (Platform.isWindows)
+                const PopupMenuItem<String>(
+                  value: 'scripture',
+                  child: Text('원문 읽기'),
+                ),
               const PopupMenuItem<String>(
                 value: 'database_info',
                 child: Text('데이터베이스 정보'),

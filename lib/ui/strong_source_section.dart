@@ -12,8 +12,10 @@ class StrongSourceSection extends StatefulWidget {
     required this.wordId,
     required this.strong,
     required this.detailBuilder,
+    this.onReference,
   });
 
+  final ValueChanged<String>? onReference;
   final String wordId;
   final String strong;
   final Widget Function(String, WordDetailLikeDisplayItem) detailBuilder;
@@ -131,7 +133,10 @@ class _StrongSourceSectionState extends State<StrongSourceSection> {
               }
               final pieces = snapshot.data;
               if (pieces == null) return Text('$key · 해당 판본에 항목이 없습니다.');
-              return _SourceText(pieces: pieces, onOpen: _open);
+              return _SourceText(
+                pieces: pieces,
+                onOpen: widget.onReference ?? _open,
+              );
             },
           ),
         const SizedBox(height: 12),

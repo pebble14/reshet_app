@@ -58,7 +58,7 @@ void main() {
       final smallWidthBranch = _sourceBetween(
         homeSource,
         'if (!isLargeScreen) {',
-        'return Row(',
+        'final content = Row(',
       );
 
       expect(smallWidthBranch, isNot(contains('WordExplorerScreen(')));
