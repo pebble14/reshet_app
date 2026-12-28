@@ -68,7 +68,7 @@ void main() {
       smallWidthBranch = _sourceBetween(
         homeSource,
         'if (!isLargeScreen) {',
-        'return Row(',
+        'final content = Row(',
       );
     });
 
@@ -259,7 +259,12 @@ void main() {
           );
         }
 
-        expect(smallWidthBranch, contains('return homePane;'));
+        expect(smallWidthBranch, contains('final content = SafeArea('));
+        expect(smallWidthBranch, contains('child: homePane,'));
+        expect(
+          smallWidthBranch,
+          contains('return _buildBackupGuard(content);'),
+        );
         expect(
           smallWidthBranch,
           isNot(contains('_buildStrongLevelOneRetargetRail()')),

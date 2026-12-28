@@ -33,7 +33,9 @@ void main() {
   setUp(() async {
     await DatabaseService.closeDatabase();
     isolatedRoot = await _createIsolatedWorkspace(sourceWorkDbPath);
-    Directory.current = isolatedRoot!.path;
+    DatabaseService.setDataRootOverrideForTest(
+      p.join(isolatedRoot!.path, 'data'),
+    );
     SharedPreferences.setMockInitialValues({
       'first_run_brand_intro_seen': true,
     });
@@ -42,7 +44,7 @@ void main() {
   tearDown(() async {
     await Future<void>.delayed(const Duration(milliseconds: 100));
     await DatabaseService.closeDatabase();
-    Directory.current = repoRootPath;
+    DatabaseService.setDataRootOverrideForTest(null);
 
     if (isolatedRoot != null && isolatedRoot!.existsSync()) {
       await _deleteIsolatedWorkspace(isolatedRoot!);
@@ -315,9 +317,18 @@ Future<void> _pumpStrongJumpAnimation(WidgetTester tester) async {
 
 Future<void> _disposeRuntimeApp(WidgetTester tester) async {
   await tester.pumpWidget(const SizedBox.shrink());
-  await tester.runAsync(
-    () => Future<void>.delayed(const Duration(milliseconds: 100)),
+  // 그래프가 시작한 비동기 조회 뒤에 같은 연결의 읽기를 넣고,
+  // 조회가 끝날 때까지 위젯 테스트의 프레임을 진행한 뒤 tearDown에서 닫는다.
+  await tester.pump();
+  final db = DatabaseService.currentWorkDatabase!;
+  var drained = false;
+  final pending = db.rawQuery('SELECT 1').whenComplete(() => drained = true);
+  await _pumpUntil(
+    tester,
+    () => drained,
+    reason: 'Pending graph reads must finish before closing the test database.',
   );
+  await pending;
   await tester.pump(const Duration(seconds: 11));
 }
 

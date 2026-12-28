@@ -20,11 +20,11 @@ void main() {
       smallWidthBranch = _sourceBetween(
         homeSource,
         'if (!isLargeScreen) {',
-        'return Row(',
+        'final content = Row(',
       );
       largeWidthBranch = _sourceBetween(
         homeSource,
-        'return Row(',
+        'final content = Row(',
         '              },',
       );
       homeScreenWidgetSource = _sourceBetween(
@@ -69,7 +69,9 @@ void main() {
     );
 
     test('keeps the small-screen branch free of embedded explorer panes', () {
-      expect(smallWidthBranch, contains('return homePane;'));
+      expect(smallWidthBranch, contains('final content = SafeArea('));
+      expect(smallWidthBranch, contains('child: homePane,'));
+      expect(smallWidthBranch, contains('return _buildBackupGuard(content);'));
       expect(smallWidthBranch, isNot(contains('WordExplorerScreen(')));
       expect(smallWidthBranch, isNot(contains('ExplorerWorkspace(')));
     });
@@ -132,7 +134,20 @@ void main() {
           homeScreenWidgetSource,
           equalsIgnoringWhitespace('''
           class HomeScreen extends StatefulWidget {
-            const HomeScreen({super.key});
+            const HomeScreen({
+              super.key,
+              this.themeMode = ThemeMode.system,
+              this.onThemeModeChanged,
+              this.backupService = const DatabaseBackupService(),
+              this.restoreService = const DatabaseRestoreService(),
+              this.providedDataService = const DatabaseRestoreService(),
+            });
+
+            final ThemeMode themeMode;
+            final ValueChanged<ThemeMode>? onThemeModeChanged;
+            final DatabaseBackupRunner backupService;
+            final DatabaseRestoreRunner restoreService;
+            final ProvidedDatabaseReplaceRunner providedDataService;
 
             @override
             State<HomeScreen> createState() => _HomeScreenState();

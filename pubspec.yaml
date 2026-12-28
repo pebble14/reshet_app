@@ -70,6 +70,7 @@ flutter:
     - assets/lexical_languages.json
     - assets/migrations/legacy_seed_word_ids.json
     - tool/data_provenance/language_catalog/UNICODE-LICENSE.txt
+    - docs/manual/ko/
     - docs/legal/privacy_policy.md
     - docs/legal/data_attributions.md
 

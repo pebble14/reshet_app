@@ -23,6 +23,7 @@ import 'word_detail_screen.dart';
 import '../data/repositories/word_repository.dart';
 import 'responsive_layout.dart';
 import 'legal_document_dialog.dart';
+import 'user_manual.dart';
 import 'word_graph_cache.dart';
 import 'word_graph_screen.dart';
 import 'word_explorer_screen.dart';
@@ -928,6 +929,7 @@ class _HomeScreenState extends State<HomeScreen> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
+          scrollable: true,
           titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
           contentPadding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
           title: Column(
@@ -978,6 +980,10 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           actions: [
+            TextButton(
+              onPressed: () => showUserManual(dialogContext),
+              child: const Text('사용 설명서'),
+            ),
             TextButton(
               onPressed: () => showLegalDocumentDialog(
                 context,
@@ -1252,7 +1258,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildDatabaseErrorView(String message) {
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1263,6 +1269,10 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 8),
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 16),
+            OutlinedButton(
+              onPressed: () => showUserManual(context, chapter: 11),
+              child: const Text('복구 안내'),
+            ),
             OutlinedButton(
               onPressed: _retryInitializeDatabase,
               child: const Text('다시 시도'),
@@ -1570,6 +1580,12 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: const Icon(Icons.settings_outlined),
             tooltip: '설정',
           ),
+          if (MediaQuery.sizeOf(context).width >= 480)
+            IconButton(
+              onPressed: () => showUserManual(context),
+              tooltip: '사용 설명서',
+              icon: const Icon(Icons.help_outline),
+            ),
           IconButton(
             onPressed: _isRestoring ? null : _showAboutDialog,
             icon: const Icon(Icons.info_outline),

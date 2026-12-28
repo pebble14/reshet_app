@@ -64,7 +64,7 @@ void main() {
       );
       largeSplitShellSource = _sourceBetween(
         homeSource,
-        'return Row(',
+        'final content = Row(',
         'void _runSearch() {',
       );
       wordExplorerWidgetContractSource = _sourceBetween(

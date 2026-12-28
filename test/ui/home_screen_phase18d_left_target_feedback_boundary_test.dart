@@ -23,11 +23,11 @@ void main() {
       defaultStrongListSource = _sourceBetween(
         homeSource,
         'Widget _buildDefaultStrongListView()',
-        'bool _isLargeScreenWidth(double width) {',
+        'Widget _buildDatabaseErrorView(String message) {',
       );
       leftPaneControlSource = _sourceBetween(
         homeSource,
-        'final isLargeScreen = _isLargeScreenWidth(',
+        'final isLargeScreen = isExplorerLargeScreenWidth(',
         'if (!isLargeScreen) {',
       );
       searchResultListSource = _sourceBetween(
@@ -38,7 +38,7 @@ void main() {
       smallWidthBranch = _sourceBetween(
         homeSource,
         'if (!isLargeScreen) {',
-        'return Row(',
+        'final content = Row(',
       );
       homeScreenWidgetSource = _sourceBetween(
         homeSource,
@@ -80,7 +80,9 @@ void main() {
       expect(leftPaneControlSource, contains('_buildDefaultStrongListView()'));
       expect(
         defaultStrongListSource,
-        contains('final showLargeScreenTargetFeedback = _isLargeScreenWidth('),
+        contains(
+          'final showLargeScreenTargetFeedback = isExplorerLargeScreenWidth(',
+        ),
       );
       expect(
         defaultStrongListSource,
@@ -115,7 +117,9 @@ void main() {
     });
 
     test('keeps small-screen route flow without embedded explorer pane', () {
-      expect(smallWidthBranch, contains('return homePane;'));
+      expect(smallWidthBranch, contains('final content = SafeArea('));
+      expect(smallWidthBranch, contains('child: homePane,'));
+      expect(smallWidthBranch, contains('return _buildBackupGuard(content);'));
       expect(smallWidthBranch, isNot(contains('WordExplorerScreen(')));
       expect(
         smallWidthBranch,
@@ -183,7 +187,20 @@ void main() {
         homeScreenWidgetSource,
         equalsIgnoringWhitespace('''
         class HomeScreen extends StatefulWidget {
-          const HomeScreen({super.key});
+          const HomeScreen({
+            super.key,
+            this.themeMode = ThemeMode.system,
+            this.onThemeModeChanged,
+            this.backupService = const DatabaseBackupService(),
+            this.restoreService = const DatabaseRestoreService(),
+            this.providedDataService = const DatabaseRestoreService(),
+          });
+
+          final ThemeMode themeMode;
+          final ValueChanged<ThemeMode>? onThemeModeChanged;
+          final DatabaseBackupRunner backupService;
+          final DatabaseRestoreRunner restoreService;
+          final ProvidedDatabaseReplaceRunner providedDataService;
 
           @override
           State<HomeScreen> createState() => _HomeScreenState();

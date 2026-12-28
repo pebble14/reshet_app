@@ -6,6 +6,7 @@ import 'reader_controller.dart';
 import '../data/repositories/reader_preferences.dart';
 import 'reader_word_sheet.dart';
 import 'translation_workspace.dart';
+import 'user_manual.dart';
 import 'translation_research.dart';
 
 class ScriptureScreen extends StatefulWidget {
@@ -72,6 +73,11 @@ class _ScriptureScreenState extends State<ScriptureScreen> {
         appBar: (start, browse) => AppBar(
           title: Text(widget.entry == null ? '원문 읽기' : '용례 원문'),
           actions: [
+            IconButton(
+              tooltip: '읽기·번역 도움말',
+              icon: const Icon(Icons.help_outline),
+              onPressed: () => showUserManual(context, chapter: 5),
+            ),
             if (widget.entry == null) ...[
               if (MediaQuery.sizeOf(context).width >= 640)
                 TextButton.icon(

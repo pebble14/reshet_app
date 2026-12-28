@@ -46,16 +46,16 @@ void main() {
       defaultStrongListSource = _sourceBetween(
         homeSource,
         'Widget _buildDefaultStrongListView()',
-        'bool _isLargeScreenWidth(double width) {',
+        'Widget _buildDatabaseErrorView(String message) {',
       );
       leftPaneControlSource = _sourceBetween(
         homeSource,
-        'final isLargeScreen = _isLargeScreenWidth(',
+        'final isLargeScreen = isExplorerLargeScreenWidth(',
         'if (!isLargeScreen) {',
       );
       leftPaneAndSplitSource = _sourceBetween(
         homeSource,
-        'final isLargeScreen = _isLargeScreenWidth(',
+        'final isLargeScreen = isExplorerLargeScreenWidth(',
         'void _runSearch() {',
       );
       searchResultListSource = _sourceBetween(
@@ -71,11 +71,11 @@ void main() {
       smallWidthBranch = _sourceBetween(
         homeSource,
         'if (!isLargeScreen) {',
-        'return Row(',
+        'final content = Row(',
       );
       largeSplitShellSource = _sourceBetween(
         homeSource,
-        'return Row(',
+        'final content = Row(',
         'void _runSearch() {',
       );
       strongSearchChangedSource = _sourceBetween(
@@ -197,7 +197,9 @@ void main() {
     );
 
     test('small-screen route detail flow remains unchanged', () {
-      expect(smallWidthBranch, contains('return homePane;'));
+      expect(smallWidthBranch, contains('final content = SafeArea('));
+      expect(smallWidthBranch, contains('child: homePane,'));
+      expect(smallWidthBranch, contains('return _buildBackupGuard(content);'));
       expect(smallWidthBranch, isNot(contains('WordExplorerScreen(')));
       expect(smallWidthBranch, isNot(contains('ExplorerWorkspace(')));
       expect(
