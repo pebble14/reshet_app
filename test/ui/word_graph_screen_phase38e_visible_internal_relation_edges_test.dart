@@ -256,6 +256,11 @@ void main() {
           _edgeChipFinder(relationSourcePairId),
           warnIfMissed: false,
         );
+        await _pumpUntil(
+          tester,
+          () => find.byType(AlertDialog).evaluate().isNotEmpty,
+          reason: '승인 정보 조회 후 관계 상세 창이 열려야 합니다.',
+        );
         await tester.pumpAndSettle();
 
         expect(find.textContaining('Phase38E Source A'), findsWidgets);
@@ -283,6 +288,11 @@ void main() {
         await tester.tap(
           _edgeChipFinder(relationSameLabelId),
           warnIfMissed: false,
+        );
+        await _pumpUntil(
+          tester,
+          () => find.byType(AlertDialog).evaluate().isNotEmpty,
+          reason: '승인 정보 조회 후 관계 상세 창이 열려야 합니다.',
         );
         await tester.pumpAndSettle();
 

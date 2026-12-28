@@ -3036,6 +3036,10 @@ class WordRepository {
               (set) => set.transliteration,
             ),
       indexedMeanings: _readHomeSearchMeaningRankingValues(row),
+      indexedPronunciations: _readHomeSearchExpressionRankingValues(
+        row,
+        (set) => set.pronunciation,
+      ),
     );
   }
 
@@ -3202,7 +3206,15 @@ class WordRepository {
       ),
     );
 
-    return bestRank;
+    // 기존 필드의 순위(0~9)를 보존하고 발음으로만 일치한 단어를 이어 붙인다.
+    return bestRank ??
+        _matchIndexedValues(
+          candidate.indexedPronunciations,
+          normalizedKeyword: normalizedKeyword,
+          exactPriority: 10,
+          prefixPriority: 11,
+          partialPriority: 12,
+        );
   }
 
   Future<List<Map<String, dynamic>>> _queryHomeSearchLikeCandidates(
@@ -3281,6 +3293,8 @@ class WordRepository {
       whereParts.add('LOWER(COALESCE(wes.spelling, \'\')) LIKE ?');
       whereArgs.add(like);
       whereParts.add('LOWER(COALESCE(wes.transliteration, \'\')) LIKE ?');
+      whereArgs.add(like);
+      whereParts.add('LOWER(COALESCE(wes.pronunciation, \'\')) LIKE ?');
       whereArgs.add(like);
     }
 

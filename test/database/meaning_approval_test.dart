@@ -469,8 +469,8 @@ void main() {
         await tester.binding.setSurfaceSize(const Size(800, 1600));
         addTearDown(() => tester.binding.setSurfaceSize(null));
         await tester.pumpWidget(const MaterialApp(home: HomeScreen()));
-        await waitText(tester, '검색 (표기·음역·의미·스트롱)');
-        final field = find.widgetWithText(TextField, '검색 (표기·음역·의미·스트롱)');
+        await waitText(tester, '검색 (표기·음역·발음·의미·스트롱)');
+        final field = find.widgetWithText(TextField, '검색 (표기·음역·발음·의미·스트롱)');
         await tester.enterText(field, 'H2416');
         await tester.testTextInput.receiveAction(TextInputAction.done);
         final label = find.textContaining('승인 완료');
