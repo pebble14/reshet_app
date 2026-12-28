@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../domain/word/word_detail_like_display_item.dart';
 import 'word_detail_clipboard_payload.dart';
 import 'strong_source_section.dart';
+import 'translation_research.dart';
 import 'occurrence_screen.dart';
 import 'meaning_approval_section.dart';
 import 'relation_approval_section.dart';
@@ -136,6 +137,22 @@ class WordInfoPanel extends StatelessWidget {
           children: [
             if (displayItem.displayStrongNumber case final String code)
               OccurrenceButton(code),
+            if (wordId != null)
+              if (ResearchScope.of(context) case final session?)
+                TextButton.icon(
+                  icon: const Icon(Icons.bookmark_add_outlined),
+                  label: const Text('관련 어휘 추가'),
+                  onPressed: () => session.record(
+                    context,
+                    relatedWord(
+                      wordId!,
+                      displayItem.displayStrongNumber ?? '',
+                      displayItem.representativeSpelling ??
+                          displayItem.displayStrongNumber ??
+                          '등록 어휘',
+                    ),
+                  ),
+                ),
             Tooltip(
               message: '상세 정보 복사',
               child: OutlinedButton.icon(

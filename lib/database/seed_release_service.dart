@@ -8,6 +8,7 @@ import 'approved_content_sha256.dart';
 import 'database_service.dart';
 import 'database_snapshot_service.dart';
 import 'seed_rmac_policy.dart';
+import 'translation_schema.dart';
 
 typedef SeedRename = Future<void> Function(String from, String to);
 
@@ -129,10 +130,29 @@ final class SeedReleaseService {
         options: OpenDatabaseOptions(readOnly: readOnly, singleInstance: false),
       );
 
+  // 작업본과 기존 seed의 누락은 허용하되, 충돌은 후보를 만들기 전에 거부한다.
+  Future<bool> _hasStrongReference(DatabaseExecutor db) async {
+    final expected = DatabaseService.strongReferenceTypeRow;
+    final rows = await db.query(
+      'RELATION_TYPE',
+      where: 'code = ?',
+      whereArgs: [expected['code']],
+    );
+    if (rows.isEmpty) return false;
+    if (rows.length != 1 ||
+        rows.single.length != expected.length ||
+        expected.entries.any((e) => rows.single[e.key] != e.value)) {
+      throw StateError('RELATION_TYPE.strong_reference 정의가 앱과 다릅니다.');
+    }
+    return true;
+  }
+
   Future<void> _validate(File file) async {
-    await _validator.validateRuntimeFile(file.path);
     final db = await _open(file);
     try {
+      await TranslationSchema.rejectPrivate(db);
+      await _hasStrongReference(db);
+      await _validator.validateRuntimeConnection(db);
       if ((await db.rawQuery('PRAGMA foreign_key_check')).isNotEmpty) {
         throw StateError('외래키 검사 실패: ${file.path}');
       }
@@ -189,16 +209,34 @@ final class SeedReleaseService {
     }
   }
 
+  bool _needsReference(Map<String, Object?> content) {
+    final rows = (content['tables'] as Map)['RELATION_TYPE'] as Map;
+    return !rows.containsKey(
+      jsonEncode([DatabaseService.strongReferenceTypeRow['code']]),
+    );
+  }
+
   void _assertSameContent(
     Map<String, Object?> before,
     Map<String, Object?> after, {
     List<Map<String, Object?>> holds = const [],
     SeedRmacPolicy? rmac,
+    bool addReference = false,
   }) {
     final left = Map<String, Object?>.from(before['tables'] as Map)
       ..remove('CHANGE_HISTORY');
     final right = Map<String, Object?>.from(after['tables'] as Map)
       ..remove('CHANGE_HISTORY');
+    if (addReference) {
+      final row = DatabaseService.strongReferenceTypeRow;
+      final types = Map<String, String>.from(left['RELATION_TYPE'] as Map);
+      final key = jsonEncode([row['code']]);
+      if (types.containsKey(key)) throw StateError('기존 관계 유형을 덮어쓸 수 없습니다.');
+      types[key] = jsonEncode(row);
+      left['RELATION_TYPE'] = {
+        for (final k in types.keys.toList()..sort()) k: types[k],
+      };
+    }
     if (holds.isNotEmpty) {
       final expressions = Map<String, Object?>.from(
         left['word_expression_set'] as Map,
@@ -225,7 +263,7 @@ final class SeedReleaseService {
     if (jsonEncode(left) != jsonEncode(right) ||
         jsonEncode(before['schema']) != jsonEncode(after['schema']) ||
         before['user_version'] != after['user_version']) {
-      throw StateError('편집 이력/승인 발음 보류/RMAC 번역 이외의 내용 또는 구조가 변경되었습니다.');
+      throw StateError('허용된 seed 변경 이외의 내용 또는 구조가 변경되었습니다.');
     }
     if ((after['tables'] as Map)['CHANGE_HISTORY'] case final Map history
         when history.isNotEmpty) {
@@ -283,6 +321,7 @@ final class SeedReleaseService {
     await _validate(seed);
     final workContent = await _logical(work);
     final seedContent = await _logical(seed);
+    final addReference = _needsReference(workContent);
     final directory = await output.createTemp('candidate_');
     final candidate = File(p.join(directory.path, 'candidate.db'));
     try {
@@ -303,6 +342,12 @@ final class SeedReleaseService {
       try {
         await db.execute('PRAGMA secure_delete=ON');
         await db.transaction((txn) async {
+          if (addReference) {
+            await txn.insert(
+              'RELATION_TYPE',
+              DatabaseService.strongReferenceTypeRow,
+            );
+          }
           await txn.delete('CHANGE_HISTORY');
           await rmac.apply(txn);
           for (final hold in holds.rows) {
@@ -337,6 +382,7 @@ final class SeedReleaseService {
       _assertSameContent(
         workContent,
         candidateContent,
+        addReference: addReference,
         holds: holds.rows,
         rmac: rmac,
       );
@@ -364,6 +410,8 @@ final class SeedReleaseService {
       final diff = _diff(seedContent, candidateContent);
       final report = <String, Object?>{
         'format': 3,
+        'strong_reference_added': addReference,
+        'strong_reference_definition': DatabaseService.strongReferenceTypeRow,
         'created_at': DateTime.now().toUtc().toIso8601String(),
         'history_policy': 'clear_candidate_only',
         'work_path': await work.resolveSymbolicLinks(),
@@ -378,7 +426,7 @@ final class SeedReleaseService {
           'integrity': 'ok',
           'foreign_key_issues': 0,
           'content_preserved_except_history':
-              holds.rows.isEmpty && rmac.hash == null,
+              holds.rows.isEmpty && rmac.hash == null && !addReference,
           'content_preserved_except_approved_holds_and_history':
               rmac.hash == null,
           'content_preserved_except_approved_seed_changes_and_history': true,
@@ -390,6 +438,9 @@ final class SeedReleaseService {
       };
       final summary = StringBuffer(
         '배포용 seed 후보 검사 통과\n생성: ${report['created_at']}\n원본 work와 기존 seed는 변경하지 않았습니다.\n편집 이력 ${report['removed_history_count']}건은 후보에서만 제거했습니다.\n',
+      );
+      summary.writeln(
+        'strong_reference 관계 유형: ${addReference ? "후보에 누락 1행 추가" : "기존 정의 일치, 변경 없음"} ${jsonEncode(DatabaseService.strongReferenceTypeRow)}',
       );
       summary.writeln('승인 발음 보류: ${holds.rows.length}개. 작업 원본은 보존합니다.');
       summary.writeln(
@@ -476,18 +527,32 @@ final class SeedReleaseService {
         await ApprovedContentSha256.file(candidate) != expectedCandidate) {
       throw StateError('검사 이후 seed 또는 후보가 변경되었습니다.');
     }
+    await _validate(work);
+    await _validate(seed);
     await _validate(candidate);
-    if (holds.rows.isNotEmpty || rmac.hash != null) {
-      if (await ApprovedContentSha256.file(work) != report['work_sha256']) {
-        throw StateError('승인 seed 후보 검사 이후 작업 DB가 변경되었습니다.');
-      }
-      _assertSameContent(
-        await _logical(work),
-        await _logical(candidate),
-        holds: holds.rows,
-        rmac: rmac,
-      );
+    // 목록이 없는 경우도 보고서의 해시만 신뢰하지 않고 원본에서 기대값을 재구성한다.
+    if (await ApprovedContentSha256.file(work) != report['work_sha256']) {
+      throw StateError('승인 seed 후보 검사 이후 작업 DB가 변경되었습니다.');
     }
+    final workContent = await _logical(work);
+    final addReference = _needsReference(workContent);
+    final legacyReport =
+        !report.containsKey('strong_reference_added') &&
+        !report.containsKey('strong_reference_definition');
+    if (legacyReport
+        ? addReference
+        : report['strong_reference_added'] != addReference ||
+              jsonEncode(report['strong_reference_definition']) !=
+                  jsonEncode(DatabaseService.strongReferenceTypeRow)) {
+      throw StateError('관계 유형 보완 기록이 다르거나 없습니다. 후보를 다시 준비하세요.');
+    }
+    _assertSameContent(
+      workContent,
+      await _logical(candidate),
+      addReference: addReference,
+      holds: holds.rows,
+      rmac: rmac,
+    );
     final db = await _open(candidate);
     try {
       if ((await db.rawQuery(

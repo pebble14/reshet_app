@@ -7,6 +7,8 @@ import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'database_service.dart';
+import 'translation_schema.dart';
+import 'approved_content_sha256.dart';
 import 'database_backup_service.dart';
 import 'database_seed_asset_loader.dart';
 import 'database_snapshot_service.dart';
@@ -330,7 +332,14 @@ class DatabaseRestoreService
   Future<RestoreResult> _restoreCandidate(
     RestoreCandidate candidate, {
     bool requireUserBackup = false,
-  }) async {
+  }) => TranslationSchema.duringReplacement(
+    () => _replace(candidate, requireUserBackup),
+  );
+
+  Future<RestoreResult> _replace(
+    RestoreCandidate candidate,
+    bool requireUserBackup,
+  ) async {
     try {
       await validator.validateFile(candidate.path);
     } on DatabaseValidationException catch (error) {
@@ -447,7 +456,8 @@ class DatabaseRestoreService
         () => validator.validateRuntimeFile(stagedPath!),
       );
 
-      if (requireUserBackup) {
+      final privateData = await TranslationSchema.exists(liveDatabase);
+      if (requireUserBackup || privateData) {
         final writer =
             userBackupWriter ??
             PlatformBackupDestinationWriter(
@@ -473,6 +483,14 @@ class DatabaseRestoreService
           await _bestEffortDelete(stagedPath);
           await _bestEffortSnapshotCleanup(rollbackSnapshot);
           return const RestoreCancelled();
+        }
+        if (privateData && Platform.isWindows) {
+          await _runStage(RestoreFailureStage.userBackupSave, () async {
+            if (await ApprovedContentSha256.file(File(destination)) !=
+                await ApprovedContentSha256.file(rollbackSnapshot!.file)) {
+              throw StateError('개인 번역 보존본 확인 실패');
+            }
+          });
         }
       }
 

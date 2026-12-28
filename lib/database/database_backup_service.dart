@@ -5,9 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_file_dialog/flutter_file_dialog.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
-import 'package:path/path.dart' as p;
-
 import 'database_service.dart';
+import 'verified_destination.dart';
 import 'database_snapshot_service.dart';
 
 abstract interface class BackupDestinationWriter {
@@ -95,33 +94,12 @@ class FileSelectorBackupDestinationWriter implements BackupDestinationWriter {
       return null;
     }
 
-    final parent = await Directory(
-      p.dirname(p.absolute(location.path)),
-    ).resolveSymbolicLinks();
-    final destination = p.join(parent, p.basename(location.path));
-    for (final directory in protectedDirectories) {
-      final protected = await Directory(directory).resolveSymbolicLinks();
-      if (p.equals(protected, destination) ||
-          p.isWithin(protected, destination)) {
-        throw StateError('백업은 앱 데이터 폴더 밖에 저장해야 합니다.');
-      }
-    }
-    if (await File(destination).exists()) {
-      final resolved = await File(destination).resolveSymbolicLinks();
-      for (final directory in protectedDirectories) {
-        final protected = await Directory(directory).resolveSymbolicLinks();
-        if (p.equals(protected, resolved) || p.isWithin(protected, resolved)) {
-          throw StateError('앱 데이터 파일을 백업 대상으로 덮어쓸 수 없습니다.');
-        }
-      }
-    }
-    final file = XFile.fromData(
+    return writeVerifiedFile(
+      location.path,
       bytes,
-      mimeType: 'application/vnd.sqlite3',
-      name: fileName,
+      extension: '.db',
+      protectedDirectories: protectedDirectories,
     );
-    await file.saveTo(location.path);
-    return location.path;
   }
 }
 

@@ -16,6 +16,8 @@ import 'approved_content_sha256.dart';
 import 'database_seed_asset_loader.dart';
 import 'database_bootstrap.dart';
 import 'word_id_migration.dart';
+import 'translation_schema.dart';
+import 'translation_store.dart';
 import 'word_language_schema.dart';
 
 typedef _LegacyRelatedCell = ({
@@ -786,6 +788,42 @@ class DatabaseService {
     final seedPath = await _seedDbPath();
     final workPath = await _workDbPath();
 
+    // 복원 도중 원본 이동 직후 종료되면 새 seed 생성보다 이전 파일 복구가 먼저다.
+    final parent = Directory(dirname(workPath));
+    if (!await File(workPath).exists() && await parent.exists()) {
+      final previous = await parent
+          .list(followLinks: false)
+          .where(
+            (f) =>
+                f is File &&
+                RegExp(
+                  r'^\.reshet_restore_\d+\.previous\.db$',
+                ).hasMatch(basename(f.path)),
+          )
+          .toList();
+      if (previous.length > 1) {
+        throw StateError('복구할 이전 DB가 여러 개입니다. 자동 초기화를 중단합니다.');
+      }
+      if (previous.isNotEmpty) {
+        final check = await databaseFactory.openDatabase(
+          previous.single.path,
+          options: OpenDatabaseOptions(readOnly: true, singleInstance: false),
+        );
+        try {
+          await TranslationStore.validate(check);
+          await check.rawQuery('SELECT id FROM WORD_TABLE LIMIT 1');
+          if ((await check.rawQuery(
+                'PRAGMA integrity_check',
+              )).single.values.single !=
+              'ok') {
+            throw StateError('이전 작업 DB 무결성 오류');
+          }
+        } finally {
+          await check.close();
+        }
+        await previous.single.rename(workPath);
+      }
+    }
     // 새 DB는 앱 소유 임시 파일에서 검증한 뒤 배치한다.
     // 기존 work가 있으면 seed나 과거 상대경로 DB를 읽지 않는다.
     await DatabaseBootstrap.createIfMissing(
@@ -878,11 +916,20 @@ class DatabaseService {
 
   /// 작업용 DB를 초기(seed) 상태로 되돌린다.
   /// - backup=true면 data/backups에 현재 작업용 DB를 복사해 둔다.
-  static Future<void> resetToSeed({bool backup = true}) async {
+  static Future<void> resetToSeed({bool backup = true}) =>
+      TranslationSchema.duringReplacement(() => _resetToSeed(backup));
+  static Future<void> _resetToSeed(bool backup) async {
     final seedPath = await _seedDbPath();
     final workPath = await _workDbPath();
+    if (await File(workPath).exists()) {
+      final current = await openDatabaseFile();
+      if (await TranslationSchema.exists(current)) {
+        throw StateError(
+          '개인 번역이 있어 직접 초기화할 수 없습니다. 백업을 저장하는 제공 데이터 전체 교체를 이용하세요.',
+        );
+      }
+    }
     final seedFile = await _ensureSeedDbFile(seedPath);
-
     // 열려있으면 닫기
     await closeDatabase();
 
@@ -933,6 +980,7 @@ class DatabaseService {
     Database database, {
     bool verifyReleaseFile = false,
   }) async {
+    await TranslationStore.validate(database);
     final verifiedIds = verifyReleaseFile
         ? await _verifiedReleaseWordIds(database)
         : const <String, String>{};
@@ -2748,6 +2796,20 @@ class DatabaseService {
       ORDER BY word_id ASC, seq ASC, id ASC
     ''');
     await txn.execute('DROP TABLE $backupTableName');
+  }
+
+  /// 앱 실행과 배포 후보 생성에서 같은 관계 유형 정의를 사용한다.
+  static Map<String, Object> get strongReferenceTypeRow {
+    final type = _relationTypeDefinitions.singleWhere(
+      (t) => t.code == StrongReference.type,
+    );
+    return {
+      'code': type.code,
+      'category_code': type.categoryCode,
+      'label': type.label,
+      'description': type.description,
+      'sort_order': type.sortOrder,
+    };
   }
 
   /// relation lookup 메타데이터 보정

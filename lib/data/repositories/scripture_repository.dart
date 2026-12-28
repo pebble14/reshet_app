@@ -277,6 +277,7 @@ class ScriptureRepository {
     ),
   );
   final ScriptureFiles _files;
+  Directory get sourceDirectory => _files.root;
   Map<String, Map<String, BookInfo>> _index = {};
   final _cache = <String, ReadingBook>{};
   Future<void> open() async {

@@ -1,3 +1,4 @@
+import 'translation_research.dart';
 import 'relation_presentation.dart';
 import 'relation_approval_section.dart';
 import '../domain/word/relation_approval.dart';
@@ -2182,6 +2183,15 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
           appBar: _buildAppBar(
             title: const Text('단어 그래프'),
             commands: [
+              if (ResearchScope.of(context) case final session?)
+                _GraphAppBarCommand(
+                  label: '번역에 관련 어휘 추가',
+                  icon: Icons.bookmark_add_outlined,
+                  onPressed: () => session.recordWord(
+                    context,
+                    _selectedWordId ?? _centerWordId,
+                  ),
+                ),
               _GraphAppBarCommand(
                 label: '전체보기',
                 icon: Icons.fit_screen,

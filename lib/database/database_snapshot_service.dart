@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'translation_store.dart';
 
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -390,10 +391,11 @@ class DatabaseRestoreSchemaValidator {
 
     try {
       await validateResearchBackup(database);
+      await TranslationStore.validate(database);
     } catch (error) {
       throw DatabaseValidationException(
         DatabaseValidationFailure.integrityInvalid,
-        '연구 승인 기록 검증 실패: $error',
+        '연구 승인 또는 번역 기록 검증 실패: $error',
       );
     }
     await database.rawQuery('SELECT COUNT(*) AS row_count FROM WORD_TABLE');

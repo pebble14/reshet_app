@@ -5,11 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:reshet_app/data/repositories/word_repository.dart';
 import 'package:reshet_app/database/database_service.dart';
+import 'package:reshet_app/database/word_id_migration.dart' show isWordUuid;
 import 'package:reshet_app/ui/word_detail_screen.dart';
 import 'package:reshet_app/ui/word_graph_cache.dart';
 import 'package:reshet_app/ui/word_graph_screen.dart';
 
-const _representativeWordId = 'H0001_0000';
 const _previewKey = Key('mobile-selected-node-preview');
 const _centerActionKey = Key('selected-node-center-action');
 const _relationLauncherKey = Key('selected-node-relation-launcher');
@@ -17,6 +17,7 @@ const _relationLauncherKey = Key('selected-node-relation-launcher');
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  late String representativeWordId;
   late String repoRootPath;
   late String sourceWorkDbPath;
   Directory? isolatedRoot;
@@ -38,6 +39,10 @@ void main() {
     DatabaseService.setDataRootOverrideForTest(
       p.join(isolatedRoot!.path, 'data'),
     );
+    final matches = await WordRepository().searchStrongExactMap('H1', limit: 2);
+    expect(matches, hasLength(1));
+    representativeWordId = matches.single.wordId;
+    expect(isWordUuid(representativeWordId), isTrue);
   });
 
   tearDown(() async {
@@ -55,7 +60,7 @@ void main() {
     test('representative DB row maps to the detail display contract', () async {
       final displayItem = await WordRepository()
           .getWordDetailLikeDisplayItemByIdForDetailScreen(
-            _representativeWordId,
+            representativeWordId,
           );
 
       expect(displayItem, isNotNull);
@@ -72,8 +77,8 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: WordGraphScreen(
-            centerWordId: _representativeWordId,
-            selectedWordId: _representativeWordId,
+            centerWordId: representativeWordId,
+            selectedWordId: representativeWordId,
           ),
         ),
       );
@@ -96,7 +101,7 @@ void main() {
     testWidgets('narrow graph without selection hides preview', (tester) async {
       _setSurfaceSize(tester, const Size(800, 900));
       await tester.pumpWidget(
-        MaterialApp(home: WordGraphScreen(centerWordId: _representativeWordId)),
+        MaterialApp(home: WordGraphScreen(centerWordId: representativeWordId)),
       );
 
       await _waitForGraphBootstrap(tester);
@@ -110,8 +115,8 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: WordGraphScreen(
-            centerWordId: _representativeWordId,
-            selectedWordId: _representativeWordId,
+            centerWordId: representativeWordId,
+            selectedWordId: representativeWordId,
           ),
         ),
       );
@@ -132,8 +137,8 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: WordGraphScreen(
-            centerWordId: _representativeWordId,
-            selectedWordId: _representativeWordId,
+            centerWordId: representativeWordId,
+            selectedWordId: representativeWordId,
           ),
         ),
       );
@@ -154,7 +159,7 @@ void main() {
       final detailScreen = tester.widget<WordDetailScreen>(
         find.byType(WordDetailScreen),
       );
-      expect(detailScreen.wordId, _representativeWordId);
+      expect(detailScreen.wordId, representativeWordId);
 
       await _disposeRuntimeApp(tester);
     });
@@ -165,7 +170,7 @@ void main() {
         _setSurfaceSize(tester, const Size(360, 640));
         await tester.pumpWidget(
           MaterialApp(
-            home: WordGraphScreen(centerWordId: _representativeWordId),
+            home: WordGraphScreen(centerWordId: representativeWordId),
           ),
         );
 
@@ -240,8 +245,8 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: WordGraphScreen(
-              centerWordId: _representativeWordId,
-              selectedWordId: _representativeWordId,
+              centerWordId: representativeWordId,
+              selectedWordId: representativeWordId,
             ),
           ),
         );

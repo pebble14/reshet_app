@@ -5,6 +5,8 @@ import '../data/repositories/scripture_repository.dart';
 import 'reader_controller.dart';
 import '../data/repositories/reader_preferences.dart';
 import 'reader_word_sheet.dart';
+import 'translation_workspace.dart';
+import 'translation_research.dart';
 
 class ScriptureScreen extends StatefulWidget {
   const ScriptureScreen({super.key, this.repository}) : entry = null;
@@ -65,10 +67,30 @@ class _ScriptureScreenState extends State<ScriptureScreen> {
     builder: (context, _) {
       final panes = reader.state.panes;
       final selected = tab.clamp(0, panes.isEmpty ? 0 : panes.length - 1);
-      return Scaffold(
-        appBar: AppBar(
+      return TranslationWorkspace(
+        reader: reader,
+        appBar: (start, browse) => AppBar(
           title: Text(widget.entry == null ? '원문 읽기' : '용례 원문'),
           actions: [
+            if (widget.entry == null) ...[
+              if (MediaQuery.sizeOf(context).width >= 640)
+                TextButton.icon(
+                  onPressed: start,
+                  icon: const Icon(Icons.edit_note),
+                  label: const Text('번역 시작'),
+                )
+              else
+                IconButton(
+                  tooltip: '번역 시작',
+                  onPressed: start,
+                  icon: const Icon(Icons.edit_note),
+                ),
+              IconButton(
+                tooltip: '내 번역',
+                onPressed: browse,
+                icon: const Icon(Icons.folder_open_outlined),
+              ),
+            ],
             IconButton(
               tooltip: '선택 복귀',
               onPressed: reader.canBack ? back : null,
@@ -464,19 +486,27 @@ class _BookPane extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   trailing: const Icon(Icons.expand_less),
-                  onTap: () => showModalBottomSheet<void>(
-                    context: context,
-                    isScrollControlled: true,
-                    showDragHandle: true,
-                    builder: (_) => FractionallySizedBox(
-                      heightFactor: .78,
-                      child: ReaderWordSheet(
-                        book: b,
-                        row: mark.row,
-                        position: mark.start,
+                  onTap: () async {
+                    final session = ResearchScope.of(context);
+                    if (session != null && !await session.prepare()) return;
+                    if (!context.mounted) return;
+                    await showModalBottomSheet<void>(
+                      context: context,
+                      isScrollControlled: true,
+                      showDragHandle: true,
+                      builder: (_) => ResearchScope(
+                        session: session,
+                        child: FractionallySizedBox(
+                          heightFactor: .78,
+                          child: ReaderWordSheet(
+                            book: b,
+                            row: mark.row,
+                            position: mark.start,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
+                    );
+                  },
                 );
               },
             ),

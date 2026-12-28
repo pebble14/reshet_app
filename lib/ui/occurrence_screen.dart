@@ -6,6 +6,7 @@ import '../data/repositories/scripture_repository.dart';
 import 'reader_book_names.dart';
 import 'reader_controller.dart';
 import 'occurrence_controller.dart';
+import 'translation_research.dart';
 
 class OccurrenceButton extends StatelessWidget {
   const OccurrenceButton(this.number, {super.key, this.edition});
@@ -14,13 +15,15 @@ class OccurrenceButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final code = occurrenceCode(number);
+    final session = ResearchScope.of(context);
     if (code == null) return const SizedBox.shrink();
     return TextButton.icon(
       icon: const Icon(Icons.format_list_numbered),
       label: const Text('전체 용례'),
       onPressed: () => Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (_) => OccurrenceScreen(code: code, edition: edition),
+          builder: (_) =>
+              OccurrenceScreen(code: code, edition: edition, research: session),
         ),
       ),
     );
@@ -33,17 +36,22 @@ class OccurrenceScreen extends StatefulWidget {
     required this.code,
     this.edition,
     this.repository,
+    this.research,
   });
   final String code;
   final String? edition;
   final OccurrenceRepository? repository;
+  final TranslationResearch? research;
   @override
   State<OccurrenceScreen> createState() => _OccurrenceScreenState();
 }
 
 class _OccurrenceScreenState extends State<OccurrenceScreen> {
   late final c = OccurrenceController(
-    widget.repository ?? OccurrenceRepository.portable(),
+    widget.repository ??
+        (widget.research == null
+            ? OccurrenceRepository.portable()
+            : OccurrenceRepository(widget.research!.scripture.sourceDirectory)),
     widget.code,
   );
   @override
@@ -267,7 +275,8 @@ class _OccurrenceScreenState extends State<OccurrenceScreen> {
                               trailing: const Icon(Icons.chevron_right),
                               onTap: () => showDialog<void>(
                                 context: context,
-                                builder: (_) => _ContextDialog(c, h),
+                                builder: (_) =>
+                                    _ContextDialog(c, h, widget.research),
                               ),
                             );
                           },
@@ -283,7 +292,8 @@ class _OccurrenceScreenState extends State<OccurrenceScreen> {
 }
 
 class _ContextDialog extends StatefulWidget {
-  const _ContextDialog(this.controller, this.hit);
+  const _ContextDialog(this.controller, this.hit, this.research);
+  final TranslationResearch? research;
   final OccurrenceController controller;
   final Occurrence hit;
   @override
@@ -500,6 +510,19 @@ class _ContextDialogState extends State<_ContextDialog> {
                       icon: const Icon(Icons.copy_outlined),
                       label: const Text('근거 복사'),
                     ),
+                    if (widget.research case final session?)
+                      FilledButton.tonalIcon(
+                        icon: const Icon(Icons.bookmark_add_outlined),
+                        label: const Text('번역 근거에 추가'),
+                        onPressed: () => session.record(
+                          context,
+                          occurrenceEvidence(
+                            widget.controller.code,
+                            hit,
+                            src.book,
+                          ),
+                        ),
+                      ),
                   ],
                 ),
                 if (hit.token == null)

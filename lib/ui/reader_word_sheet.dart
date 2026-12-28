@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'reader_book_names.dart';
+import 'translation_research.dart';
 import '../data/repositories/reader_word_repository.dart';
 import '../data/repositories/research_approval_repository.dart';
 import '../data/repositories/scripture_repository.dart';
@@ -50,7 +51,12 @@ class _ReaderWordSheetState extends State<ReaderWordSheet> {
   }
 
   Future<void> _push(Widget view) async {
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => view));
+    final session = ResearchScope.of(context);
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ResearchScope(session: session, child: view),
+      ),
+    );
     _refresh();
   }
 
@@ -91,7 +97,7 @@ class _ReaderWordSheetState extends State<ReaderWordSheet> {
     }
   }
 
-  Widget _number(String number) => Card(
+  Widget _number(String number, [TokenAnalysis? analysis]) => Card(
     child: Padding(
       padding: const EdgeInsets.all(12),
       child: Column(
@@ -159,6 +165,28 @@ class _ReaderWordSheetState extends State<ReaderWordSheet> {
                               _push(WordGraphScreen(centerWordId: row.wordId)),
                           child: const Text('관계 그래프'),
                         ),
+                        if (ResearchScope.of(context) case final session?)
+                          TextButton.icon(
+                            icon: const Icon(Icons.bookmark_add_outlined),
+                            label: const Text('관련 어휘 추가'),
+                            onPressed: () => session.record(
+                              context,
+                              relatedWord(
+                                row.wordId,
+                                number,
+                                row.representativeSpelling ?? number,
+                                book: analysis == null ? null : widget.book,
+                                row: widget.row,
+                                token: widget.position,
+                                analysis: analysis,
+                                loose: widget
+                                    .book
+                                    .rows[widget.row]
+                                    .looseReadings
+                                    .contains(analysis),
+                              ),
+                            ),
+                          ),
                       ],
                     ),
                   ],
@@ -217,7 +245,7 @@ class _ReaderWordSheetState extends State<ReaderWordSheet> {
       if (a.numbers.isEmpty)
         Text(a.warnings.isEmpty ? '번호 없음' : '번호 미확정 · ${a.raw}'),
       if (a.numbers.length > 1) const Text('복수 번호 · 개별 확인'),
-      for (final n in a.numbers) _number(n),
+      for (final n in a.numbers) _number(n, a),
     ],
   );
   @override
