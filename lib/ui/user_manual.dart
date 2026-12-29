@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'readability.dart';
 
 Future<void> showUserManual(BuildContext context, {int? chapter}) {
   final bundle = DefaultAssetBundle.of(context);
@@ -176,7 +177,7 @@ class _UserManualState extends State<UserManual> {
                       text: part.startsWith('## ')
                           ? part.substring(part.indexOf('\n') + 1)
                           : part,
-                      style: style.bodyLarge?.copyWith(height: 1.6),
+                      style: Readability.article(Readability.of(context)),
                     ),
                   ],
                 ),
@@ -211,6 +212,7 @@ class _UserManualState extends State<UserManual> {
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
+                const QuickSize(ReadingArea.general),
                 IconButton(
                   tooltip: '설명서 닫기',
                   onPressed: () => Navigator.pop(context),
@@ -239,7 +241,10 @@ class _UserManualState extends State<UserManual> {
                     builder: (context, box) {
                       final wide =
                           box.maxWidth >= 700 &&
-                          MediaQuery.textScalerOf(context).scale(16) <= 22;
+                          MediaQuery.textScalerOf(
+                                context,
+                              ).scale(16 * Readability.of(context).factor) <=
+                              22;
                       final n = selected;
                       if (!wide) {
                         return n == null

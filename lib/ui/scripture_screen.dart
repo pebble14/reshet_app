@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'readability.dart';
 import 'reader_book_names.dart';
 import 'package:flutter/services.dart';
 import '../data/repositories/scripture_repository.dart';
@@ -31,10 +32,28 @@ class _ScriptureScreenState extends State<ScriptureScreen> {
     reader.persist();
   }
 
-  double get size => reader.size;
+  double get size =>
+      Readability.controller(context)?.sizes.original.toDouble() ?? reader.size;
   set size(double value) {
-    reader.size = value;
-    reader.persist();
+    final store = Readability.controller(context);
+    if (store == null) {
+      setState(() => reader.size = value.clamp(15, 35));
+      reader.persist();
+      return;
+    }
+    store
+        .apply(store.sizes.withValues(original: value.round().clamp(15, 35)))
+        .then((ok) {
+          if (!mounted) return;
+          if (!ok) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('원문 글자 크기를 저장하지 못했습니다.')),
+            );
+            return;
+          }
+          reader.size = store.sizes.original.toDouble();
+          reader.persist();
+        });
   }
 
   @override
@@ -104,12 +123,20 @@ class _ScriptureScreenState extends State<ScriptureScreen> {
             ),
             IconButton(
               tooltip: '글자 축소',
-              onPressed: size > 15 ? () => setState(() => size -= 2) : null,
+              onPressed:
+                  size > 15 &&
+                      !(Readability.controller(context)?.saving ?? false)
+                  ? () => size -= 2
+                  : null,
               icon: const Icon(Icons.text_decrease),
             ),
             IconButton(
               tooltip: '글자 확대',
-              onPressed: size < 35 ? () => setState(() => size += 2) : null,
+              onPressed:
+                  size < 35 &&
+                      !(Readability.controller(context)?.saving ?? false)
+                  ? () => size += 2
+                  : null,
               icon: const Icon(Icons.text_increase),
             ),
           ],

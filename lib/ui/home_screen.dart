@@ -9,6 +9,7 @@ import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
+import 'readability_settings_dialog.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../database/database_backup_service.dart';
@@ -594,6 +595,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: const Text('데이터 백업'),
         content: const Text(
           '백업 파일에는 단어, 관계, 메모와 변경 이력, 개인 번역 초안·확정본·개정 이력과 근거가 포함됩니다. '
@@ -659,6 +661,7 @@ class _HomeScreenState extends State<HomeScreen> {
         final confirmed = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
+            scrollable: true,
             title: Text(useBundledSeed ? '제공 데이터로 전체 교체' : '데이터 복원'),
             content: Text(
               useBundledSeed
@@ -1019,44 +1022,14 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _showThemeDialog() async {
-    await showDialog<void>(
+    final mode = await showDialog<ThemeMode>(
       context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('테마'),
-          contentPadding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
-          content: RadioGroup<ThemeMode>(
-            groupValue: widget.themeMode,
-            onChanged: (themeMode) {
-              if (themeMode == null) {
-                return;
-              }
-              Navigator.of(dialogContext).pop();
-              if (themeMode != widget.themeMode) {
-                widget.onThemeModeChanged?.call(themeMode);
-              }
-            },
-            child: const Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                RadioListTile<ThemeMode>(
-                  value: ThemeMode.system,
-                  title: Text('시스템 설정 사용'),
-                ),
-                RadioListTile<ThemeMode>(
-                  value: ThemeMode.light,
-                  title: Text('라이트'),
-                ),
-                RadioListTile<ThemeMode>(
-                  value: ThemeMode.dark,
-                  title: Text('다크'),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+      barrierDismissible: false,
+      builder: (_) => ReadabilitySettingsDialog(widget.themeMode),
     );
+    if (mounted && mode != null && mode != widget.themeMode) {
+      widget.onThemeModeChanged?.call(mode);
+    }
   }
 
   Widget _buildStrongLevelOneRetargetRail() {

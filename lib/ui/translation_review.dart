@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'readability.dart';
 import '../data/models/translation.dart';
 import '../data/models/translation_progress.dart';
 import 'reader_book_names.dart';
@@ -35,12 +36,12 @@ class _Snapshot extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       for (final r in text.ranges)
-        Text(_range(r), style: Theme.of(context).textTheme.bodySmall),
+        Text(_range(r), style: Readability.technical(context)),
       const SizedBox(height: 10),
       SelectableText(
         key: const PageStorageKey('translation-preview-body'),
         text.body.isEmpty ? '빈 초안' : text.body,
-        style: Theme.of(context).textTheme.titleMedium,
+        style: Readability.translation(context),
       ),
       if (text.reason.isNotEmpty) Text('판단 이유 · ${text.reason}'),
       if (text.question.isNotEmpty)

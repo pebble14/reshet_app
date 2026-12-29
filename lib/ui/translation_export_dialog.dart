@@ -1,5 +1,6 @@
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
+import 'readability.dart';
 import '../data/models/translation_export.dart';
 import 'reader_book_names.dart';
 import 'translation_controller.dart';
@@ -188,7 +189,10 @@ class _ExportState extends State<TranslationExportDialog> {
                       color: Theme.of(context).colorScheme.surfaceContainerLow,
                       child: SingleChildScrollView(
                         primary: false,
-                        child: SelectableText(preview.content),
+                        child: SelectableText(
+                          preview.content,
+                          style: Readability.translation(context),
+                        ),
                       ),
                     ),
                   if (error != null)

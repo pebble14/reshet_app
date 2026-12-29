@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'readability.dart';
 import 'package:flutter/services.dart';
 import 'scripture_screen.dart';
 import '../data/repositories/occurrence_repository.dart';
@@ -252,7 +253,9 @@ class _OccurrenceScreenState extends State<OccurrenceScreen> {
                                         ? TextDirection.rtl
                                         : TextDirection.ltr,
                                     style: TextStyle(
-                                      fontSize: 23,
+                                      fontSize:
+                                          Readability.of(context).original +
+                                          2.0,
                                       color: Theme.of(
                                         context,
                                       ).colorScheme.primary,
@@ -408,7 +411,11 @@ class _ContextDialogState extends State<_ContextDialog> {
                                       word,
                                       style: TextStyle(
                                         height: 1.55,
-                                        fontSize: main ? 21 : 17,
+                                        fontSize:
+                                            Readability.of(
+                                              context,
+                                            ).original.toDouble() *
+                                            (main ? 1 : 17 / 21),
                                         color: active
                                             ? colors.onPrimary
                                             : marked

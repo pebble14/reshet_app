@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:ui' show AppExitResponse;
 import 'package:flutter/material.dart';
+import 'readability.dart';
 import 'package:flutter/services.dart';
 import '../data/models/translation.dart';
 import '../data/repositories/translation_preferences.dart';
@@ -611,7 +612,11 @@ class _WorkspaceState extends State<TranslationWorkspace> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            MediaQuery.sizeOf(context).width >= 800
+                            MediaQuery.sizeOf(context).width >= 800 &&
+                                    MediaQuery.textScalerOf(context).scale(
+                                          16 * Readability.of(context).factor,
+                                        ) <=
+                                        22
                                 ? label
                                 : c.stage.label,
                           ),
@@ -622,6 +627,7 @@ class _WorkspaceState extends State<TranslationWorkspace> {
                   );
                 },
               ),
+              const QuickSize(ReadingArea.translation),
               IconButton(
                 tooltip: '채택 원문으로 이동',
                 onPressed: busy ? null : locate,
@@ -657,7 +663,7 @@ class _WorkspaceState extends State<TranslationWorkspace> {
               minLines: null,
               keyboardType: TextInputType.multiline,
               textAlignVertical: TextAlignVertical.top,
-              style: const TextStyle(fontSize: 18, height: 1.55),
+              style: Readability.translation(context),
               decoration: const InputDecoration(
                 hintText: '한국어 번역문을 작성하세요.',
                 border: OutlineInputBorder(),
