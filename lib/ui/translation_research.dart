@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'translation_presentation.dart';
+import 'readability.dart';
 import '../data/models/translation.dart';
 import '../data/repositories/occurrence_repository.dart';
 import '../data/repositories/scripture_repository.dart';
@@ -247,63 +249,25 @@ class _NotesState extends State<_Notes> {
 
   late final checks = <TranslationEvidence, Future<String>>{};
   Widget info(TranslationEvidence e, {int? index}) {
-    final kind = switch (e.kind) {
-      'word' => '관련 어휘',
-      'variant' => '이문 선택',
-      'occurrence' => '용례',
-      _ => e.kind,
-    };
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    [kind, if (e.strong != null) e.strong!].join(' · '),
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                ),
-                if (index != null)
-                  IconButton(
-                    tooltip: '근거 목록에서 제외',
-                    onPressed: () => setState(() => items.removeAt(index)),
-                    icon: const Icon(Icons.remove_circle_outline),
-                  ),
-              ],
-            ),
-            Text(e.location),
-            if (index != null)
-              FutureBuilder<String>(
-                key: ValueKey(e),
-                future: checks.putIfAbsent(
-                  e,
-                  () => evidenceWarning(e, widget.scripture),
-                ),
-                builder: (_, s) => s.data == null || s.data!.isEmpty
-                    ? const SizedBox.shrink()
-                    : Text(
-                        s.data!,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
-                      ),
+    return EvidenceCard(
+      e,
+      widget.base.ranges,
+      key: PageStorageKey(e),
+      number: index == null ? null : index + 1,
+      remove: index == null
+          ? null
+          : () => setState(() => items.removeAt(index)),
+      warning: index == null
+          ? null
+          : FutureBuilder<String>(
+              future: checks.putIfAbsent(
+                e,
+                () => evidenceWarning(e, widget.scripture),
               ),
-            if (e.reading.isNotEmpty || e.form.isNotEmpty)
-              Text([e.reading, e.form].where((s) => s.isNotEmpty).join(' · ')),
-            if (e.range != null)
-              Text('연결 구간 · ${_address(widget.base.ranges[e.range!])}'),
-            if (e.reason.isNotEmpty) Text('이유 · ${e.reason}'),
-            ExpansionTile(
-              title: const Text('출처 및 버전'),
-              children: [SelectableText('${e.source}\n${e.version}')],
+              builder: (_, s) => s.data == null || s.data!.isEmpty
+                  ? const SizedBox.shrink()
+                  : Text(s.data!, style: Readability.warning(context)),
             ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -335,6 +299,8 @@ class _NotesState extends State<_Notes> {
               for (final (i, e) in items.indexed) info(e, index: i),
               if (items.isEmpty)
                 const Text('단어 정보와 용례의 문맥 화면에서 근거를 추가할 수 있습니다.'),
+              const Divider(height: 24),
+              Text('문단 메모', style: Theme.of(context).textTheme.titleMedium),
               field('번역 판단 이유', reason),
               field('미해결 질문', question),
               const SizedBox(height: 20),

@@ -125,6 +125,10 @@ class _ExportState extends State<TranslationExportDialog> {
                     '${widget.scope} · Markdown 문서입니다. 전체 복원에는 홈의 데이터 백업(.db)이 필요합니다.',
                   ),
                   const SizedBox(height: 12),
+                  Text(
+                    '내보낼 대상',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                   Wrap(
                     spacing: 8,
                     children: [
@@ -146,6 +150,8 @@ class _ExportState extends State<TranslationExportDialog> {
                         ? '재편집 중인 문단은 마지막 확정본을 사용합니다. 확정 이력이 없는 문단은 제외합니다.'
                         : '현재 초안·검토·확정 상태를 사용합니다. 빈 문단은 제외합니다.',
                   ),
+                  const SizedBox(height: 14),
+                  Text('문서 형식', style: Theme.of(context).textTheme.titleMedium),
                   Wrap(
                     spacing: 8,
                     children: [
@@ -174,19 +180,42 @@ class _ExportState extends State<TranslationExportDialog> {
                           ? null
                           : (v) => change(() => notes = v ?? false),
                     ),
-                  const Divider(),
+                  const Divider(height: 28),
                   Text(
-                    '미리보기 · ${preview.count}개 문단 포함 · ${preview.skipped}개 제외',
-                    style: Theme.of(context).textTheme.titleSmall,
+                    confirmed ? '확정본 미리보기' : '최신 작업본 미리보기',
+                    style: Theme.of(context).textTheme.titleMedium,
                   ),
+                  Wrap(
+                    spacing: 16,
+                    children: [
+                      Text(
+                        '포함 ${preview.count}개 문단',
+                        style: Readability.status(context),
+                      ),
+                      Text(
+                        '제외 ${preview.skipped}개 문단',
+                        style: Readability.technical(context),
+                      ),
+                    ],
+                  ),
+                  if (notes)
+                    Text('개인 메모가 포함됩니다.', style: Readability.warning(context)),
                   if (preview.count == 0)
                     const Text('선택한 조건에 맞는 번역문이 없습니다.')
                   else
                     Container(
-                      height: 200,
+                      height: 270,
                       padding: const EdgeInsets.all(12),
                       margin: const EdgeInsets.only(top: 8),
-                      color: Theme.of(context).colorScheme.surfaceContainerLow,
+                      decoration: BoxDecoration(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.surfaceContainerLowest,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: Theme.of(context).colorScheme.outlineVariant,
+                        ),
+                      ),
                       child: SingleChildScrollView(
                         primary: false,
                         child: SelectableText(

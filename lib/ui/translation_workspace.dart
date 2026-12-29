@@ -334,14 +334,15 @@ class _WorkspaceState extends State<TranslationWorkspace> {
         context: context,
         builder: (ctx) => StatefulBuilder(
           builder: (ctx, refresh) => AlertDialog(
+            insetPadding: const EdgeInsets.all(14),
             title: Text(
               book == null
                   ? '내 번역 · 최근 저장순'
                   : '내 번역 · ${readerBookName(book!)}',
             ),
             content: SizedBox(
-              width: 540,
-              height: 380,
+              width: 680,
+              height: 580,
               child: ids.isEmpty
                   ? const Center(child: Text('저장된 번역이 없습니다.'))
                   : ListView.builder(
@@ -357,18 +358,10 @@ class _WorkspaceState extends State<TranslationWorkspace> {
                           if (item == null) {
                             return const LinearProgressIndicator();
                           }
-                          return ListTile(
-                            title: Text(
-                              '${_label(item.text.ranges)} · ${revisionLabel(item, item.status)}',
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            subtitle: Text(
-                              item.text.body.isEmpty ? '빈 초안' : item.text.body,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            onTap: () => Navigator.pop(ctx, item),
+                          return TranslationListEntry(
+                            item,
+                            number: i + 1,
+                            open: () => Navigator.pop(ctx, item),
                           );
                         },
                       ),

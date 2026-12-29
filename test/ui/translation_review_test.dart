@@ -269,7 +269,10 @@ void main() {
     await menu(t, '개정 이력');
     await until(t, find.text('개정 1 · 검토'));
     for (final action in ['취소', '새 초안으로 복구']) {
-      if (action == '취소') await tap(t, find.text('개정 1 · 검토'));
+      if (action == '취소') {
+        await tap(t, find.text('개정 1 · 검토'));
+        await t.pumpAndSettle();
+      }
       await tap(t, find.text('개정 1 복구'));
       await tap(t, find.text(action));
       if (action == '취소') expect((await current(t)).head, 2);
