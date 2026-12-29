@@ -1,3 +1,4 @@
+import 'word_reading.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -515,19 +516,23 @@ class _WordExplorerScreenState extends State<WordExplorerScreen> {
   }
 
   Widget _buildDetailPane({required double usableWidth}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _buildDetailPaneContextStrip(),
-        const Divider(height: 1),
-        Expanded(child: _buildDetailPanel(usableWidth: usableWidth)),
-      ],
+    return LayoutBuilder(
+      builder: (context, box) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: box.maxHeight * .36),
+            child: _buildDetailPaneContextStrip(),
+          ),
+          const Divider(height: 1),
+          Expanded(child: _buildDetailPanel(usableWidth: usableWidth)),
+        ],
+      ),
     );
   }
 
   Widget _buildDetailPaneContextStrip() {
     final centerLabel = _buildDetailPaneContextWordLabel(
-      fallbackWordId: _centerWordId,
       representativeSpelling: _centerDisplaySeed.representativeSpelling,
       displayStrongNumber: _centerDisplaySeed.displayStrongNumber,
       representativeTransliteration:
@@ -535,21 +540,11 @@ class _WordExplorerScreenState extends State<WordExplorerScreen> {
     );
     final selectedLabel = _buildDetailPaneContextSelectedLabel();
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: Text(
-          '중심 단어: $centerLabel · $selectedLabel',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ),
+    return ExplorerWordContext(
+      center: centerLabel,
+      selected: selectedLabel,
+      centerId: _centerWordId,
+      selectedId: _selectedWordId?.trim(),
     );
   }
 
@@ -561,11 +556,10 @@ class _WordExplorerScreenState extends State<WordExplorerScreen> {
 
     final displayItem = _selectedWordDisplayItem;
     if (displayItem == null) {
-      return '선택: $selectedWordId';
+      return '표시 정보 없음';
     }
 
     final selectedWordLabel = _buildDetailPaneContextWordLabel(
-      fallbackWordId: selectedWordId,
       representativeSpelling: displayItem.representativeSpelling,
       displayStrongNumber: displayItem.displayStrongNumber,
       representativeTransliteration: _firstNonEmptyText(
@@ -573,16 +567,14 @@ class _WordExplorerScreenState extends State<WordExplorerScreen> {
       ),
     );
 
-    return '선택: $selectedWordLabel';
+    return selectedWordLabel;
   }
 
   String _buildDetailPaneContextWordLabel({
-    required String fallbackWordId,
     required String? representativeSpelling,
     required String? displayStrongNumber,
     required String? representativeTransliteration,
   }) {
-    final normalizedFallbackWordId = fallbackWordId.trim();
     final normalizedRepresentativeSpelling = (representativeSpelling ?? '')
         .trim();
     final normalizedStrongNumber = formatWordDisplayStrong(
@@ -590,16 +582,13 @@ class _WordExplorerScreenState extends State<WordExplorerScreen> {
     );
     final normalizedTransliteration = (representativeTransliteration ?? '')
         .trim();
-    final primaryLabel = normalizedRepresentativeSpelling.isNotEmpty
-        ? normalizedRepresentativeSpelling
-        : normalizedFallbackWordId;
     final labelSegments = <String>[
-      primaryLabel,
+      normalizedRepresentativeSpelling,
       if (normalizedStrongNumber.isNotEmpty) normalizedStrongNumber,
       if (normalizedTransliteration.isNotEmpty) normalizedTransliteration,
     ].where((segment) => segment.isNotEmpty);
 
-    return labelSegments.join(' · ');
+    return labelSegments.isEmpty ? '표시 정보 없음' : labelSegments.join(' · ');
   }
 
   String _firstNonEmptyText(List<String> values) {

@@ -1,3 +1,4 @@
+import 'word_reading.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -170,22 +171,10 @@ class _MobileWordSearchScreenState extends State<MobileWordSearchScreen> {
           itemCount: words.length,
           itemBuilder: (context, index) {
             final item = words[index];
-            final subtitle = item.searchSubtitle;
 
             return ListTile(
               key: ValueKey('mobile-global-search-result-${item.wordId}'),
-              title: Text(
-                buildWordSearchResultTitle(item),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              subtitle: subtitle.isEmpty
-                  ? null
-                  : Text(
-                      subtitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+              title: WordResultSummary.search(item),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

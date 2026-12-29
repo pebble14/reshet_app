@@ -5,6 +5,7 @@
   maintenance action을 제공하는 최상위 UI coordinator다.
 */
 
+import 'word_reading.dart';
 import 'dart:async';
 import 'dart:io' show Platform;
 
@@ -422,21 +423,6 @@ class _HomeScreenState extends State<HomeScreen> {
         representativeSpelling: item.representativeSpelling,
       ),
     );
-  }
-
-  InlineSpan _buildWordTitle({
-    required String strong,
-    required HomeWordDisplaySummary summary,
-  }) {
-    return TextSpan(
-      text: buildSearchResultTitle(strong: strong, summary: summary),
-    );
-  }
-
-  HomeWordDisplaySummary _buildSearchResultSummary(
-    HomeSearchResultDisplayItem item,
-  ) {
-    return buildWordSearchResultSummary(item);
   }
 
   void _setVisibleWordListFuture() {
@@ -1392,28 +1378,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     itemBuilder: (context, index) {
                       final item = words[index];
                       final wordId = item.wordId;
-                      final displaySummary = _buildSearchResultSummary(item);
-                      final subtitleText = item.searchSubtitle;
-
                       return ListTile(
                         key: ValueKey(
                           'large-screen-transient-search-result-$wordId',
                         ),
-                        title: Text.rich(
-                          _buildWordTitle(
-                            strong: item.displayStrongNumber ?? '',
-                            summary: displaySummary,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        subtitle: subtitleText.isEmpty
-                            ? null
-                            : Text(
-                                subtitleText,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                        title: WordResultSummary.search(item),
                         onTap: () {
                           _showWordInLargeScreenExplorerPane(
                             wordId,
@@ -1754,12 +1723,6 @@ class _HomeScreenState extends State<HomeScreen> {
                           ) {
                             final item = words[index];
                             final wordId = item.wordId;
-                            final displayStrong =
-                                item.displayStrongNumber ?? '';
-                            final displaySummary = _buildSearchResultSummary(
-                              item,
-                            );
-                            final subtitleText = item.searchSubtitle;
                             final isCurrentLargeScreenTarget =
                                 isLargeScreen &&
                                 wordId == _largeScreenExplorerWordId;
@@ -1770,21 +1733,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   .colorScheme
                                   .primaryContainer
                                   .withValues(alpha: 0.35),
-                              title: Text.rich(
-                                _buildWordTitle(
-                                  strong: displayStrong,
-                                  summary: displaySummary,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              subtitle: subtitleText.isEmpty
-                                  ? null
-                                  : Text(
-                                      subtitleText,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
+                              title: WordResultSummary.search(item),
                               trailing: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [

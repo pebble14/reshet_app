@@ -94,6 +94,19 @@ class WordInfoPanel extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (var index = 0; index < sections.length; index++) ...[
+                  if (sections[index].group.isNotEmpty &&
+                      (index == 0 ||
+                          sections[index - 1].group != sections[index].group))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Text(
+                        sections[index].group,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                      ),
+                    ),
                   _WordInfoRow(
                     label: sections[index].label,
                     values: sections[index].values,
@@ -110,7 +123,9 @@ class WordInfoPanel extends StatelessWidget {
                       wordId: wordId!,
                       display: displayItem,
                     ),
-                  if (index < sections.length - 1) const Divider(height: 24),
+                  if (index < sections.length - 1 &&
+                      sections[index].group != sections[index + 1].group)
+                    const Divider(height: 24),
                 ],
               ],
             ),
@@ -238,6 +253,12 @@ class _WordInfoSection {
   final List<String> values;
 
   const _WordInfoSection({required this.label, required this.values});
+  String get group => switch (label) {
+    '대표 표기' || '스트롱 번호' || '언어' => '기본 정보',
+    '의미' => '등록 의미',
+    '비고' => '',
+    _ => '표기와 발음',
+  };
 }
 
 class _WordInfoRow extends StatelessWidget {
@@ -263,35 +284,51 @@ class _WordInfoRow extends StatelessWidget {
           ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)
         : Theme.of(context).textTheme.bodyMedium;
 
+    final caption = Text(
+      label,
+      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+        fontWeight: FontWeight.bold,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
+    );
+    final lines = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var index = 0; index < values.length; index++)
+          Padding(
+            padding: EdgeInsets.only(top: index == 0 ? 0 : 6),
+            child: _WordInfoValueLine(
+              label: label,
+              value: values[index],
+              index: index,
+              style: valueStyle,
+              showCopyAction: showItemCopyActions,
+              onCopyValue: onCopyValue,
+            ),
+          ),
+      ],
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 110,
-            child: Text(
-              label,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-          ),
-          Expanded(
-            child: Column(
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final scale = MediaQuery.textScalerOf(
+            context,
+          ).scale(Theme.of(context).textTheme.bodyMedium!.fontSize!);
+          if (box.maxWidth < scale * 26) {
+            return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var index = 0; index < values.length; index++)
-                  _WordInfoValueLine(
-                    label: label,
-                    value: values[index],
-                    index: index,
-                    style: valueStyle,
-                    showCopyAction: showItemCopyActions,
-                    onCopyValue: onCopyValue,
-                  ),
-              ],
-            ),
-          ),
-        ],
+              children: [caption, const SizedBox(height: 4), lines],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(width: 7 * scale, child: caption),
+              Expanded(child: lines),
+            ],
+          );
+        },
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'word_reading.dart';
 import 'package:flutter/material.dart';
 import '../domain/word/approval_summary.dart';
 import '../domain/word/meaning_approval.dart';
@@ -351,24 +352,10 @@ class _ApprovalSummaryScreenState extends State<ApprovalSummaryScreen> {
             itemBuilder: (c, i) {
               final row = list[i];
               return ListTile(
-                title: row.caption == null
-                    ? Text(row.title)
-                    : Tooltip(
-                        message: '단어 ID · ${row.id}',
-                        child: Text(row.title),
-                      ),
-                subtitle: Text(
-                  row.missing
-                      ? (row.notUsed ? 'DB 미등록 · Not Used' : 'DB 미등록')
-                      : row.caption?.subtitle(row.preview) ??
-                            [
-                              if (scope == WordScope.ambiguous) row.id!,
-                              row.preview.isEmpty ? '의미 없음' : row.preview,
-                            ].join(' · '),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                title: WordResultSummary.approval(
+                  row,
+                  candidate: scope == WordScope.ambiguous ? i + 1 : null,
                 ),
-                trailing: Text(row.status.label),
                 onTap: row.missing ? null : () => _open(row.id!),
               );
             },

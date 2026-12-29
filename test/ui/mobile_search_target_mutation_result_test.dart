@@ -18,7 +18,7 @@ import 'package:reshet_app/ui/word_edit_screen.dart';
 import 'package:reshet_app/ui/word_graph_cache.dart';
 import 'package:reshet_app/ui/word_graph_screen.dart';
 
-const _representativeWordId = 'H0001_0000';
+late String _representativeWordId;
 const _mobileSearchActionKey = Key('mobile-global-search-action');
 const _mobileSearchFieldKey = Key('mobile-global-search-field');
 const _mobileSearchSubmitKey = Key('mobile-global-search-submit');
@@ -49,6 +49,9 @@ void main() {
     DatabaseService.setDataRootOverrideForTest(
       p.join(isolatedRoot!.path, 'data'),
     );
+    _representativeWordId = (await WordRepository().searchStrongExactMap(
+      'H1',
+    )).single.wordId;
   });
 
   tearDown(() async {
@@ -210,7 +213,7 @@ void main() {
       expect(tester.element(find.byType(WordGraphScreen)), same(originElement));
       expect(
         find.byKey(
-          const ValueKey<String>('graph-center-node:$_representativeWordId'),
+          ValueKey<String>('graph-center-node:$_representativeWordId'),
         ),
         findsOneWidget,
       );
@@ -279,7 +282,7 @@ void main() {
       expect(tester.element(find.byType(WordGraphScreen)), same(originElement));
       expect(
         find.byKey(
-          const ValueKey<String>('graph-center-node:$_representativeWordId'),
+          ValueKey<String>('graph-center-node:$_representativeWordId'),
         ),
         findsOneWidget,
       );

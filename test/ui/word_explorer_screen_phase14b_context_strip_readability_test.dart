@@ -15,11 +15,16 @@ void main() {
 
     setUpAll(() {
       wordExplorerSource = File(wordExplorerSourcePath).readAsStringSync();
-      contextHelpersSource = _extractBetween(
-        wordExplorerSource,
-        '  Widget _buildDetailPaneContextStrip() {',
-        '  Future<void> _selectWord(',
-      );
+      final display = File(
+        'lib/ui/word_reading.dart',
+      ).readAsStringSync().split('class ExplorerWordContext').last;
+      contextHelpersSource =
+          _extractBetween(
+            wordExplorerSource,
+            '  Widget _buildDetailPaneContextStrip() {',
+            '  Future<void> _selectWord(',
+          ) +
+          display;
       contextStripSource = _extractBetween(
         wordExplorerSource,
         '  Widget _buildDetailPaneContextStrip() {',
@@ -45,7 +50,7 @@ void main() {
     test('builds center label from existing display seed fields', () {
       expect(contextStripSource, contains('final centerLabel ='));
       expect(contextStripSource, contains('_buildDetailPaneContextWordLabel('));
-      expect(contextStripSource, contains('fallbackWordId: _centerWordId'));
+      expect(contextStripSource, contains('centerId: _centerWordId'));
       expect(
         contextStripSource,
         contains('_centerDisplaySeed.representativeSpelling'),
@@ -58,10 +63,19 @@ void main() {
         contextStripSource,
         contains('_centerDisplaySeed.representativeTransliteration'),
       );
+      expect(contextStripSource, contains('ExplorerWordContext('));
+      expect(contextStripSource, contains('center: centerLabel'));
+      expect(contextStripSource, contains('selected: selectedLabel'));
       expect(
         contextStripSource,
-        contains("'중심 단어: \$centerLabel · \$selectedLabel'"),
+        contains('selectedId: _selectedWordId?.trim()'),
       );
+      final display = File(
+        'lib/ui/word_reading.dart',
+      ).readAsStringSync().split('class ExplorerWordContext').last;
+      expect(display, contains("'중심 단어'"));
+      expect(display, contains("'선택 단어'"));
+      expect(display, contains("'중심 단어와 동일'"));
     });
 
     test('builds selected label from selected display item when available', () {
@@ -87,8 +101,12 @@ void main() {
 
     test('preserves selected none and selected word id fallback states', () {
       expect(selectedLabelSource, contains("return '선택 없음';"));
-      expect(selectedLabelSource, contains("return '선택: \$selectedWordId';"));
-      expect(selectedLabelSource, contains('fallbackWordId: selectedWordId'));
+      expect(selectedLabelSource, contains("return '표시 정보 없음';"));
+      expect(selectedLabelSource, isNot(contains(r"'선택: $selectedWordId'")));
+      final display = File(
+        'lib/ui/word_reading.dart',
+      ).readAsStringSync().split('class ExplorerWordContext').last;
+      expect(display, contains('WordTechnicalId(id)'));
     });
 
     test('omits empty optional segments without adding blank separators', () {
@@ -99,12 +117,9 @@ void main() {
       expect(wordLabelSource, contains('final normalizedStrongNumber ='));
       expect(wordLabelSource, contains('formatWordDisplayStrong('));
       expect(wordLabelSource, contains('final normalizedTransliteration ='));
-      expect(
-        wordLabelSource,
-        contains('final primaryLabel = normalizedRepresentativeSpelling'),
-      );
-      expect(wordLabelSource, contains('? normalizedRepresentativeSpelling'));
-      expect(wordLabelSource, contains(': normalizedFallbackWordId'));
+      expect(wordLabelSource, contains('normalizedRepresentativeSpelling,'));
+      expect(wordLabelSource, contains('labelSegments.isEmpty'));
+      expect(wordLabelSource, contains("'표시 정보 없음'"));
       expect(
         wordLabelSource,
         contains(

@@ -291,60 +291,11 @@ class _MeaningApprovalSectionState extends State<MeaningApprovalSection> {
   }
 
   void _compare(MeaningApproval state) {
-    final before = {for (final v in state.active!.values) v.seq: v.text};
-    final after = {for (final v in state.current) v.seq: v.text};
-    final indices = {...before.keys, ...after.keys}.toList()..sort();
-    String diff(int i) => before[i] == after[i]
-        ? '동일'
-        : before[i] == null
-        ? '추가'
-        : after[i] == null
-        ? '삭제'
-        : before.containsValue(after[i])
-        ? '순서 변경'
-        : '변경';
     showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        scrollable: true,
-        title: const Text('승인 당시와 현재 의미 비교'),
-        content: SizedBox(
-          width: 540,
-          child: Table(
-            columnWidths: const {
-              0: FixedColumnWidth(36),
-              3: FixedColumnWidth(72),
-            },
-            border: TableBorder(
-              horizontalInside: BorderSide(color: Theme.of(ctx).dividerColor),
-            ),
-            children: [
-              for (final cells in [
-                ['순서', '승인 당시', '현재', '상태'],
-                for (final i in indices)
-                  ['$i', before[i] ?? '—', after[i] ?? '—', diff(i)],
-              ])
-                TableRow(
-                  children: [
-                    for (final cell in cells)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 9,
-                          horizontal: 3,
-                        ),
-                        child: Text(cell),
-                      ),
-                  ],
-                ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('닫기'),
-          ),
-        ],
+      builder: (_) => MeaningComparison(
+        approved: state.active!.values,
+        current: state.current,
       ),
     );
   }
@@ -487,4 +438,141 @@ class _MeaningApprovalSectionState extends State<MeaningApprovalSection> {
       );
     },
   );
+}
+
+class MeaningComparison extends StatelessWidget {
+  const MeaningComparison({
+    super.key,
+    required this.approved,
+    required this.current,
+  });
+  final List<MeaningValue> approved, current;
+  @override
+  Widget build(BuildContext context) {
+    final before = {for (final v in approved) v.seq: v.text};
+    final after = {for (final v in current) v.seq: v.text};
+    final indices = {...before.keys, ...after.keys}.toList()..sort();
+    String diff(int i) => before[i] == after[i]
+        ? '동일'
+        : before[i] == null
+        ? '추가'
+        : after[i] == null
+        ? '삭제'
+        : before.containsValue(after[i])
+        ? '순서 변경'
+        : '변경';
+
+    final theme = Theme.of(context);
+    final accent = theme.textTheme.titleSmall?.copyWith(
+      color: theme.colorScheme.primary,
+      fontWeight: FontWeight.bold,
+    );
+    // AlertDialog가 자식의 고유 높이를 물으므로 표의 배치는 대화상자 밖에서 결정한다.
+    final size = MediaQuery.textScalerOf(
+      context,
+    ).scale(theme.textTheme.bodyMedium!.fontSize!);
+    return LayoutBuilder(
+      builder: (ctx, box) {
+        final available = (box.maxWidth - 28 - 48).clamp(0.0, 680.0);
+        return AlertDialog(
+          scrollable: true,
+          insetPadding: const EdgeInsets.all(14),
+          title: const Text('승인 당시와 현재 의미 비교'),
+          content: SizedBox(
+            width: 680,
+            child: SelectionArea(
+              child: Builder(
+                builder: (ctx) {
+                  if (available < 32 * size) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final i in indices)
+                          Card.outlined(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            child: Padding(
+                              padding: const EdgeInsets.all(14),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Text(
+                                    '의미 $i · ${diff(i)}',
+                                    style: theme.textTheme.titleMedium,
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Text('승인 당시', style: accent),
+                                  Text(before[i] ?? '—'),
+                                  const Divider(height: 20),
+                                  Text('현재', style: accent),
+                                  Text(after[i] ?? '—'),
+                                ],
+                              ),
+                            ),
+                          ),
+                      ],
+                    );
+                  }
+                  return Table(
+                    columnWidths: {
+                      0: FixedColumnWidth(3.4 * size),
+                      3: FixedColumnWidth(5.8 * size),
+                    },
+                    border: TableBorder(
+                      horizontalInside: BorderSide(color: theme.dividerColor),
+                    ),
+                    children: [
+                      TableRow(
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.surfaceContainerHighest,
+                        ),
+                        children: [
+                          for (final label in ['순서', '승인 당시', '현재', '상태'])
+                            Padding(
+                              padding: const EdgeInsets.all(8),
+                              child: Text(label, style: accent),
+                            ),
+                        ],
+                      ),
+                      for (final i in indices)
+                        TableRow(
+                          children: [
+                            for (final cell in [
+                              '$i',
+                              before[i] ?? '—',
+                              after[i] ?? '—',
+                            ])
+                              Padding(
+                                padding: const EdgeInsets.all(8),
+                                child: Text(
+                                  cell,
+                                  style: theme.textTheme.bodyMedium,
+                                ),
+                              ),
+                            Padding(
+                              padding: const EdgeInsets.all(8),
+                              child: Text(
+                                diff(i),
+                                style: diff(i) == '동일'
+                                    ? theme.textTheme.bodySmall
+                                    : accent,
+                              ),
+                            ),
+                          ],
+                        ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('닫기'),
+            ),
+          ],
+        );
+      },
+    );
+  }
 }

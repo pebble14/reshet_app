@@ -12,16 +12,21 @@ void main() {
 
     setUpAll(() {
       wordExplorerSource = File(wordExplorerSourcePath).readAsStringSync();
+      final display = File(
+        'lib/ui/word_reading.dart',
+      ).readAsStringSync().split('class ExplorerWordContext').last;
       detailPaneSource = _extractBetween(
         wordExplorerSource,
         '  Widget _buildDetailPane({required double usableWidth}) {',
         '  Future<void> _selectWord(',
       );
-      contextStripSource = _extractBetween(
-        wordExplorerSource,
-        '  Widget _buildDetailPaneContextStrip() {',
-        '  Future<void> _selectWord(',
-      );
+      contextStripSource =
+          _extractBetween(
+            wordExplorerSource,
+            '  Widget _buildDetailPaneContextStrip() {',
+            '  Future<void> _selectWord(',
+          ) +
+          display;
     });
 
     test('mounts the strip only inside the existing detail pane', () {
@@ -45,7 +50,7 @@ void main() {
     });
 
     test('reads only existing WordExplorer owner state for visible text', () {
-      expect(contextStripSource, contains('fallbackWordId: _centerWordId'));
+      expect(contextStripSource, contains('centerId: _centerWordId'));
       expect(
         contextStripSource,
         contains('_centerDisplaySeed.representativeSpelling'),
@@ -67,10 +72,19 @@ void main() {
         contains('final displayItem = _selectedWordDisplayItem;'),
       );
       expect(contextStripSource, contains("'선택 없음'"));
+      expect(contextStripSource, contains('ExplorerWordContext('));
+      expect(contextStripSource, contains('center: centerLabel'));
+      expect(contextStripSource, contains('selected: selectedLabel'));
       expect(
         contextStripSource,
-        contains("'중심 단어: \$centerLabel · \$selectedLabel'"),
+        contains('selectedId: _selectedWordId?.trim()'),
       );
+      final display = File(
+        'lib/ui/word_reading.dart',
+      ).readAsStringSync().split('class ExplorerWordContext').last;
+      expect(display, contains("'중심 단어'"));
+      expect(display, contains("'선택 단어'"));
+      expect(display, contains("'중심 단어와 동일'"));
     });
 
     test('does not use ExplorerWorkspace projection as visible UI input', () {

@@ -1,3 +1,4 @@
+import 'word_reading.dart';
 import 'translation_research.dart';
 import 'relation_presentation.dart';
 import 'relation_approval_section.dart';
@@ -7320,52 +7321,11 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
 
     return showDialog<bool>(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('중복 가능성 경고'),
-          content: SizedBox(
-            width: 560,
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    isStrongCase
-                        ? '같은 스트롱 번호를 가진 기존 단어가 있습니다.'
-                        : '같은 언어/대표 표기를 가진 기존 단어가 있습니다.',
-                  ),
-                  const SizedBox(height: 12),
-                  ...candidates.map((c) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: Colors.grey.shade300),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          'ID: ${c.wordId}\n언어: ${c.language}\n스트롱 번호: ${c.strongNumber}\n대표 표기: ${c.representativeSpelling}\n의미1: ${c.primaryMeaning}',
-                        ),
-                      ),
-                    );
-                  }),
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('취소'),
-            ),
-            ElevatedButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('계속 추가'),
-            ),
-          ],
-        );
-      },
+      builder: (context) => DuplicateWordDialog(
+        candidates: candidates,
+        byStrong: isStrongCase,
+        continueLabel: '계속 추가',
+      ),
     );
   }
 

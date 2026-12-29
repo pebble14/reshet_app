@@ -426,10 +426,27 @@ void main() {
         await waitText(tester, '번호 없음·범위 밖 846');
         await tester.tap(find.text('번호 없음·범위 밖 846'));
         await tester.pumpAndSettle();
-        expect(find.text('μουσική · 무시케'), findsOneWidget);
-        expect(find.text('헬라어 · 음악 · 음악에 맞춘 서정시 · 예술'), findsOneWidget);
-        expect(find.text(id!), findsNothing);
-        await tester.tap(find.text('μουσική · 무시케'));
+        final spelling = find.text('μουσική');
+        expect(spelling, findsOneWidget);
+        final row = find.ancestor(
+          of: spelling,
+          matching: find.byType(ListTile),
+        );
+        for (final value in [
+          '음역  무시케',
+          '언어  헬라어',
+          '의미  음악 · 음악에 맞춘 서정시 · 예술',
+        ]) {
+          expect(
+            find.descendant(
+              of: row,
+              matching: find.text(value, findRichText: true),
+            ),
+            findsOneWidget,
+          );
+        }
+        expect(find.textContaining(id!, findRichText: true), findsNothing);
+        await tester.tap(spelling);
         await waitText(tester, '그래프 보기');
         expect(
           tester.widget<WordDetailScreen>(find.byType(WordDetailScreen)).wordId,

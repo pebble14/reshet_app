@@ -244,7 +244,10 @@ class RelationComparison extends StatelessWidget {
                             next = names.field(state, current, e.key);
                         final left = card(old, next, false),
                             right = card(next, old, true);
-                        if (box.maxWidth >= 560) {
+                        final size = MediaQuery.textScalerOf(context).scale(
+                          Theme.of(context).textTheme.bodyMedium!.fontSize!,
+                        );
+                        if (box.maxWidth >= 35 * size) {
                           return Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [

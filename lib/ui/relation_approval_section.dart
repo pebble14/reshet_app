@@ -85,6 +85,34 @@ Future<RelationRequest?> askRelation(
   );
 }
 
+class _DecisionFacts extends StatelessWidget {
+  const _DecisionFacts(this.item);
+  final RelationDecision item;
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final (label, value) in [
+        ('기록 출처', item.origin),
+        ('판단 사유', item.reason),
+        ('재개 조건', item.reopen),
+      ])
+        if (value != null && value.trim().isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: Theme.of(context).colorScheme.primary,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          Text(value),
+        ],
+      const SizedBox(height: 10),
+    ],
+  );
+}
+
 Future<void> showRelationHistory(
   BuildContext context,
   RelationApproval state,
@@ -92,6 +120,7 @@ Future<void> showRelationHistory(
 ) => showDialog<void>(
   context: context,
   builder: (c) => AlertDialog(
+    insetPadding: const EdgeInsets.all(14),
     title: Text(names.pair(state)),
     content: SizedBox(
       width: 500,
@@ -102,11 +131,16 @@ Future<void> showRelationHistory(
           if (state.history.isEmpty) const Text('판단 이력이 없습니다.'),
           for (final item in state.history.reversed)
             ExpansionTile(
-              title: Text('${item.action.label} · ${item.date ?? '시각 기록 없음'}'),
-              subtitle: Text(
-                [item.origin, ?item.reason, ?item.reopen].join('\n'),
+              title: Text(
+                item.action.label,
+                style: Theme.of(c).textTheme.titleMedium,
               ),
+              subtitle: Text(item.date ?? '시각 기록 없음'),
+              tilePadding: EdgeInsets.zero,
+              expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                _DecisionFacts(item),
+                const Divider(),
                 if (state.exists &&
                     item.action == RelationAction.approve &&
                     !item.value.same(state.value))
@@ -166,15 +200,13 @@ class RelationApprovalSection extends StatelessWidget {
           '연구 승인 · ${state.label}',
           style: Theme.of(context).textTheme.titleSmall,
         ),
-        if (active != null)
+        if (active != null) ...[
           Text(
-            [
-              active.origin,
-              active.date ?? '시각 기록 없음',
-              ?active.reason,
-              ?active.reopen,
-            ].join('\n'),
+            active.date ?? '시각 기록 없음',
+            style: Theme.of(context).textTheme.bodySmall,
           ),
+          _DecisionFacts(active),
+        ],
         if (active?.action == RelationAction.approve &&
             state.exists &&
             !v.same(active!.value))
