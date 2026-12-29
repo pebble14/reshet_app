@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:ui' show AppExitResponse;
 import 'package:flutter/material.dart';
 import 'readability.dart';
+import 'translation_notice.dart';
 import 'package:flutter/services.dart';
 import '../data/models/translation.dart';
 import '../data/repositories/translation_preferences.dart';
@@ -315,9 +316,9 @@ class _WorkspaceState extends State<TranslationWorkspace> {
           notice = null;
         });
       }
-    } catch (_) {
+    } catch (error) {
       if (mounted) {
-        setState(() => notice = '채택한 원문을 확인할 수 없습니다. 기존 범위와 번역을 유지합니다.');
+        setState(() => notice = sourceNotice(error));
       }
     }
   }
@@ -648,8 +649,7 @@ class _WorkspaceState extends State<TranslationWorkspace> {
             ],
           ),
         ),
-        if (notice != null)
-          Text(notice!, maxLines: 1, overflow: TextOverflow.ellipsis),
+        if (notice != null) TranslationNotice.source(notice!),
         Expanded(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -674,7 +674,12 @@ class _WorkspaceState extends State<TranslationWorkspace> {
         ListenableBuilder(
           listenable: c,
           builder: (_, child) {
-            final failed = c.status == DraftSaveStatus.failed;
+            if (c.status == DraftSaveStatus.failed) {
+              return TranslationNotice.failure(
+                retry: busy ? null : () => finish(),
+                copy: () => Clipboard.setData(ClipboardData(text: input.text)),
+              );
+            }
             final status = switch (c.status) {
               DraftSaveStatus.idle => c.text == null ? '새 초안' : '저장본 열림',
               DraftSaveStatus.dirty => '저장 대기',
@@ -691,41 +696,13 @@ class _WorkspaceState extends State<TranslationWorkspace> {
                       status,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: failed
-                            ? Theme.of(context).colorScheme.error
-                            : null,
-                      ),
                     ),
                   ),
-                  if (!failed)
-                    TextButton.icon(
-                      icon: const Icon(Icons.bookmarks_outlined),
-                      label: Text('번역 근거 · ${c.text?.evidence.length ?? 0}'),
-                      onPressed: busy
-                          ? null
-                          : () => research(c).record(context),
-                    ),
-                  if (failed) ...[
-                    IconButton(
-                      tooltip: '번역문 복사',
-                      icon: const Icon(Icons.copy),
-                      onPressed: () async {
-                        try {
-                          await Clipboard.setData(
-                            ClipboardData(text: input.text),
-                          );
-                          message('번역문을 복사했습니다.');
-                        } catch (_) {
-                          message('복사에 실패했습니다.');
-                        }
-                      },
-                    ),
-                    TextButton(
-                      onPressed: busy ? null : () => finish(),
-                      child: const Text('재시도'),
-                    ),
-                  ],
+                  TextButton.icon(
+                    icon: const Icon(Icons.bookmarks_outlined),
+                    label: Text('번역 근거 · ${c.text?.evidence.length ?? 0}'),
+                    onPressed: busy ? null : () => research(c).record(context),
+                  ),
                   FilledButton(
                     onPressed:
                         c.text == null ||
@@ -765,41 +742,65 @@ class _WorkspaceState extends State<TranslationWorkspace> {
           ),
           body: c == null
               ? widget.body
-              : LayoutBuilder(
-                  builder: (_, box) {
-                    final single = full || box.maxHeight < 380;
-                    final height = single
-                        ? box.maxHeight
-                        : (box.maxHeight * fraction).clamp(
-                            180.0,
-                            box.maxHeight - 200,
-                          );
-                    return Column(
-                      children: [
-                        if (!single)
-                          Expanded(
-                            child: LayoutBuilder(
-                              builder: (_, area) => area.maxHeight >= 430
-                                  ? widget.body
-                                  : SingleChildScrollView(
-                                      child: SizedBox(
-                                        height: 430,
-                                        child: widget.body,
+              : ListenableBuilder(
+                  listenable: c,
+                  builder: (_, child) => LayoutBuilder(
+                    builder: (_, box) {
+                      // 안내가 길어져도 작성 영역과 모든 조작을 스크롤로 확인할 수 있다.
+                      final failed = c.status == DraftSaveStatus.failed;
+                      final scale =
+                          MediaQuery.textScalerOf(
+                            context,
+                          ).scale(16 * Readability.of(context).factor) /
+                          16;
+                      final narrow = box.maxWidth < 600;
+                      final minimum =
+                          230.0 +
+                          (notice == null
+                              ? 0
+                              : (narrow ? 160 : 100) * scale * scale) +
+                          (failed ? (narrow ? 205 : 140) * scale * scale : 0);
+                      final extra = failed || notice != null;
+                      final single = full || box.maxHeight < 380;
+                      final height = single
+                          ? box.maxHeight
+                          : (box.maxHeight * fraction).clamp(
+                              180.0,
+                              box.maxHeight - 200,
+                            );
+                      final available = extra && !single
+                          ? minimum.clamp(height, box.maxHeight - 160)
+                          : height;
+                      return Column(
+                        children: [
+                          if (!single)
+                            Expanded(
+                              child: LayoutBuilder(
+                                builder: (_, area) => area.maxHeight >= 430
+                                    ? widget.body
+                                    : SingleChildScrollView(
+                                        child: SizedBox(
+                                          height: 430,
+                                          child: widget.body,
+                                        ),
                                       ),
-                                    ),
+                              ),
                             ),
+                          SizedBox(
+                            height: available,
+                            child: available < (extra ? minimum : 190)
+                                ? SingleChildScrollView(
+                                    child: SizedBox(
+                                      height: minimum,
+                                      child: panel(c),
+                                    ),
+                                  )
+                                : panel(c),
                           ),
-                        SizedBox(
-                          height: height,
-                          child: height < 190
-                              ? SingleChildScrollView(
-                                  child: SizedBox(height: 230, child: panel(c)),
-                                )
-                              : panel(c),
-                        ),
-                      ],
-                    );
-                  },
+                        ],
+                      );
+                    },
+                  ),
                 ),
         ),
       ),

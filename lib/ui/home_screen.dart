@@ -9,6 +9,7 @@ import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
+import 'safety_dialog.dart';
 import 'readability_settings_dialog.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -505,7 +506,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
       setState(() {
         _isLoading = false;
-        _dbErrorMessage = '데이터베이스 초기화 실패: $e';
+        _dbErrorMessage = 'database / initialize';
       });
     }
   }
@@ -594,25 +595,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        title: const Text('데이터 백업'),
-        content: const Text(
-          '백업 파일에는 단어, 관계, 메모와 변경 이력, 개인 번역 초안·확정본·개정 이력과 근거가 포함됩니다. '
-          'Windows에서는 앱 데이터 폴더 밖에 새 .db 파일로 저장하세요. 백업은 '
-          '암호화되지 않습니다. 신뢰할 수 있는 위치에 보관하세요.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('취소'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('백업'),
-          ),
-        ],
-      ),
+      builder: (_) => const DataConfirmation(DataAction.backup),
     );
     if (confirmed != true || !mounted) {
       return;
@@ -640,9 +623,18 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
 
-    final message = result is BackupSucceeded
-        ? '데이터 백업이 완료되었습니다.'
-        : '데이터 백업에 실패했습니다. 잠시 후 다시 시도하세요.';
+    if (result is BackupFailed) {
+      await showSafetyError(
+        context,
+        title: '백업 실패',
+        advice:
+            '앱 데이터 폴더 밖에서 사용하지 않은 이름과 쓰기 권한을 확인하세요. 성공 안내가 없으면 이 파일을 백업으로 사용하지 마세요.',
+        message: '데이터 백업에 실패했습니다. 잠시 후 다시 시도하세요.',
+        code: 'backup / ${result.stage.name}',
+      );
+      return;
+    }
+    const message = '데이터 백업이 완료되었습니다.';
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
@@ -660,33 +652,8 @@ class _HomeScreenState extends State<HomeScreen> {
         if (!mounted) return false;
         final confirmed = await showDialog<bool>(
           context: context,
-          builder: (context) => AlertDialog(
-            scrollable: true,
-            title: Text(useBundledSeed ? '제공 데이터로 전체 교체' : '데이터 복원'),
-            content: Text(
-              useBundledSeed
-                  ? '이 앱 버전에 포함된 제공 데이터로 현재 데이터를 모두 교체합니다. '
-                        '개인 번역과 이력도 교체됩니다. 내가 편집한 내용과 제공 데이터는 합쳐지지 않습니다.\n\n'
-                        '먼저 현재 데이터의 백업을 원하는 위치에 저장해야 합니다. '
-                        '저장을 취소하거나 실패하면 교체하지 않습니다. '
-                        '백업은 교체 후에도 보관되며 데이터 복원 메뉴로 되돌릴 수 있습니다.\n\n'
-                        '백업 파일은 암호화되지 않습니다. 교체 후 검색·탐색 화면이 초기화됩니다.'
-                  : '선택한 백업 데이터로 현재 데이터가 교체됩니다. 복원 전에 현재 데이터를 '
-                        '별도 파일로 백업하는 것을 권장합니다.\n개인 번역이 있으면 보존용 백업 저장이 필수입니다. Windows에서는 복원할 파일이 있는 폴더와 앱 데이터 폴더 밖에 새 이름으로 저장하세요. 선택한 백업에 없는 번역과 이력은 교체 후 작업 DB에서 사라집니다.\n\n'
-                        '내부 rollback snapshot은 실패 복구용 임시 파일이며 사용자 백업이 아닙니다. '
-                        '백업 파일은 암호화되지 않았을 수 있고, 복원 후 검색·탐색·현재 작업 화면 '
-                        '상태가 초기화될 수 있습니다.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: Text(useBundledSeed ? '내 데이터 유지' : '취소'),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: Text(useBundledSeed ? '전체 교체' : '복원'),
-              ),
-            ],
+          builder: (_) => DataConfirmation(
+            useBundledSeed ? DataAction.replace : DataAction.restore,
           ),
         );
         if (confirmed == true && mounted) {
@@ -734,20 +701,46 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     if (!mounted || result is RestoreCancelled) return;
 
+    if (result is RestoreFailed) {
+      final critical = result.rollbackStatus == RestoreRollbackStatus.failed;
+      await showSafetyError(
+        context,
+        title: critical
+            ? '원본 복구 실패'
+            : useBundledSeed
+            ? '전체 교체 실패'
+            : '복원 실패',
+        critical: critical,
+        message: critical
+            ? recoveryStopMessage
+            : result.stage == RestoreFailureStage.userBackupSave
+            ? '백업 저장에 실패해 교체하지 않았습니다. 앱 데이터 폴더 밖의 저장 위치를 선택하세요.'
+            : result.rollbackStatus == RestoreRollbackStatus.succeeded
+            ? '교체에 실패했지만 원래 데이터를 복구했습니다. 현재 자료를 확인한 후 다시 시도하세요.'
+            : '교체를 완료하지 못했습니다. 현재 자료와 파일 위치를 확인한 뒤 다시 시도하세요.',
+        code:
+            'restore / ${result.stage.name} / rollback ${result.rollbackStatus.name}',
+      );
+      return;
+    }
+    if (!stateRefreshSucceeded) {
+      await showSafetyError(
+        context,
+        title: '화면 갱신 실패',
+        critical: true,
+        message: useBundledSeed
+            ? '제공 데이터로 교체했지만 화면 갱신에 실패했습니다. 교체를 반복하지 말고 앱을 다시 실행하세요.'
+            : refreshMessage,
+        code: 'restore / refresh',
+      );
+      return;
+    }
     final message = switch (result) {
-      RestoreSucceeded() when !stateRefreshSucceeded =>
-        '데이터 복원은 완료되었지만 화면 갱신에 실패했습니다. 앱을 다시 실행하세요.',
       RestoreSucceeded() when useBundledSeed =>
         '제공 데이터로 교체했습니다. 저장한 백업은 데이터 복원 메뉴에서 사용할 수 있습니다.',
       RestoreSucceeded() => '데이터 복원이 완료되었습니다.',
       RestoreRejected() => _restoreRejectedMessage(result.reason),
-      RestoreFailed()
-          when result.rollbackStatus == RestoreRollbackStatus.failed =>
-        '데이터 복원과 원본 복구에 실패했습니다. 앱을 종료하고 지원을 요청하세요.',
-      RestoreFailed() when result.stage == RestoreFailureStage.userBackupSave =>
-        '백업 저장에 실패해 교체하지 않았습니다. 앱 데이터 폴더 밖의 저장 위치를 선택하세요.',
-      RestoreFailed() => '데이터 복원에 실패해 기존 데이터를 유지했습니다.',
-      RestoreCancelled() => '',
+      _ => '',
     };
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -759,7 +752,7 @@ class _HomeScreenState extends State<HomeScreen> {
       RestoreRejectionReason.notSqlite => 'SQLite 데이터베이스 파일이 아닙니다.',
       RestoreRejectionReason.integrityInvalid => '손상된 데이터베이스 파일은 복원할 수 없습니다.',
       RestoreRejectionReason.schemaIncompatible =>
-        '현재 Reshet 복원 schema와 호환되지 않는 파일입니다.',
+        '백업 형식이 맞지 않습니다. 현재 Reshet 복원 schema와 호환되지 않는 파일입니다. 백업을 만든 버전을 확인하세요.',
       RestoreRejectionReason.unsupportedBackup =>
         'Reshet 전체 데이터 백업으로 확인할 수 없는 파일입니다.',
     };
@@ -1240,7 +1233,11 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 12),
             const Text('데이터베이스를 준비하지 못했습니다.', textAlign: TextAlign.center),
             const SizedBox(height: 8),
-            Text(message, textAlign: TextAlign.center),
+            const Text(
+              '다른 Reshet 창을 닫고 폴더 위치와 쓰기 권한을 확인하세요. 파일을 지우지 마세요.',
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(width: 420, child: DiagnosticDetails(message)),
             const SizedBox(height: 16),
             OutlinedButton(
               onPressed: () => showUserManual(context, chapter: 11),

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'safety_dialog.dart';
 
 import '../data/repositories/word_repository.dart';
 import '../domain/word/word_detail_like_display_item.dart';
@@ -239,32 +240,36 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
   Future<void> _confirmDelete() async {
     if (_wordId.isEmpty) return;
 
-    final relationCount = await _repository.countRelationsForWord(_wordId);
-
+    final int relationCount;
+    final WordDetailLikeDisplayItem? target;
+    try {
+      relationCount = await _repository.countRelationsForWord(_wordId);
+      target = await _repository
+          .getWordDetailLikeDisplayItemByIdForDetailScreen(_wordId);
+    } catch (_) {
+      if (mounted) {
+        await showSafetyError(
+          context,
+          title: '삭제 대상 확인 실패',
+          message: '단어와 연결 관계를 읽지 못했습니다. 삭제하지 않았습니다. 목록을 다시 열어 확인하세요.',
+          code: 'word / preview',
+        );
+      }
+      return;
+    }
     if (!mounted) return;
-
+    if (target == null) {
+      await showSafetyError(
+        context,
+        title: '삭제 대상 없음',
+        message: '선택한 단어를 찾을 수 없습니다. 목록을 다시 열어 확인하세요.',
+        code: 'word / missing',
+      );
+      return;
+    }
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('단어 삭제'),
-          content: Text(
-            relationCount > 0
-                ? '이 단어를 삭제하면 연결된 관계 $relationCount개도 함께 삭제됩니다.\n정말 삭제할까요?'
-                : '이 단어를 정말 삭제할까요?',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('취소'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('삭제'),
-            ),
-          ],
-        );
-      },
+      builder: (_) => WordDeletion(target!, relationCount),
     );
 
     if (confirmed != true) return;
@@ -287,9 +292,12 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
       if (!mounted) return;
       setState(() => _isDeleting = false);
 
-      ScaffoldMessenger.of(
+      await showSafetyError(
         context,
-      ).showSnackBar(SnackBar(content: Text('삭제 실패: $e')));
+        title: '단어 삭제 결과 확인 필요',
+        message: '단어 목록을 새로 열어 해당 단어가 남아 있는지 확인하세요. 상태를 확인하기 전에 다시 삭제하지 마세요.',
+        code: 'word / delete',
+      );
     }
   }
 
