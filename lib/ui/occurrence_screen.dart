@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'scripture_reading.dart';
 import 'readability.dart';
 import 'package:flutter/services.dart';
 import 'scripture_screen.dart';
@@ -247,19 +248,12 @@ class _OccurrenceScreenState extends State<OccurrenceScreen> {
                                   Text(
                                     '${readerBookName(h.book)} ${h.address}',
                                   ),
-                                  Text(
+                                  OriginalText(
                                     h.surface,
-                                    textDirection: h.profile == 'OSHB'
-                                        ? TextDirection.rtl
-                                        : TextDirection.ltr,
-                                    style: TextStyle(
-                                      fontSize:
-                                          Readability.of(context).original +
-                                          2.0,
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.primary,
-                                    ),
+                                    h.profile,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.primary,
                                   ),
                                 ],
                               ),
@@ -352,14 +346,14 @@ class _ContextDialogState extends State<_ContextDialog> {
       children: [
         Text(
           '${readingNames[book.edition]} · ${readerBookName(book.code)}',
-          style: Theme.of(context).textTheme.titleSmall,
+          style: Theme.of(context).textTheme.titleMedium,
         ),
         for (final i in indices)
           Builder(
             builder: (_) {
               final v = book.rows[i];
               final main = i == center || marks.any((s) => s.row == i);
-              final rtl = book.edition == 'OSHB';
+              final direction = editionDirection(book.edition);
               return Padding(
                 padding: const EdgeInsets.only(top: 10),
                 child: Column(
@@ -368,6 +362,10 @@ class _ContextDialogState extends State<_ContextDialog> {
                     Text(
                       [
                         v.ref,
+                        if (i == center && focus != null)
+                          '선택 위치 · ${focus + 1}번째'
+                        else if (main && marks.isNotEmpty)
+                          '대응 범위',
                         if (v.order == 'source') '판본 어순 미확인',
                         if (v.order == 'moved') '판본 어순 반영',
                       ].join(' · '),
@@ -376,15 +374,13 @@ class _ContextDialogState extends State<_ContextDialog> {
                         color: colors.primary,
                       ),
                     ),
-                    if (v.units.isEmpty) Text(v.status),
+                    if (v.units.isEmpty) PassageStatus(v.status),
                     if (v.units.isNotEmpty)
                       Directionality(
-                        textDirection: rtl
-                            ? TextDirection.rtl
-                            : TextDirection.ltr,
+                        textDirection: direction,
                         child: Wrap(
-                          spacing: 5,
-                          runSpacing: 3,
+                          spacing: Readability.of(context).original * .24,
+                          runSpacing: 4,
                           children: [
                             for (final (j, word) in v.units.indexed)
                               Builder(
@@ -398,33 +394,17 @@ class _ContextDialogState extends State<_ContextDialog> {
                                             j >= m.start &&
                                             j < m.end,
                                       );
-                                  return ColoredBox(
+                                  return PassageToken(
+                                    word,
+                                    book.edition,
                                     key: active
                                         ? const ValueKey('selected-token')
                                         : null,
-                                    color: active
-                                        ? colors.primary
+                                    mark: active
+                                        ? TokenMark.selected
                                         : marked
-                                        ? colors.secondaryContainer
-                                        : Colors.transparent,
-                                    child: Text(
-                                      word,
-                                      style: TextStyle(
-                                        height: 1.55,
-                                        fontSize:
-                                            Readability.of(
-                                              context,
-                                            ).original.toDouble() *
-                                            (main ? 1 : 17 / 21),
-                                        color: active
-                                            ? colors.onPrimary
-                                            : marked
-                                            ? colors.onSecondaryContainer
-                                            : main
-                                            ? colors.onSurface
-                                            : colors.onSurfaceVariant,
-                                      ),
-                                    ),
+                                        ? TokenMark.related
+                                        : TokenMark.none,
                                   );
                                 },
                               ),
@@ -434,7 +414,14 @@ class _ContextDialogState extends State<_ContextDialog> {
                     if (v.notes.isNotEmpty)
                       ExpansionTile(
                         title: Text('각주 ${v.notes.length}개'),
-                        children: [for (final note in v.notes) Text(note)],
+                        expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final note in v.notes)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: SelectableText(note),
+                            ),
+                        ],
                       ),
                   ],
                 ),
@@ -451,7 +438,7 @@ class _ContextDialogState extends State<_ContextDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(result.status, style: Theme.of(context).textTheme.titleSmall),
+        if (result.status.isNotEmpty) PassageStatus(result.status),
         if (result.proof.isNotEmpty) Text(result.proof),
         if (sameAddress && !manual)
           OutlinedButton(
@@ -502,7 +489,15 @@ class _ContextDialogState extends State<_ContextDialog> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${hit.surface} · ${hit.reading} · ${hit.forms}'),
+                Wrap(
+                  spacing: 12,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    OriginalText(hit.surface, hit.profile),
+                    Text(hit.reading, style: Readability.status(context)),
+                    Text(hit.forms, textDirection: TextDirection.ltr),
+                  ],
+                ),
                 Wrap(
                   spacing: 10,
                   runSpacing: 4,
@@ -588,10 +583,23 @@ class _ContextDialogState extends State<_ContextDialog> {
                 const Divider(),
                 ExpansionTile(
                   title: const Text('자료 정보'),
+                  expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    SelectableText('${src.book.sourceInfo}\n${hit.ref}'),
-                    if (target != null)
+                    Text('선택한 용례의 원자료 참조', style: Readability.status(context)),
+                    SelectableText(
+                      hit.ref,
+                      style: Readability.technical(context),
+                    ),
+                    const SizedBox(height: 12),
+                    EditionSource(src.book),
+                    if (target != null) ...[
+                      const Divider(),
+                      Text(
+                        '대조 판본 · ${readingNames[target]}',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
                       SelectableText(credits(target!, src.book.schema)),
+                    ],
                   ],
                 ),
               ],
@@ -639,7 +647,24 @@ class _EvidencePreviewState extends State<_EvidencePreview> {
     title: const Text('연구 근거 미리보기'),
     content: SizedBox(
       width: 560,
-      child: SingleChildScrollView(child: Text(widget.text)),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              '선택한 용례만 복사합니다. 대조 본문과 각주는 포함되지 않습니다.',
+              style: Readability.status(context),
+            ),
+            const Divider(height: 24),
+            SelectionArea(
+              child: Text(
+                widget.text,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ),
+          ],
+        ),
+      ),
     ),
     actions: [
       if (message != null) Text(message!),

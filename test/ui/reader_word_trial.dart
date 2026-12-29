@@ -399,7 +399,21 @@ void main() {
     await t.pageBack();
     await t.pump(const Duration(milliseconds: 500));
     await until(t, find.text('H2'));
-    expect(find.text('시험'), findsOneWidget);
+    // 복귀한 화면의 선택 원문과 본문 분석 표기를 따로 대조한다.
+    final original = find.byElementPredicate((element) {
+      final widget = element.widget;
+      return widget is Text &&
+          widget.data == '시험' &&
+          element.findAncestorWidgetOfExactType<Wrap>() == null;
+    });
+    expect(original, findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.widgetWithText(Wrap, '본문'),
+        matching: find.text('시험'),
+      ),
+      findsOneWidget,
+    );
     await t.pumpWidget(const SizedBox.shrink());
   });
   testWidgets('원문 선택에서 상세·그래프·승인 현황을 열고 정확히 복귀', (t) async {

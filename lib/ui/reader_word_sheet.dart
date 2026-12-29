@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'scripture_reading.dart';
+import 'readability.dart';
 import 'reader_book_names.dart';
 import 'translation_research.dart';
 import '../data/repositories/reader_word_repository.dart';
@@ -140,16 +142,21 @@ class _ReaderWordSheetState extends State<ReaderWordSheet> {
                   if (rows.length > 1) Text('등록 후보 ${rows.length}개 · 직접 선택'),
                   for (final (i, row) in rows.indexed) ...[
                     if (i > 0) const Divider(),
-                    Text(
-                      [
-                        if (rows.length > 1) '후보 ${i + 1}',
-                        if (row.representativeSpelling
-                            case final String spelling)
-                          'Reshet 등록 표기  $spelling',
-                        row.representativeTransliteration,
-                        row.representativePronunciation,
-                      ].whereType<String>().join(' · '),
-                    ),
+                    if (rows.length > 1)
+                      Text('후보 ${i + 1}', style: Readability.status(context)),
+                    if (row.representativeSpelling case final String spelling)
+                      _field(
+                        'Reshet 등록 표기',
+                        OriginalText(
+                          spelling,
+                          number.startsWith('H') ? 'OSHB' : 'RP',
+                        ),
+                      ),
+                    if (row.representativeTransliteration
+                        case final String text)
+                      _field('음역', Text(text)),
+                    if (row.representativePronunciation case final String text)
+                      _field('발음', Text(text)),
                     Text(
                       '현재 의미  ${row.subtitleMeaning?.trim().isNotEmpty == true ? row.subtitleMeaning : "표시할 의미 없음"}',
                     ),
@@ -217,33 +224,57 @@ class _ReaderWordSheetState extends State<ReaderWordSheet> {
       ),
     ),
   );
+  Widget _field(String label, Widget content) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 3),
+    child: Wrap(
+      spacing: 12,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(label, style: Readability.status(context)),
+        content,
+      ],
+    ),
+  );
+
   Widget _analysis(TokenAnalysis a) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const Divider(),
-      Text(
-        '${a.reading}  ${a.surface}',
-        style: Theme.of(context).textTheme.titleMedium,
-      ),
+      const Divider(height: 24),
+      _field(a.reading, OriginalText(a.surface, widget.book.edition)),
       if (a.lemma.isNotEmpty)
-        Text('기본형  ${a.lemma}')
+        _field('기본형', OriginalText(a.lemma, widget.book.edition))
       else
         const Text('원문 분석에 기본형 표기 없음'),
       if (a.simpleStrong == null)
-        Text('원자료 표지  ${a.raw}')
+        _field('원자료 표지', Text(a.raw, textDirection: TextDirection.ltr))
       else ...[
-        Text('세분 번호  ${a.raw}'),
-        Text('표준 번호 원자료  ${a.simpleStrong}'),
-        Text('판본 표지  ${a.editions}'),
+        _field('세분 번호', Text(a.raw, textDirection: TextDirection.ltr)),
+        _field(
+          '표준 번호 원자료',
+          Text(a.simpleStrong!, textDirection: TextDirection.ltr),
+        ),
+        _field('판본 표지', Text(a.editions ?? '표지 없음')),
       ],
+      const SizedBox(height: 8),
+      Text('형태와 문법', style: Theme.of(context).textTheme.titleMedium),
       FutureBuilder<String>(
         future: _grammar.putIfAbsent(a, () => repo.grammar(a)),
         builder: (context, s) =>
             Text(s.hasError ? '문법 조회 실패' : s.data ?? '문법 조회 중'),
       ),
-      Text('${widget.book.edition == "OSHB" ? "OSHB" : "RMAC 대조"}  ${a.code}'),
+      _field(
+        widget.book.edition == 'OSHB' ? 'OSHB' : 'RMAC 대조',
+        Text(
+          a.code,
+          textDirection: TextDirection.ltr,
+          style: Readability.technical(context),
+        ),
+      ),
       if (a.numbers.isEmpty)
-        Text(a.warnings.isEmpty ? '번호 없음' : '번호 미확정 · ${a.raw}'),
+        if (a.warnings.isEmpty)
+          const Text('번호 없음')
+        else
+          Text('번호 미확정 · ${a.raw}', style: Readability.warning(context)),
       if (a.numbers.length > 1) const Text('복수 번호 · 개별 확인'),
       for (final n in a.numbers) _number(n, a),
     ],
@@ -263,10 +294,7 @@ class _ReaderWordSheetState extends State<ReaderWordSheet> {
               '${readingNames[widget.book.edition]} · ${readerBookName(widget.book.code)} · ${widget.book.code} ${p.ref} · ${widget.position + 1}번째',
               style: Theme.of(context).textTheme.labelLarge,
             ),
-            Text(
-              p.units[widget.position],
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
+            OriginalText(p.units[widget.position], widget.book.edition),
             if (p.references.isNotEmpty)
               Text('원문 위치  ${p.references[widget.position]}'),
             if (entries.isEmpty)
@@ -283,7 +311,12 @@ class _ReaderWordSheetState extends State<ReaderWordSheet> {
                 children: [for (final a in p.looseReadings) _analysis(a)],
               ),
             if (widget.book.parsing.isNotEmpty)
-              SelectableText(widget.book.analysisInfo),
+              ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                title: const Text('분석 자료와 출처'),
+                expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [EditionSource(widget.book)],
+              ),
           ],
           OutlinedButton.icon(
             onPressed: _search,

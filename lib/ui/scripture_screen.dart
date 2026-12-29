@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'scripture_reading.dart';
 import 'readability.dart';
 import 'reader_book_names.dart';
 import 'package:flutter/services.dart';
@@ -329,8 +330,17 @@ class _BookPane extends StatelessWidget {
                     builder: (context) => AlertDialog(
                       title: Text(readingNames[b.edition]!),
                       content: SingleChildScrollView(
-                        child: SelectableText(
-                          '${readerBookName(b.code)} · ${b.code}\n${b.sourceInfo}',
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              '${readerBookName(b.code)} · ${b.code}',
+                              style: Readability.status(context),
+                            ),
+                            const SizedBox(height: 12),
+                            EditionSource(b),
+                          ],
                         ),
                       ),
                       actions: [
@@ -448,13 +458,7 @@ class _BookPane extends StatelessWidget {
               child: SingleChildScrollView(
                 child: Column(
                   children: [
-                    if (p.status.isNotEmpty)
-                      Text(
-                        p.status,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          color: theme.colorScheme.primary,
-                        ),
-                      ),
+                    if (p.status.isNotEmpty) PassageStatus(p.status),
                     if (p.status == '대응 미확인')
                       const Text('확인된 연결이 없어 현재 위치를 유지합니다.'),
                     if (p.status == '부분 대응') const Text('확인된 범위만 강조했습니다.'),
@@ -504,10 +508,20 @@ class _BookPane extends StatelessWidget {
                 final entries = verse.at(mark.start);
                 return ListTile(
                   leading: const Icon(Icons.menu_book_outlined),
-                  title: Text(
-                    '단어 정보 · ${verse.units[mark.start]}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  title: Row(
+                    children: [
+                      const Text('단어 정보 · '),
+                      Expanded(
+                        child: Text(
+                          verse.units[mark.start],
+                          textDirection: editionDirection(b.edition),
+                          textAlign: TextAlign.left,
+                          style: originalStyle(context, size: fontSize),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ),
                   subtitle: Text(
                     entries.isEmpty
@@ -671,8 +685,7 @@ class _Verse extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = reader.state.panes[index];
     final v = p.book.rows[row];
-    final rtl = p.book.edition == 'OSHB';
-    final colors = Theme.of(context).colorScheme;
+    final direction = editionDirection(p.book.edition);
     final marks = p.marks.where((m) => m.row == row);
     final keyboard = HardwareKeyboard.instance;
     void select(int token) {
@@ -697,7 +710,9 @@ class _Verse extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Align(
-            alignment: rtl ? Alignment.centerRight : Alignment.centerLeft,
+            alignment: direction == TextDirection.rtl
+                ? Alignment.centerRight
+                : Alignment.centerLeft,
             child: TextButton(
               onPressed: () =>
                   reader.select(index, row, append: keyboard.isControlPressed),
@@ -711,44 +726,35 @@ class _Verse extends StatelessWidget {
               ),
             ),
           ),
-          if (v.order == 'source') const Text('원자료 순서 · 판본 어순 미확인'),
+          if (v.order == 'source') const PassageStatus('원자료 순서 · 판본 어순 미확인'),
           if (v.order == 'moved') const Text('판본 어순 반영'),
           if (v.units.isEmpty)
-            Text(v.status)
+            PassageStatus(v.status)
           else
             Directionality(
-              textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+              textDirection: direction,
               child: Wrap(
                 spacing: size * .24,
                 runSpacing: 4,
                 children: [
                   for (final (j, text) in v.units.indexed)
-                    Material(
+                    PassageToken(
+                      text,
+                      p.book.edition,
                       key:
                           focusKey != null &&
                               marks.isNotEmpty &&
                               marks.first.start == j
                           ? focusKey
                           : null,
-                      color: marks.any((m) => m.start <= j && j < m.end)
-                          ? colors.secondaryContainer
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(4),
-                      child: InkWell(
-                        key: ValueKey('token-$index-$row-$j'),
-                        onTap: () => select(j),
-                        child: Text(
-                          text,
-                          style: TextStyle(
-                            fontSize: size,
-                            height: 1.65,
-                            fontFamilyFallback: const ['Segoe UI', 'Arial'],
-                            color: marks.any((m) => m.start <= j && j < m.end)
-                                ? colors.onSecondaryContainer
-                                : colors.onSurface,
-                          ),
-                        ),
-                      ),
+                      mark: marks.any((m) => m.start <= j && j < m.end)
+                          ? p.row == row
+                                ? TokenMark.selected
+                                : TokenMark.related
+                          : TokenMark.none,
+                      size: size,
+                      tapKey: ValueKey('token-$index-$row-$j'),
+                      onTap: () => select(j),
                     ),
                 ],
               ),
