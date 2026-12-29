@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'readability.dart';
+import 'manual_blocks.dart';
 
 Future<void> showUserManual(BuildContext context, {int? chapter}) {
   final bundle = DefaultAssetBundle.of(context);
@@ -10,9 +11,11 @@ Future<void> showUserManual(BuildContext context, {int? chapter}) {
 }
 
 class _Chapter {
-  const _Chapter(this.title, this.body);
+  _Chapter(this.title, String source) : blocks = ManualBlock.parse(source);
   final String title;
-  final String body;
+  final List<ManualBlock> blocks;
+  late final keys = List.generate(blocks.length, (_) => GlobalKey());
+  String get body => blocks.map((b) => b.searchable).join(' ');
 }
 
 Future<List<_Chapter>> _load(AssetBundle bundle) async {
@@ -49,12 +52,66 @@ class _UserManualState extends State<UserManual> {
   late final chapters = _load(widget.bundle);
   late int? selected = widget.chapter;
   final search = TextEditingController();
-  final matchKey = GlobalKey();
   int? match;
-  List<String> paragraphs(_Chapter item) =>
-      item.body.split(RegExp(r'\r?\n\r?\n'));
   final list = ScrollController();
-  final articleScroll = ScrollController();
+  late final articleScroll = ScrollController(keepScrollOffset: false)
+    ..addListener(_remember);
+  final viewport = GlobalKey();
+  _Chapter? page;
+  (int, double)? anchor;
+  (Size, double, double)? layout;
+  bool positioning = false;
+
+  // 단순 픽셀 위치 대신 화면 맨 위에 보이는 문단과 그 안의 비율을 기록한다.
+  (double, double)? _bounds(GlobalKey key) {
+    final box = key.currentContext?.findRenderObject();
+    final frame = viewport.currentContext?.findRenderObject();
+    if (box is! RenderBox ||
+        frame is! RenderBox ||
+        !box.attached ||
+        !frame.attached ||
+        !box.hasSize ||
+        !frame.hasSize ||
+        box.size.height == 0) {
+      return null;
+    }
+    return (
+      box.localToGlobal(Offset.zero, ancestor: frame).dy,
+      box.size.height,
+    );
+  }
+
+  void _remember() {
+    final item = page;
+    if (positioning || item == null || !articleScroll.hasClients) return;
+    anchor = null;
+    if (articleScroll.offset <= 0) return;
+    for (final (index, key) in item.keys.indexed) {
+      final bounds = _bounds(key);
+      if (bounds == null) continue;
+      final (top, height) = bounds;
+      if (top > 0) break;
+      if (top + height > 0) {
+        anchor = (index, -top / height);
+        break;
+      }
+    }
+  }
+
+  void _place((int, double)? target) {
+    positioning = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      positioning = false;
+      if (!mounted || !articleScroll.hasClients || page == null) return;
+      final pos = articleScroll.position;
+      final bounds = target == null ? null : _bounds(page!.keys[target.$1]);
+      final offset = bounds == null
+          ? 0.0
+          : pos.pixels + bounds.$1 + target!.$2 * bounds.$2;
+      articleScroll.jumpTo(offset.clamp(0.0, pos.maxScrollExtent));
+      _remember();
+    });
+  }
 
   @override
   void dispose() {
@@ -79,21 +136,19 @@ class _UserManualState extends State<UserManual> {
     ];
     void open(int n) {
       FocusScope.of(context).unfocus();
-      final parts = paragraphs(items[n - 1]);
+      final item = items[n - 1];
+      final index = query.isEmpty
+          ? -1
+          : item.blocks.indexWhere(
+              (b) => normalize(b.searchable).contains(query),
+            );
       setState(() {
         selected = n;
-        match = query.isEmpty
-            ? null
-            : parts.indexWhere((p) => normalize(p).contains(query));
+        match = index < 0 ? null : index;
+        page = item;
+        anchor = null;
       });
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final hit = matchKey.currentContext;
-        if (hit != null) {
-          Scrollable.ensureVisible(hit);
-        } else if (articleScroll.hasClients) {
-          articleScroll.jumpTo(0);
-        }
-      });
+      _place(index < 0 ? null : (index, 0.0));
     }
 
     return Column(
@@ -102,7 +157,9 @@ class _UserManualState extends State<UserManual> {
           controller: search,
           onChanged: (_) {
             if (list.hasClients) list.jumpTo(0);
-            setState(() {});
+            setState(() {
+              match = null;
+            });
           },
           decoration: InputDecoration(
             labelText: '설명서 검색',
@@ -112,12 +169,19 @@ class _UserManualState extends State<UserManual> {
                 : IconButton(
                     tooltip: '검색 지우기',
                     icon: const Icon(Icons.clear),
-                    onPressed: () => setState(search.clear),
+                    onPressed: () {
+                      if (list.hasClients) list.jumpTo(0);
+                      setState(() {
+                        search.clear();
+                        match = null;
+                      });
+                    },
                   ),
           ),
         ),
         Expanded(
           child: ListView(
+            key: const PageStorageKey('manual-contents'),
             controller: list,
             children: [
               if (query.isEmpty) ...[
@@ -151,39 +215,31 @@ class _UserManualState extends State<UserManual> {
   }
 
   Widget article(_Chapter item) {
-    final style = Theme.of(context).textTheme;
-    return SingleChildScrollView(
-      key: ValueKey(item.title),
-      primary: false,
-      controller: articleScroll,
-      padding: const EdgeInsets.all(12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(item.title, style: style.titleLarge),
-          for (final (index, part) in paragraphs(item).indexed)
-            Padding(
-              key: match == index ? matchKey : null,
-              padding: const EdgeInsets.only(top: 14),
-              child: SelectableText.rich(
-                TextSpan(
-                  children: [
-                    if (part.startsWith('## '))
-                      TextSpan(
-                        text: '${part.split("\n").first.substring(3)}\n',
-                        style: style.titleMedium,
-                      ),
-                    TextSpan(
-                      text: part.startsWith('## ')
-                          ? part.substring(part.indexOf('\n') + 1)
-                          : part,
-                      style: Readability.article(Readability.of(context)),
-                    ),
-                  ],
-                ),
+    page = item;
+    final factor = Readability.of(context).factor;
+    final style = Theme.of(
+      context,
+    ).textTheme.titleLarge!.copyWith(fontSize: 26 * factor);
+    return SizedBox.expand(
+      key: viewport,
+      child: SingleChildScrollView(
+        key: ValueKey(item.title),
+        primary: false,
+        controller: articleScroll,
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(header: true, child: Text(item.title, style: style)),
+            const Divider(height: 24),
+            for (final (index, block) in item.blocks.indexed)
+              ManualSection(
+                block,
+                key: item.keys[index],
+                highlight: index == match,
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -192,7 +248,7 @@ class _UserManualState extends State<UserManual> {
   Widget build(BuildContext context) => Dialog(
     insetPadding: const EdgeInsets.all(12),
     child: SizedBox(
-      width: 960,
+      width: 1080,
       height: 720,
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -203,7 +259,12 @@ class _UserManualState extends State<UserManual> {
                 if (selected != null)
                   IconButton(
                     tooltip: '목차로 돌아가기',
-                    onPressed: () => setState(() => selected = null),
+                    onPressed: () => setState(() {
+                      selected = null;
+                      page = null;
+                      anchor = null;
+                      match = null;
+                    }),
                     icon: const Icon(Icons.arrow_back),
                   ),
                 Expanded(
@@ -239,6 +300,21 @@ class _UserManualState extends State<UserManual> {
                   }
                   return LayoutBuilder(
                     builder: (context, box) {
+                      final scale = MediaQuery.textScalerOf(context);
+                      final factor = Readability.of(context).factor;
+                      final next = (
+                        box.biggest,
+                        factor,
+                        scale.scale(17 * factor),
+                      );
+                      if (layout != next) {
+                        if (layout != null &&
+                            selected != null &&
+                            !positioning) {
+                          _place(anchor);
+                        }
+                        layout = next;
+                      }
                       final wide =
                           box.maxWidth >= 700 &&
                           MediaQuery.textScalerOf(
