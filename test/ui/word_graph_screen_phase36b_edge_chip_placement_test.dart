@@ -7,8 +7,8 @@ import 'package:reshet_app/database/database_service.dart';
 import 'package:reshet_app/ui/word_graph_cache.dart';
 import 'package:reshet_app/ui/word_graph_screen.dart';
 
-const _centerWordId = 'T936B_CENTER';
-const _targetWordId = 'T936B_TARGET';
+const _centerWordId = '70000017-0000-4000-8000-000000000001';
+const _targetWordId = '70000017-0000-4000-8000-000000000002';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -359,12 +359,11 @@ Future<void> _insertWord(
   required String transliteration,
   required String meaning,
 }) async {
-  await db.insert('WORD_TABLE', {
-    'id': id,
-    '\uC5B8\uC5B4': language,
-    '\uD45C\uAE301': spelling,
-    '\uC74C\uC5ED1': transliteration,
-    '\uC758\uBBF81': meaning,
+  await db.insert('WORD_TABLE', {'id': id, '\uC5B8\uC5B4': language});
+  await db.insert('word_meaning_set', {
+    'word_id': id,
+    'seq': 1,
+    'meaning': meaning,
   });
   await db.insert('word_expression_set', {
     'word_id': id,

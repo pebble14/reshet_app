@@ -47,13 +47,13 @@ class ForceDirectedLayoutStrategy implements GraphLayoutStrategy {
   final double seedAnchorStrength;
 
   const ForceDirectedLayoutStrategy({
-    this.centerNodeDiameter = 180.0,
-    this.nodeDiameter = 80.0,
+    this.centerNodeDiameter = GraphNodeSize.center,
+    this.nodeDiameter = GraphNodeSize.first,
     this.layoutSpacePadding = 28.0,
-    this.minimumNodeGap = 14.0,
-    this.minimumCenterGap = 12.0,
-    this.baseCenterDistance = 190.0,
-    this.shellSpacing = 68.0,
+    this.minimumNodeGap = 22.0,
+    this.minimumCenterGap = 24.0,
+    this.baseCenterDistance = 266.0,
+    this.shellSpacing = 96.0,
     this.maximumCenterDistance = 320.0,
     this.iterationCount = 90,
     this.repulsionStrength = 5200.0,
@@ -122,7 +122,14 @@ class ForceDirectedLayoutStrategy implements GraphLayoutStrategy {
             effectiveShellSpacing *
                 (2.0 + peripheralNodeCount / max(baseShellCapacity, 1)),
           );
-    final maxCenterDistance = baseMaxCenterDistance + additionalRadius;
+    // 확대 때 커지는 외곽선과 선택 링까지 고려해 고정 좌표계의
+    // 배치 가능 반경을 늘린다. 실제 창 크기와 카메라는 참조하지 않는다.
+    final packingRadius =
+        (nodeDiameter + minimumNodeGap) * sqrt(peripheralNodeCount) * .80;
+    final maxCenterDistance = max(
+      baseMaxCenterDistance + additionalRadius,
+      packingRadius,
+    );
     final shellCapacityRadius = crowdingFactor <= 0
         ? min(baseCenterDistance, maxCenterDistance)
         : min(
@@ -136,8 +143,10 @@ class ForceDirectedLayoutStrategy implements GraphLayoutStrategy {
         spacingPerNode: nodeDiameter + minimumNodeGap,
       ),
     );
-    final effectiveLayoutSpaceOverflow =
-        maxLayoutSpaceRadius * crowdingFactor * 1.8;
+    final effectiveLayoutSpaceOverflow = max(
+      maxLayoutSpaceRadius * crowdingFactor * 1.8,
+      maxCenterDistance - maxLayoutSpaceRadius,
+    );
     final effectiveIterationCount =
         iterationCount + (crowdingFactor * 120).round();
     final effectiveRepulsionStrength =
@@ -152,7 +161,7 @@ class ForceDirectedLayoutStrategy implements GraphLayoutStrategy {
         maxStepDistance * (1.0 + crowdingFactor * 0.45);
     final effectiveMinimumSeparation =
         (nodeDiameter + minimumNodeGap) * (1.0 + crowdingFactor * 0.16);
-    final deOverlapPassCount = 1 + (crowdingFactor * 4).round();
+    final deOverlapPassCount = 16 + (crowdingFactor * 12).round();
     final placements = <_ForceNodePlacement>[];
     final depthCounts = <int, int>{};
 

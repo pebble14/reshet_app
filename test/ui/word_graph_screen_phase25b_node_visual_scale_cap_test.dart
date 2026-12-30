@@ -7,8 +7,8 @@ import 'package:reshet_app/database/database_service.dart';
 import 'package:reshet_app/ui/word_graph_cache.dart';
 import 'package:reshet_app/ui/word_graph_screen.dart';
 
-const _representativeWordId = 'H0001_0000';
-const _placeholderGraphCenterWordId = 'G5342_0000';
+late String _representativeWordId;
+late String _placeholderGraphCenterWordId;
 const _centerVisualScaleKey = Key('graph-center-node-visual-scale');
 
 void main() {
@@ -31,13 +31,26 @@ void main() {
     await DatabaseService.closeDatabase();
     WordGraphDataCache.clear();
     isolatedRoot = await _createIsolatedWorkspace(sourceWorkDbPath);
-    Directory.current = isolatedRoot!.path;
+    DatabaseService.setDataRootOverrideForTest(
+      p.join(isolatedRoot!.path, 'data'),
+    );
+    final db = await DatabaseService.openDatabaseFile();
+    Future<String> currentId(String number) async =>
+        (await db.query(
+              'WORD_TABLE',
+              columns: ['id'],
+              where: '스트롱넘버 = ?',
+              whereArgs: [number],
+            )).single['id']
+            as String;
+    _representativeWordId = await currentId('H0001');
+    _placeholderGraphCenterWordId = await currentId('G5342');
   });
 
   tearDown(() async {
     await DatabaseService.closeDatabase();
     WordGraphDataCache.clear();
-    Directory.current = repoRootPath;
+    DatabaseService.setDataRootOverrideForTest(null);
 
     if (isolatedRoot != null && isolatedRoot!.existsSync()) {
       await _deleteIsolatedWorkspace(isolatedRoot!);
@@ -295,14 +308,14 @@ double _localVisualScale(WidgetTester tester, Finder finder) {
 
 Future<void> _pumpGraph(
   WidgetTester tester, {
-  String centerWordId = _representativeWordId,
+  String? centerWordId,
   ValueChanged<String>? onSelectWordId,
 }) async {
   _setSurfaceSize(tester, const Size(1200, 900));
   await tester.pumpWidget(
     MaterialApp(
       home: WordGraphScreen(
-        centerWordId: centerWordId,
+        centerWordId: centerWordId ?? _representativeWordId,
         onSelectWordId: onSelectWordId,
       ),
     ),

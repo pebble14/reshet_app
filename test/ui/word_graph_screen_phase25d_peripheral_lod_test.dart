@@ -7,9 +7,9 @@ import 'package:reshet_app/database/database_service.dart';
 import 'package:reshet_app/ui/word_graph_cache.dart';
 import 'package:reshet_app/ui/word_graph_screen.dart';
 
-const _centerWordId = 'T925D_CENTER';
-const _fullWordId = 'T925D_FULL';
-const _sparseWordId = 'T925D_SPARSE';
+const _centerWordId = '70000014-0000-4000-8000-000000000001';
+const _fullWordId = '70000014-0000-4000-8000-000000000002';
+const _sparseWordId = '70000014-0000-4000-8000-000000000003';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

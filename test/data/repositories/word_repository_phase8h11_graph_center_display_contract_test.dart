@@ -34,12 +34,14 @@ void main() {
       repoRootPath,
       sourceWorkDbPath,
     );
-    Directory.current = isolatedRoot!.path;
+    DatabaseService.setDataRootOverrideForTest(
+      p.join(isolatedRoot!.path, 'data'),
+    );
   });
 
   tearDown(() async {
     await DatabaseService.closeDatabase();
-    Directory.current = repoRootPath;
+    DatabaseService.setDataRootOverrideForTest(null);
 
     if (isolatedRoot != null && isolatedRoot!.existsSync()) {
       await isolatedRoot!.delete(recursive: true);
@@ -52,16 +54,13 @@ void main() {
       () async {
         final repository = WordRepository();
         final db = await DatabaseService.openDatabaseFile();
-        const wordId = 'T9000_H11_GRAPH_CENTER_CONTRACT';
+        const wordId = '70000002-0000-4000-8000-000000000001';
 
         await _insertWord(
           db,
           id: wordId,
           language: ' test-language ',
           strongNumber: 'h00042',
-          legacySpelling: 'legacy-center-spelling',
-          legacyTransliteration: 'legacy-center-translit',
-          legacyPronunciation: 'legacy-center-pron',
           meaning1: ' stale legacy center meaning ',
           canonicalMeaning1: ' canonical center meaning ',
           expressionRows: const [
@@ -97,14 +96,11 @@ void main() {
       () async {
         final repository = WordRepository();
         final db = await DatabaseService.openDatabaseFile();
-        const wordId = 'T9000_H11_GRAPH_CENTER_FALLBACK';
+        const wordId = '70000002-0000-4000-8000-000000000002';
 
         await _insertWord(
           db,
           id: wordId,
-          legacySpelling: 'legacy-fallback-spelling',
-          legacyTransliteration: 'legacy-fallback-translit',
-          legacyPronunciation: 'legacy-fallback-pron',
           meaning1: 'fallback meaning',
           expressionRows: const [
             {
@@ -167,9 +163,6 @@ Future<void> _insertWord(
   required String id,
   String language = 'test',
   String? strongNumber,
-  required String legacySpelling,
-  required String legacyTransliteration,
-  required String legacyPronunciation,
   required String meaning1,
   String? canonicalMeaning1,
   required List<Map<String, Object?>> expressionRows,
@@ -178,10 +171,6 @@ Future<void> _insertWord(
     'id': id,
     '\uC5B8\uC5B4': language,
     '\uC2A4\uD2B8\uB871\uB118\uBC84': strongNumber,
-    '\uD45C\uAE301': legacySpelling,
-    '\uC74C\uC5ED1': legacyTransliteration,
-    '\uBC1C\uC74C1': legacyPronunciation,
-    '\uC758\uBBF81': meaning1,
   });
 
   for (final row in expressionRows) {
@@ -192,4 +181,11 @@ Future<void> _insertWord(
     'seq': 1,
     'meaning': canonicalMeaning1 ?? meaning1,
   });
+  if (canonicalMeaning1 != null) {
+    await db.insert('word_meaning_set', {
+      'word_id': id,
+      'seq': 2,
+      'meaning': meaning1,
+    });
+  }
 }

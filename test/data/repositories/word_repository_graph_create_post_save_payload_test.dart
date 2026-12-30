@@ -9,8 +9,8 @@ import 'package:reshet_app/domain/graph/graph_create_post_save_payload.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 const List<String> _fixtureWordIds = [
-  'T9000_GRAPH_POST_SAVE_PAYLOAD_OK',
-  'T9000_GRAPH_POST_SAVE_PAYLOAD_FALLBACK',
+  '70000000-0000-4000-8000-000000000002',
+  '70000000-0000-4000-8000-000000000001',
 ];
 
 void main() {
@@ -83,14 +83,11 @@ void main() {
       () async {
         final repository = WordRepository();
         final db = await DatabaseService.openDatabaseFile();
-        const wordId = 'T9000_GRAPH_POST_SAVE_PAYLOAD_OK';
+        const wordId = '70000000-0000-4000-8000-000000000002';
 
         await _insertWord(
           db,
           id: wordId,
-          legacySpelling: 'graph-post-save-title',
-          legacyTransliteration: 'graph-post-save-translit',
-          legacyPronunciation: 'graph-post-save-pron',
           meaning1: 'graph post-save meaning',
           expressionRows: const [
             {
@@ -126,14 +123,11 @@ void main() {
       () async {
         final repository = WordRepository();
         final db = await DatabaseService.openDatabaseFile();
-        const wordId = 'T9000_GRAPH_POST_SAVE_PAYLOAD_FALLBACK';
+        const wordId = '70000000-0000-4000-8000-000000000001';
 
         await _insertWord(
           db,
           id: wordId,
-          legacySpelling: 'legacy-post-save-title',
-          legacyTransliteration: 'legacy-post-save-translit',
-          legacyPronunciation: 'legacy-post-save-pron',
           hiddenTransliteration2: 'legacy-hidden-translit',
           meaning1: 'graph post-save fallback meaning',
           expressionRows: const [
@@ -181,9 +175,6 @@ Future<void> _insertWord(
   required String id,
   String language = '\uD14C\uC2A4\uD2B8',
   String? strongNumber,
-  required String legacySpelling,
-  required String legacyTransliteration,
-  required String legacyPronunciation,
   String? hiddenTransliteration2,
   required String meaning1,
   required List<Map<String, Object?>> expressionRows,
@@ -192,12 +183,21 @@ Future<void> _insertWord(
     'id': id,
     '\uC5B8\uC5B4': language,
     '\uC2A4\uD2B8\uB871\uB118\uBC84': strongNumber,
-    '\uD45C\uAE301': legacySpelling,
-    '\uC74C\uC5ED1': legacyTransliteration,
-    '\uBC1C\uC74C1': legacyPronunciation,
-    '\uC74C\uC5ED2': hiddenTransliteration2,
-    '\uC758\uBBF81': meaning1,
   });
+  await db.insert('word_meaning_set', {
+    'word_id': id,
+    'seq': 1,
+    'meaning': meaning1,
+  });
+  if (hiddenTransliteration2 != null) {
+    await db.insert('word_expression_set', {
+      'word_id': id,
+      'seq': 2,
+      'is_representative': 0,
+      'spelling': 'secondary',
+      'transliteration': hiddenTransliteration2,
+    });
+  }
   for (final expressionRow in expressionRows) {
     await db.insert('word_expression_set', {'word_id': id, ...expressionRow});
   }

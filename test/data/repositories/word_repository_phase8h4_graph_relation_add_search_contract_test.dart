@@ -34,12 +34,14 @@ void main() {
       repoRootPath,
       sourceWorkDbPath,
     );
-    Directory.current = isolatedRoot!.path;
+    DatabaseService.setDataRootOverrideForTest(
+      p.join(isolatedRoot!.path, 'data'),
+    );
   });
 
   tearDown(() async {
     await DatabaseService.closeDatabase();
-    Directory.current = repoRootPath;
+    DatabaseService.setDataRootOverrideForTest(null);
 
     if (isolatedRoot != null && isolatedRoot!.existsSync()) {
       await isolatedRoot!.delete(recursive: true);
@@ -52,12 +54,11 @@ void main() {
       () async {
         final repository = WordRepository();
         final db = await DatabaseService.openDatabaseFile();
-        const wordId = 'T9000_H4_GRAPH_SEARCH_SPELLING';
+        const wordId = '70000004-0000-4000-8000-000000000003';
 
         await _insertWord(
           db,
           id: wordId,
-          legacySpelling: 'legacy-spelling-match',
           meaning1: 'graph relation meaning',
           expressionRows: const [
             {
@@ -92,16 +93,37 @@ void main() {
       () async {
         final repository = WordRepository();
 
+        final db = await DatabaseService.openDatabaseFile();
+        Future<String> currentId(String number) async =>
+            (await db.query(
+                  'WORD_TABLE',
+                  columns: ['id'],
+                  where: '스트롱넘버 = ?',
+                  whereArgs: [number],
+                )).single['id']
+                as String;
+        final id = await currentId('G3056');
+        final spelling =
+            (await db.query(
+                  'word_expression_set',
+                  columns: ['spelling'],
+                  where: 'word_id = ? AND is_representative = 1',
+                  whereArgs: [id],
+                )).single['spelling']
+                as String;
+        // 이 시험 표본의 옥시아와 토노스는 유니코드 정규화에서 동등하다.
+        // 검색 결과는 정규화하기 전 원자료와도 일치해야 한다.
+        expect(spelling.replaceAll('\u1f79', '\u03cc'), 'λόγος');
         final logosResults = await repository.searchWords('로고스', limit: 200);
         expect(
           logosResults,
           contains(
             isA<GraphRelationAddSearchResultItem>()
-                .having((item) => item.wordId, 'wordId', 'G3056_0000')
+                .having((item) => item.wordId, 'wordId', id)
                 .having(
                   (item) => item.representativeSpelling,
                   'representativeSpelling',
-                  'λόγος',
+                  spelling,
                 )
                 .having(
                   (item) => item.displayStrongNumber,
@@ -116,7 +138,11 @@ void main() {
           agapeResults,
           contains(
             isA<GraphRelationAddSearchResultItem>()
-                .having((item) => item.wordId, 'wordId', 'G0026_0000')
+                .having(
+                  (item) => item.wordId,
+                  'wordId',
+                  await currentId('G0026'),
+                )
                 .having(
                   (item) => item.displayStrongNumber,
                   'displayStrongNumber',
@@ -132,14 +158,13 @@ void main() {
       () async {
         final repository = WordRepository();
         final db = await DatabaseService.openDatabaseFile();
-        const wordId = 'T9000_H4_GRAPH_SEARCH_STRONG';
+        const wordId = '70000004-0000-4000-8000-000000000004';
         const strongNumber = 'PH8H4_STRONG_UNIQUE_314159';
 
         await _insertWord(
           db,
           id: wordId,
           strongNumber: strongNumber,
-          legacySpelling: 'legacy-non-match',
           meaning1: 'strong meaning',
           expressionRows: const [
             {
@@ -168,13 +193,12 @@ void main() {
       () async {
         final repository = WordRepository();
         final db = await DatabaseService.openDatabaseFile();
-        const wordId = 'T9000_H4_GRAPH_SEARCH_MEANING8';
+        const wordId = '70000004-0000-4000-8000-000000000002';
         const keyword = 'phase32-graph-canonical-meaning-08';
 
         await _insertWord(
           db,
           id: wordId,
-          legacySpelling: 'phase32 graph search title',
           expressionRows: const [
             {
               'seq': 1,
@@ -210,13 +234,12 @@ void main() {
       () async {
         final repository = WordRepository();
         final db = await DatabaseService.openDatabaseFile();
-        const wordId = 'T9000_H4_GRAPH_SEARCH_EXPR7';
+        const wordId = '70000004-0000-4000-8000-000000000001';
         const keyword = 'phase33-graph-spelling-07';
 
         await _insertWord(
           db,
           id: wordId,
-          legacySpelling: 'stale-legacy-spelling',
           meaning1: 'phase33 graph expression seven',
           expressionRows: [
             for (var index = 1; index <= 7; index++)
@@ -274,17 +297,10 @@ Future<void> _insertWord(
   dynamic db, {
   required String id,
   String? strongNumber,
-  required String legacySpelling,
   String? meaning1,
   required List<Map<String, Object?>> expressionRows,
 }) async {
-  await db.insert('WORD_TABLE', {
-    'id': id,
-    '언어': '테스트',
-    '스트롱넘버': strongNumber,
-    '표기1': legacySpelling,
-    '의미1': meaning1,
-  });
+  await db.insert('WORD_TABLE', {'id': id, '언어': '테스트', '스트롱넘버': strongNumber});
 
   for (final row in expressionRows) {
     await db.insert('word_expression_set', {'word_id': id, ...row});

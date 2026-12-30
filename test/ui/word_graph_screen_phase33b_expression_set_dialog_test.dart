@@ -7,7 +7,7 @@ import 'package:reshet_app/database/database_service.dart';
 import 'package:reshet_app/ui/word_graph_cache.dart';
 import 'package:reshet_app/ui/word_graph_screen.dart';
 
-const _centerWordId = 'H0001_0000';
+late String _centerWordId;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -29,13 +29,25 @@ void main() {
     await DatabaseService.closeDatabase();
     WordGraphDataCache.clear();
     isolatedRoot = await _createIsolatedWorkspace(sourceWorkDbPath);
-    Directory.current = isolatedRoot!.path;
+    DatabaseService.setDataRootOverrideForTest(
+      p.join(isolatedRoot!.path, 'data'),
+    );
+    final db = await DatabaseService.openDatabaseFile();
+    Future<String> currentId(String number) async =>
+        (await db.query(
+              'WORD_TABLE',
+              columns: ['id'],
+              where: '스트롱넘버 = ?',
+              whereArgs: [number],
+            )).single['id']
+            as String;
+    _centerWordId = await currentId('H0001');
   });
 
   tearDown(() async {
     await DatabaseService.closeDatabase();
     WordGraphDataCache.clear();
-    Directory.current = repoRootPath;
+    DatabaseService.setDataRootOverrideForTest(null);
 
     if (isolatedRoot != null && isolatedRoot!.existsSync()) {
       await _deleteIsolatedWorkspace(isolatedRoot!);
@@ -69,16 +81,16 @@ void main() {
 
         expect(_expressionField('표기'), findsNWidgets(6));
         expect(_expressionField('음역'), findsNWidgets(6));
-        expect(_expressionField('발음'), findsNWidgets(6));
+        expect(_expressionField('발음 표기'), findsNWidgets(6));
 
         await _tapAddExpressionSet(tester);
 
         expect(_expressionField('표기'), findsNWidgets(7));
         expect(_expressionField('음역'), findsNWidgets(7));
-        expect(_expressionField('발음'), findsNWidgets(7));
+        expect(_expressionField('발음 표기'), findsNWidgets(7));
         expect(_expressionField('표기').at(6), findsOneWidget);
         expect(_expressionField('음역').at(6), findsOneWidget);
-        expect(_expressionField('발음').at(6), findsOneWidget);
+        expect(_expressionField('발음 표기').at(6), findsOneWidget);
 
         await _disposeRuntimeApp(tester);
       },
@@ -103,7 +115,7 @@ Future<void> _enterExpressionSetValues(WidgetTester tester, int index) async {
     'phase33_dialog_trans_$suffix',
   );
   await tester.enterText(
-    _expressionField('발음').at(index),
+    _expressionField('발음 표기').at(index),
     'phase33_dialog_pron_$suffix',
   );
   await tester.pump();

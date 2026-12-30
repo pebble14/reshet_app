@@ -1,4 +1,6 @@
 import 'word_reading.dart';
+import 'graph_node_labels.dart';
+export 'graph_node_labels.dart' show PeripheralNodeLodLevel;
 import 'translation_research.dart';
 import 'relation_presentation.dart';
 import 'relation_approval_section.dart';
@@ -9,6 +11,7 @@ import 'word_language_picker.dart';
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show BoxHitTestResult, RenderStack;
 import 'safety_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/gestures.dart';
@@ -81,15 +84,15 @@ bool _shouldUseGraphCommandOverflowForLocalWidth({
   return requiredDirectActionWidth > localWidth;
 }
 
-const double _centerNodeSize = 180.0;
+const double _centerNodeSize = GraphNodeSize.center;
 const double _centerNodeHalf = _centerNodeSize / 2;
-const double _connectedNodeSize = 80.0;
+const double _connectedNodeSize = GraphNodeSize.first;
 const double _connectedNodeHalf = _connectedNodeSize / 2;
 const double _nodeVisualScaleCap = 1.6;
 const double _peripheralNodeScaleExponent = 1.15;
 const double _peripheralNodeEffectiveScaleCap = 1.80;
-const double _depthOneNodeSize = 84.0;
-const double _depthTwoNodeSize = 76.0;
+const double _depthOneNodeSize = GraphNodeSize.first;
+const double _depthTwoNodeSize = GraphNodeSize.second;
 const double _placeholderAnchorGap = 16.0;
 const double _placeholderTangentOffset = 30.0;
 const double _placeholderFallbackOutwardStep = 18.0;
@@ -346,8 +349,6 @@ class _GraphVisualPalette {
     );
   }
 }
-
-enum PeripheralNodeLodLevel { lod1, lod2, lod3 }
 
 @visibleForTesting
 PeripheralNodeLodLevel resolvePeripheralNodeLodForTesting({
@@ -2273,84 +2274,76 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
                         _isViewportInteracting = false;
                         _markViewportInteraction();
                       },
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: _handleBackgroundTap,
-                        child: SizedBox(
-                          width: layout.layoutSpaceSize.width,
-                          height: layout.layoutSpaceSize.height,
-                          child: Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              if (peripheralNodes.isNotEmpty)
-                                AnimatedSwitcher(
-                                  duration: _visualStateAnimationDuration,
-                                  switchInCurve: Curves.easeOutCubic,
-                                  switchOutCurve: Curves.easeOutCubic,
-                                  child: SizedBox(
-                                    key: ValueKey<String>(
-                                      '${_selectedWordId ?? ''}:${viewData.nodes.length}:${viewData.edges.length}',
-                                    ),
-                                    width: layout.layoutSpaceSize.width,
-                                    height: layout.layoutSpaceSize.height,
-                                    child: CustomPaint(
-                                      key: const ValueKey<String>(
-                                        'graph-edge-lines',
-                                      ),
-                                      size: layout.layoutSpaceSize,
-                                      painter: _GraphLinePainter(
-                                        layout: layout,
-                                        selectedWordId: _selectedWordId,
-                                        selectedEdgeIds: selectedEdgeIds,
-                                        actualPeripheralWordNodeIds:
-                                            actualPeripheralWordNodeIds,
-                                        showLabels: false,
-                                        sceneScale: _currentScale,
-                                        brightness: colorScheme.brightness,
-                                      ),
-                                    ),
-                                  ),
+                      child: _GraphScene(
+                        children: [
+                          SizedBox.fromSize(size: layout.layoutSpaceSize),
+                          if (peripheralNodes.isNotEmpty)
+                            AnimatedSwitcher(
+                              duration: _visualStateAnimationDuration,
+                              switchInCurve: Curves.easeOutCubic,
+                              switchOutCurve: Curves.easeOutCubic,
+                              child: SizedBox(
+                                key: ValueKey<String>(
+                                  '${_selectedWordId ?? ''}:${viewData.nodes.length}:${viewData.edges.length}',
                                 ),
-                              Positioned(
-                                left: layout.centerBounds.left,
-                                top: layout.centerBounds.top,
-                                child: Transform.scale(
+                                width: layout.layoutSpaceSize.width,
+                                height: layout.layoutSpaceSize.height,
+                                child: CustomPaint(
                                   key: const ValueKey<String>(
-                                    'graph-center-node-visual-scale',
+                                    'graph-edge-lines',
                                   ),
-                                  scale: _nodeLocalVisualScale(_currentScale),
-                                  alignment: Alignment.center,
-                                  transformHitTests: true,
-                                  child: GestureDetector(
-                                    onTap: _handleCenterNodeTap,
-                                    child: _buildCenterNode(
-                                      centerDisplayItem,
-                                      visualState: centerVisualState,
-                                    ),
+                                  size: layout.layoutSpaceSize,
+                                  painter: _GraphLinePainter(
+                                    layout: layout,
+                                    selectedWordId: _selectedWordId,
+                                    selectedEdgeIds: selectedEdgeIds,
+                                    actualPeripheralWordNodeIds:
+                                        actualPeripheralWordNodeIds,
+                                    showLabels: false,
+                                    sceneScale: _currentScale,
+                                    brightness: colorScheme.brightness,
                                   ),
                                 ),
                               ),
-                              ..._buildEdgeLabelWidgets(
-                                layout,
-                                selectedEdgeIds: selectedEdgeIds,
-                                selectedWordId: _selectedWordId,
-                                actualPeripheralWordNodeIds:
-                                    actualPeripheralWordNodeIds,
+                            ),
+                          Positioned(
+                            left: layout.centerBounds.left,
+                            top: layout.centerBounds.top,
+                            child: Transform.scale(
+                              key: const ValueKey<String>(
+                                'graph-center-node-visual-scale',
                               ),
-                              ..._buildWordNodes(
-                                layout,
-                                viewData,
-                                selectedWordId: _selectedWordId,
-                              ),
-                              if (peripheralNodes.isEmpty)
-                                _buildEmptyStateBanner(
-                                  context,
-                                  layout: layout,
-                                  layoutSpaceSize: layout.layoutSpaceSize,
+                              scale: _nodeLocalVisualScale(_currentScale),
+                              alignment: Alignment.center,
+                              transformHitTests: true,
+                              child: GestureDetector(
+                                onTap: _handleCenterNodeTap,
+                                child: _buildCenterNode(
+                                  centerDisplayItem,
+                                  visualState: centerVisualState,
                                 ),
-                            ],
+                              ),
+                            ),
                           ),
-                        ),
+                          ..._buildEdgeLabelWidgets(
+                            layout,
+                            selectedEdgeIds: selectedEdgeIds,
+                            selectedWordId: _selectedWordId,
+                            actualPeripheralWordNodeIds:
+                                actualPeripheralWordNodeIds,
+                          ),
+                          ..._buildWordNodes(
+                            layout,
+                            viewData,
+                            selectedWordId: _selectedWordId,
+                          ),
+                          if (peripheralNodes.isEmpty)
+                            _buildEmptyStateBanner(
+                              context,
+                              layout: layout,
+                              layoutSpaceSize: layout.layoutSpaceSize,
+                            ),
+                        ],
                       ),
                     ),
                   ),
@@ -3461,27 +3454,11 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
     }
   }
 
-  static final _nodeMeaningMiddleDot = RegExp(
-    r'[\p{Zs}\t]*·[\p{Zs}\t]*',
-    unicode: true,
-  );
-
-  static String _formatNodeMeaning(String meaning) =>
-      meaning.replaceAll(_nodeMeaningMiddleDot, '\u2009·\u2009');
-
   Widget _buildCenterNode(
     GraphCenterWordDisplayItem displayItem, {
     required _GraphVisualState visualState,
   }) {
     final graphForeground = _graphVisualPalette.objectForeground;
-    final language = displayItem.language.trim();
-    final strongNumber = displayItem.displayStrongNumber.trim();
-    final representativeSpelling = displayItem.representativeSpelling.trim();
-    final spelling = representativeSpelling.isNotEmpty
-        ? representativeSpelling
-        : displayItem.wordId.trim();
-    final transliteration = displayItem.representativeTransliteration.trim();
-    final meaning = displayItem.primaryMeaning.trim();
     final languageTintColor = _colorForWordLanguage(displayItem.wordId);
     final centerInnerColor = _surfaceTint(
       languageTintColor,
@@ -3495,97 +3472,6 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
       languageTintColor,
       _centerNodeLanguageTintFactor,
     );
-    final children = <Widget>[];
-
-    void addNodeText(Widget child, {double gap = 6}) {
-      if (children.isNotEmpty) {
-        children.add(SizedBox(height: gap));
-      }
-      children.add(child);
-    }
-
-    if (language.isNotEmpty || strongNumber.isNotEmpty) {
-      addNodeText(
-        Text.rich(
-          TextSpan(
-            text: language,
-            children: [
-              if (strongNumber.isNotEmpty) ...[
-                if (language.isNotEmpty) const TextSpan(text: ' · '),
-                TextSpan(
-                  text: strongNumber,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-              ],
-            ],
-          ),
-          key: ValueKey<String>(
-            'graph-center-node-line:${displayItem.wordId}:metadata',
-          ),
-          textAlign: TextAlign.center,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: 11, color: graphForeground),
-        ),
-        gap: 4,
-      );
-    }
-
-    if (spelling.isNotEmpty) {
-      addNodeText(
-        Text(
-          spelling,
-          key: ValueKey<String>(
-            'graph-center-node-line:${displayItem.wordId}:spelling',
-          ),
-          textAlign: TextAlign.center,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: graphForeground,
-          ),
-        ),
-      );
-    }
-
-    if (transliteration.isNotEmpty) {
-      addNodeText(
-        Text(
-          transliteration,
-          key: ValueKey<String>(
-            'graph-center-node-line:${displayItem.wordId}:transliteration',
-          ),
-          textAlign: TextAlign.center,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: 12, color: graphForeground),
-        ),
-        gap: 5,
-      );
-    }
-
-    if (meaning.isNotEmpty) {
-      addNodeText(
-        Text(
-          _formatNodeMeaning(meaning),
-          key: ValueKey<String>(
-            'graph-center-node-line:${displayItem.wordId}:meaning',
-          ),
-          textAlign: TextAlign.center,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            color: graphForeground,
-          ),
-        ),
-        gap: transliteration.isNotEmpty ? 6 : 4,
-      );
-    }
-
     final bool isSelected = visualState == _GraphVisualState.selected;
     final bool hasPeripheralSelection = _hasActivePeripheralSelection();
     final backgroundOpacity = _nodeOpacityForState(visualState, isCenter: true);
@@ -3697,14 +3583,7 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
               duration: _visualStateAnimationDuration,
               curve: Curves.easeOutCubic,
               opacity: textOpacity,
-              child: Column(
-                key: ValueKey<String>(
-                  'graph-center-node-semantic-anchor:${displayItem.wordId}',
-                ),
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: children,
-              ),
+              child: graphCenterLabels(displayItem, graphForeground),
             ),
           ),
         ],
@@ -3724,12 +3603,6 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
     required GestureDragEndCallback onPanEnd,
     required GestureDragCancelCallback onPanCancel,
   }) {
-    final spellingLabel = labelDisplay.peripheralTitleLabel;
-    final strongIdentityLabel = labelDisplay.displayStrongNumber.trim();
-    final languageLabel = labelDisplay.language.trim();
-    final transliterationLabel = labelDisplay.representativeTransliteration
-        .trim();
-    final primaryMeaningLabel = labelDisplay.primaryMeaning.trim();
     final bool isDepthTwo = nodeLayout.depth >= 2;
     final bool isSelected = visualState == _GraphVisualState.selected;
     final bool isDimmed = visualState == _GraphVisualState.dimmed;
@@ -3821,64 +3694,118 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
         _selectedNodeOuterRingWidth / effectiveScreenScale;
     final primaryLabelStyle = TextStyle(
       fontSize: boundedPrimaryLabelFontSize,
+      height: 1.3,
       fontWeight: labelFontWeight,
       color: _graphVisualPalette.objectForeground,
     );
     final secondaryLabelStyle = TextStyle(
       fontSize: boundedStrongIdentityFontSize,
+      height: 1.16,
       fontWeight: secondaryLabelFontWeight,
       color: _graphVisualPalette.objectForeground,
     );
-    final isLod3 = _peripheralNodeLod == PeripheralNodeLodLevel.lod3;
-    final emphasizedLabelStyle = isLod3
-        ? secondaryLabelStyle.copyWith(fontWeight: FontWeight.w600)
-        : secondaryLabelStyle;
-
-    Widget buildLabelLine(String role, String value, TextStyle style) {
-      return Text(
-        value,
-        key: ValueKey<String>(
-          'graph-peripheral-node-lod-line:${word.id}:$role',
-        ),
-        textAlign: TextAlign.center,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: style,
-      );
-    }
-
-    final labelLines = <Widget>[
-      if (_peripheralNodeLod == PeripheralNodeLodLevel.lod1) ...[
-        if (strongIdentityLabel.isNotEmpty)
-          buildLabelLine('strong', strongIdentityLabel, secondaryLabelStyle)
-        else if (spellingLabel.isNotEmpty)
-          buildLabelLine('spelling', spellingLabel, primaryLabelStyle),
-      ] else ...[
-        if (languageLabel.isNotEmpty)
-          buildLabelLine('language', languageLabel, secondaryLabelStyle),
-        if (strongIdentityLabel.isNotEmpty)
-          buildLabelLine('strong', strongIdentityLabel, emphasizedLabelStyle),
-        if (spellingLabel.isNotEmpty)
-          buildLabelLine('spelling', spellingLabel, primaryLabelStyle),
-        if (isLod3) ...[
-          if (transliterationLabel.isNotEmpty)
-            buildLabelLine(
-              'transliteration',
-              transliterationLabel,
-              secondaryLabelStyle,
+    final body = SizedBox(
+      width: nodeSize,
+      height: nodeSize,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [
+          if (isSelected)
+            Positioned(
+              left: -_selectedNodeOuterRingInset,
+              top: -_selectedNodeOuterRingInset,
+              child: IgnorePointer(
+                child: AnimatedOpacity(
+                  duration: _visualStateAnimationDuration,
+                  curve: Curves.easeOutCubic,
+                  opacity: backgroundOpacity,
+                  child: AnimatedContainer(
+                    key: ValueKey<String>(
+                      'graph-peripheral-node-selected-ring:${word.id}',
+                    ),
+                    duration: _visualStateAnimationDuration,
+                    curve: Curves.easeOutCubic,
+                    width: nodeSize + _selectedNodeOuterRingInset * 2,
+                    height: nodeSize + _selectedNodeOuterRingInset * 2,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: selectedRingColor,
+                        width: selectedOuterRingWidth,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
-          if (primaryMeaningLabel.isNotEmpty) ...[
-            if (transliterationLabel.isNotEmpty) const SizedBox(height: 2),
-            buildLabelLine(
-              'meaning',
-              _formatNodeMeaning(primaryMeaningLabel),
-              emphasizedLabelStyle,
+          if (showExpansionSourceRing)
+            Positioned(
+              left: -_expansionSourceRingInset,
+              top: -_expansionSourceRingInset,
+              child: IgnorePointer(
+                child: AnimatedOpacity(
+                  duration: _visualStateAnimationDuration,
+                  curve: Curves.easeOutCubic,
+                  opacity: backgroundOpacity,
+                  child: AnimatedContainer(
+                    duration: _visualStateAnimationDuration,
+                    curve: Curves.easeOutCubic,
+                    width: nodeSize + _expansionSourceRingInset * 2,
+                    height: nodeSize + _expansionSourceRingInset * 2,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: expansionSourceRingColor,
+                        width: _expansionSourceRingWidth,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
-          ],
+          AnimatedOpacity(
+            duration: _visualStateAnimationDuration,
+            curve: Curves.easeOutCubic,
+            opacity: backgroundOpacity,
+            child: AnimatedContainer(
+              key: ValueKey<String>('graph-peripheral-node-body:${word.id}'),
+              duration: _visualStateAnimationDuration,
+              curve: Curves.easeOutCubic,
+              width: nodeSize,
+              height: nodeSize,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [innerFillColor, midFillColor, fillColor],
+                  stops: const [0.0, 0.74, 1.0],
+                ),
+                border: Border.all(
+                  color: effectiveAccentColor,
+                  width: nodeBorderWidth,
+                ),
+                boxShadow: boxShadows,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: AnimatedOpacity(
+              duration: _visualStateAnimationDuration,
+              curve: Curves.easeOutCubic,
+              opacity: textOpacity,
+              child: graphPeripheralLabels(
+                labelDisplay,
+                level: _peripheralNodeLod,
+                diameter: nodeSize,
+                primaryLabelStyle: primaryLabelStyle,
+                secondaryLabelStyle: secondaryLabelStyle,
+              ),
+            ),
+          ),
         ],
-      ],
-    ];
-
+      ),
+    );
     return GestureDetector(
       key: ValueKey<String>('graph-peripheral-node:${word.id}'),
       onTap: () => _handleConnectedWordTap(word),
@@ -3886,107 +3813,11 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
       onPanUpdate: onPanUpdate,
       onPanEnd: onPanEnd,
       onPanCancel: onPanCancel,
-      child: SizedBox(
-        width: nodeSize,
-        height: nodeSize,
-        child: Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.center,
-          children: [
-            if (isSelected)
-              Positioned(
-                left: -_selectedNodeOuterRingInset,
-                top: -_selectedNodeOuterRingInset,
-                child: IgnorePointer(
-                  child: AnimatedOpacity(
-                    duration: _visualStateAnimationDuration,
-                    curve: Curves.easeOutCubic,
-                    opacity: backgroundOpacity,
-                    child: AnimatedContainer(
-                      key: ValueKey<String>(
-                        'graph-peripheral-node-selected-ring:${word.id}',
-                      ),
-                      duration: _visualStateAnimationDuration,
-                      curve: Curves.easeOutCubic,
-                      width: nodeSize + _selectedNodeOuterRingInset * 2,
-                      height: nodeSize + _selectedNodeOuterRingInset * 2,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: selectedRingColor,
-                          width: selectedOuterRingWidth,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            if (showExpansionSourceRing)
-              Positioned(
-                left: -_expansionSourceRingInset,
-                top: -_expansionSourceRingInset,
-                child: IgnorePointer(
-                  child: AnimatedOpacity(
-                    duration: _visualStateAnimationDuration,
-                    curve: Curves.easeOutCubic,
-                    opacity: backgroundOpacity,
-                    child: AnimatedContainer(
-                      duration: _visualStateAnimationDuration,
-                      curve: Curves.easeOutCubic,
-                      width: nodeSize + _expansionSourceRingInset * 2,
-                      height: nodeSize + _expansionSourceRingInset * 2,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: expansionSourceRingColor,
-                          width: _expansionSourceRingWidth,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            AnimatedOpacity(
-              duration: _visualStateAnimationDuration,
-              curve: Curves.easeOutCubic,
-              opacity: backgroundOpacity,
-              child: AnimatedContainer(
-                key: ValueKey<String>('graph-peripheral-node-body:${word.id}'),
-                duration: _visualStateAnimationDuration,
-                curve: Curves.easeOutCubic,
-                width: nodeSize,
-                height: nodeSize,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [innerFillColor, midFillColor, fillColor],
-                    stops: const [0.0, 0.74, 1.0],
-                  ),
-                  border: Border.all(
-                    color: effectiveAccentColor,
-                    width: nodeBorderWidth,
-                  ),
-                  boxShadow: boxShadows,
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: AnimatedOpacity(
-                duration: _visualStateAnimationDuration,
-                curve: Curves.easeOutCubic,
-                opacity: textOpacity,
-                child: Column(
-                  key: ValueKey<String>(
-                    'graph-peripheral-node-lod:${word.id}:${_peripheralNodeLod.name}',
-                  ),
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: labelLines,
-                ),
-              ),
-            ),
-          ],
-        ),
+      child: MouseRegion(
+        cursor: _draggingNodeId == nodeLayout.nodeId
+            ? SystemMouseCursors.grabbing
+            : SystemMouseCursors.grab,
+        child: body,
       ),
     );
   }
@@ -5040,21 +4871,14 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
         Positioned(
           left: nodeLayout.nodeBounds.left,
           top: nodeLayout.nodeBounds.top,
-          child: MouseRegion(
-            cursor: isActualPeripheralWordNode
-                ? (_draggingNodeId == graphNode.id
-                      ? SystemMouseCursors.grabbing
-                      : SystemMouseCursors.grab)
-                : MouseCursor.defer,
-            child: Transform.scale(
-              key: ValueKey<String>('graph-node-visual-scale:${graphNode.id}'),
-              scale: isActualPeripheralWordNode
-                  ? _peripheralNodeLocalVisualScale(_currentScale)
-                  : _nodeLocalVisualScale(_currentScale),
-              alignment: Alignment.center,
-              transformHitTests: true,
-              child: child,
-            ),
+          child: Transform.scale(
+            key: ValueKey<String>('graph-node-visual-scale:${graphNode.id}'),
+            scale: isActualPeripheralWordNode
+                ? _peripheralNodeLocalVisualScale(_currentScale)
+                : _nodeLocalVisualScale(_currentScale),
+            alignment: Alignment.center,
+            transformHitTests: true,
+            child: child,
           ),
         ),
       );
@@ -5155,10 +4979,17 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
     final palette = _graphVisualPalette;
     final List<Widget> widgets = [];
     final placedLabelBounds = <Rect>[];
+    // 포인터와 같은 변환을 적용한 사각형 전체를 피한다.
     final nodeObstacles = <Rect>[
-      layout.centerBounds.inflate(_labelCollisionPadding),
-      for (final nodeLayout in layout.nodeLayouts)
-        nodeLayout.nodeBounds.inflate(_labelCollisionPadding),
+      for (final id in [layout.centerNodeId, ...layout.nodeLayoutById.keys])
+        Rect.fromCircle(
+          center: layout.nodeLayoutById[id]?.center ?? layout.center,
+          radius: _nodeHalfForEdgeChip(
+            layout: layout,
+            nodeId: id,
+            actualPeripheralWordNodeIds: actualPeripheralWordNodeIds,
+          ),
+        ),
     ];
 
     for (final edgeLayout in layout.edgeLayouts) {
@@ -5401,8 +5232,63 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
       nodeObstacles: nodeObstacles,
       placedLabelBounds: placedLabelBounds,
     );
-    final selectedCandidate = placement.selectedCandidate;
-    return (center: selectedCandidate.center, bounds: selectedCandidate.bounds);
+    final bounds = placement.selectedCandidate.bounds;
+    if (!nodeObstacles.any(bounds.overlaps) &&
+        !placedLabelBounds.any(bounds.overlaps)) {
+      return (center: bounds.center, bounds: bounds);
+    }
+
+    // 선 주변 후보가 모두 막힌 경우에만 중앙에서 가장 가까운 빈 공간을 쓴다.
+    final free = _nearestFreeChip(placement.candidates.first.bounds, [
+      ...nodeObstacles,
+      ...placedLabelBounds,
+    ]);
+    return (center: free.center, bounds: free);
+  }
+
+  Rect _nearestFreeChip(Rect anchor, List<Rect> obstacles) {
+    // 칩 중심이 들어갈 수 없는 영역으로 바꾸면 최단 이동 후보는
+    // 원래 좌표 또는 장애물 경계의 조합이다.
+    final blocked = [
+      for (final r in obstacles)
+        Rect.fromCenter(
+          center: r.center,
+          width: r.width + anchor.width + 2 * _labelCollisionPadding,
+          height: r.height + anchor.height + 2 * _labelCollisionPadding,
+        ),
+    ]..sort((a, b) => a.top.compareTo(b.top));
+    final origin = anchor.center;
+    var bestDistance = double.infinity;
+    var best = origin;
+    for (final x in {
+      origin.dx,
+      for (final r in blocked) ...[r.left, r.right],
+    }) {
+      final dx = x - origin.dx;
+      if (dx * dx >= bestDistance) continue;
+      // 이 열에서 겹치는 세로 구간을 합쳐 원점에 가까운 끝을 선택한다.
+      var top = double.negativeInfinity;
+      var bottom = double.negativeInfinity;
+      for (final r in blocked) {
+        if (x <= r.left || x >= r.right) continue;
+        if (r.top >= bottom) {
+          if (bottom >= origin.dy || r.top >= origin.dy) break;
+          top = r.top;
+        }
+        bottom = max(bottom, r.bottom);
+      }
+      var y = origin.dy;
+      if (top < y && y < bottom) {
+        y = y - top <= bottom - y ? top : bottom;
+      }
+      final point = Offset(x, y);
+      final distance = (point - origin).distanceSquared;
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = point;
+      }
+    }
+    return anchor.shift(best - origin);
   }
 
   double _nodeHalfForEdgeChip({
@@ -8223,5 +8109,28 @@ class _GraphLanguageColorDialogState extends State<_GraphLanguageColorDialog> {
         ),
       ],
     );
+  }
+}
+
+// 카메라의 기준 크기는 그대로 두고, 뷰포트 안에 그려진 바깥 자식도
+// Flutter의 기본 역순과 각 자식의 변환 좌표로 클릭 검사한다.
+class _GraphScene extends Stack {
+  const _GraphScene({required super.children}) : super(clipBehavior: Clip.none);
+
+  @override
+  RenderStack createRenderObject(BuildContext context) =>
+      _GraphSceneStack(textDirection: Directionality.of(context));
+}
+
+class _GraphSceneStack extends RenderStack {
+  _GraphSceneStack({required super.textDirection})
+    : super(clipBehavior: Clip.none);
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (size.contains(position)) {
+      return super.hitTest(result, position: position);
+    }
+    return hitTestChildren(result, position: position);
   }
 }

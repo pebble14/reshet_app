@@ -1,3 +1,5 @@
+import 'graph_meanings.dart';
+
 class GraphCenterWordDisplayItem {
   final String wordId;
   final String language;
@@ -6,6 +8,9 @@ class GraphCenterWordDisplayItem {
   final String representativeTransliteration;
   final String representativePronunciation;
   final String primaryMeaning;
+  final GraphMeanings? _nodeMeanings;
+  GraphMeanings get nodeMeanings =>
+      _nodeMeanings ?? GraphMeanings([primaryMeaning]);
 
   const GraphCenterWordDisplayItem({
     required this.wordId,
@@ -15,7 +20,8 @@ class GraphCenterWordDisplayItem {
     required this.representativeTransliteration,
     required this.representativePronunciation,
     required this.primaryMeaning,
-  });
+    GraphMeanings? nodeMeanings,
+  }) : _nodeMeanings = nodeMeanings;
 
   @override
   bool operator ==(Object other) {
@@ -30,7 +36,8 @@ class GraphCenterWordDisplayItem {
         other.representativeSpelling == representativeSpelling &&
         other.representativeTransliteration == representativeTransliteration &&
         other.representativePronunciation == representativePronunciation &&
-        other.primaryMeaning == primaryMeaning;
+        other.primaryMeaning == primaryMeaning &&
+        other.nodeMeanings == nodeMeanings;
   }
 
   @override
@@ -42,5 +49,6 @@ class GraphCenterWordDisplayItem {
     representativeTransliteration,
     representativePronunciation,
     primaryMeaning,
+    nodeMeanings,
   );
 }

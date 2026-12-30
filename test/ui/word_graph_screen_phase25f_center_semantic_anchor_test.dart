@@ -7,10 +7,10 @@ import 'package:reshet_app/database/database_service.dart';
 import 'package:reshet_app/ui/word_graph_cache.dart';
 import 'package:reshet_app/ui/word_graph_screen.dart';
 
-const _fullWordId = 'T925F_FULL';
-const _languageOnlyWordId = 'T925F_LANGUAGE_ONLY';
-const _strongOnlyWordId = 'T925F_STRONG_ONLY';
-const _blankWordId = 'T925F_BLANK';
+const _fullWordId = '70000015-0000-4000-8000-000000000002';
+const _languageOnlyWordId = '70000015-0000-4000-8000-000000000003';
+const _strongOnlyWordId = '70000015-0000-4000-8000-000000000004';
+const _blankWordId = '70000015-0000-4000-8000-000000000001';
 const _pronunciation = '표시하면 안 되는 발음';
 
 void main() {
@@ -115,7 +115,7 @@ void main() {
         expect(spelling.style!.fontSize, greaterThan(meaning.style!.fontSize!));
         expect(
           tester.getSize(_centerFinder(_fullWordId)),
-          const Size(180, 180),
+          const Size(220, 220),
         );
         expect(tester.takeException(), isNull);
 

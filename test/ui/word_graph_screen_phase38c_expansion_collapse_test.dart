@@ -7,18 +7,18 @@ import 'package:reshet_app/database/database_service.dart';
 import 'package:reshet_app/ui/word_graph_cache.dart';
 import 'package:reshet_app/ui/word_graph_screen.dart';
 
-const _centerWordId = 'T938C_CENTER';
-const _sourceAWordId = 'T938C_SOURCE_A';
-const _sourceBWordId = 'T938C_SOURCE_B';
-const _aOnlyWordId = 'T938C_A_ONLY';
-const _bOnlyWordId = 'T938C_B_ONLY';
-const _sharedWordId = 'T938C_SHARED';
+const _centerWordId = '70000019-0000-4000-8000-000000000008';
+const _sourceAWordId = '70000019-0000-4000-8000-000000000010';
+const _sourceBWordId = '70000019-0000-4000-8000-000000000011';
+const _aOnlyWordId = '70000019-0000-4000-8000-000000000006';
+const _bOnlyWordId = '70000019-0000-4000-8000-000000000007';
+const _sharedWordId = '70000019-0000-4000-8000-000000000009';
 const _aExtraWordIds = [
-  'T938C_A_EXTRA_1',
-  'T938C_A_EXTRA_2',
-  'T938C_A_EXTRA_3',
-  'T938C_A_EXTRA_4',
-  'T938C_A_EXTRA_5',
+  '70000019-0000-4000-8000-000000000001',
+  '70000019-0000-4000-8000-000000000002',
+  '70000019-0000-4000-8000-000000000003',
+  '70000019-0000-4000-8000-000000000004',
+  '70000019-0000-4000-8000-000000000005',
 ];
 const _collapseLabel = '확장 접기';
 const _centerActionLabel = '이 단어를 중심으로 보기';
@@ -58,8 +58,12 @@ void main() {
     await _insertWord(db, id: _aOnlyWordId, spelling: 'Phase38C A Only');
     await _insertWord(db, id: _bOnlyWordId, spelling: 'Phase38C B Only');
     await _insertWord(db, id: _sharedWordId, spelling: 'Phase38C Shared');
-    for (final wordId in _aExtraWordIds) {
-      await _insertWord(db, id: wordId, spelling: 'Phase38C $wordId');
+    for (final (i, wordId) in _aExtraWordIds.indexed) {
+      await _insertWord(
+        db,
+        id: wordId,
+        spelling: 'Phase38C T938C_A_EXTRA_${i + 1}',
+      );
     }
     await _insertRelation(db, wordId1: _centerWordId, wordId2: _sourceAWordId);
     await _insertRelation(db, wordId1: _centerWordId, wordId2: _sourceBWordId);
@@ -453,9 +457,11 @@ Future<void> _insertWord(
   await db.insert('WORD_TABLE', {
     'id': id,
     '\uC5B8\uC5B4': 'Phase38C Language',
-    '\uD45C\uAE301': spelling,
-    '\uC74C\uC5ED1': '$spelling transliteration',
-    '\uC758\uBBF81': '$spelling meaning',
+  });
+  await db.insert('word_meaning_set', {
+    'word_id': id,
+    'seq': 1,
+    'meaning': '$spelling meaning',
   });
   await db.insert('word_expression_set', {
     'word_id': id,

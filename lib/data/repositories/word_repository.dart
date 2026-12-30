@@ -28,6 +28,7 @@ import '../../domain/graph/graph_create_post_save_payload.dart';
 import '../../domain/graph/graph_relation_add_search_result_item.dart';
 import '../../domain/graph/graph_visible_word.dart';
 import '../../domain/graph/graph_word_label_display_item.dart';
+import '../../domain/graph/graph_meanings.dart';
 import '../../domain/expression/read_source_debug_collector.dart';
 import '../../domain/expression/read_source_policy.dart';
 import '../../domain/home/home_default_strong_list_item.dart';
@@ -1994,8 +1995,16 @@ class WordRepository {
     );
   }
 
+  GraphMeanings _graphMeanings(
+    Map<String, List<Map<String, dynamic>>> byId,
+    String id,
+  ) => GraphMeanings(
+    (byId[id] ?? const []).map((row) => (row['meaning'] ?? '').toString()),
+  );
+
   GraphCenterWordDisplayItem _buildGraphCenterWordDisplayItem(
     Map<String, dynamic> row,
+    GraphMeanings meanings,
   ) {
     return GraphCenterWordDisplayItem(
       wordId: (row['word_id'] ?? '').toString().trim(),
@@ -2012,11 +2021,13 @@ class WordRepository {
           .toString()
           .trim(),
       primaryMeaning: (row['primary_meaning'] ?? '').toString().trim(),
+      nodeMeanings: meanings,
     );
   }
 
   GraphWordLabelDisplayItem _buildGraphWordLabelDisplayItem(
     Map<String, dynamic> row,
+    GraphMeanings meanings,
   ) {
     final tag = row['language_tag'] as String?;
     final userName = row['user_language_name'] as String?;
@@ -2038,6 +2049,7 @@ class WordRepository {
       ),
       language: (row['language'] ?? '').toString().trim(),
       primaryMeaning: (row['primary_meaning'] ?? '').toString().trim(),
+      nodeMeanings: meanings,
     );
   }
 
@@ -2308,7 +2320,11 @@ class WordRepository {
     );
 
     if (rows.isEmpty) return null;
-    return _buildGraphCenterWordDisplayItem(rows.first);
+    final byId = await _loadNormalizedMeaningRowsByWordIds(db, [normalizedId]);
+    return _buildGraphCenterWordDisplayItem(
+      rows.first,
+      _graphMeanings(byId, normalizedId),
+    );
   }
 
   Future<WordDetailLikeDisplayItem?>
@@ -2479,10 +2495,15 @@ class WordRepository {
         ON representative_query_projection.word_id = wt.id
       WHERE wt.id IN ($placeholders)
       ''', orderedIds);
+    final byId = await _loadNormalizedMeaningRowsByWordIds(db, orderedIds);
     final labelsById = <String, GraphWordLabelDisplayItem>{
       for (final row in rows)
-        (row['word_id'] ?? '').toString().trim():
-            _buildGraphWordLabelDisplayItem(row),
+        (row['word_id'] ?? '')
+            .toString()
+            .trim(): _buildGraphWordLabelDisplayItem(
+          row,
+          _graphMeanings(byId, row['word_id'] as String),
+        ),
     };
 
     return List<GraphWordLabelDisplayItem>.unmodifiable(

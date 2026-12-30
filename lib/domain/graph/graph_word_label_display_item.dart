@@ -1,3 +1,5 @@
+import 'graph_meanings.dart';
+
 class GraphWordLabelDisplayItem {
   final String wordId;
   final String representativeSpelling;
@@ -5,6 +7,9 @@ class GraphWordLabelDisplayItem {
   final String displayStrongNumber;
   final String language;
   final String primaryMeaning;
+  final GraphMeanings? _nodeMeanings;
+  GraphMeanings get nodeMeanings =>
+      _nodeMeanings ?? GraphMeanings([primaryMeaning]);
   final String? languageKey;
 
   const GraphWordLabelDisplayItem({
@@ -14,8 +19,9 @@ class GraphWordLabelDisplayItem {
     required this.displayStrongNumber,
     required this.language,
     required this.primaryMeaning,
+    GraphMeanings? nodeMeanings,
     this.languageKey,
-  });
+  }) : _nodeMeanings = nodeMeanings;
 
   String get graphBuilderLabel {
     final spelling = representativeSpelling.trim();
@@ -69,7 +75,8 @@ class GraphWordLabelDisplayItem {
         other.displayStrongNumber == displayStrongNumber &&
         other.language == language &&
         other.languageKey == languageKey &&
-        other.primaryMeaning == primaryMeaning;
+        other.primaryMeaning == primaryMeaning &&
+        other.nodeMeanings == nodeMeanings;
   }
 
   @override
@@ -81,5 +88,6 @@ class GraphWordLabelDisplayItem {
     language,
     languageKey,
     primaryMeaning,
+    nodeMeanings,
   );
 }

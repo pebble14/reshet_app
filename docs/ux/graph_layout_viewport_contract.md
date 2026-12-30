@@ -39,11 +39,12 @@ Layout cache identity에는 다음 항목만 포함한다.
 - Reset은 scale을 초기화하고 canonical layout의 중심을 실제 viewport 중심에 배치한다.
 - 선택 노드 포커스는 현재 scale을 유지하고 선택 node의 layout coordinate가 실제 viewport 중심에 오도록 translation만 조정한다.
 - Zoom과 pan은 layout result를 변경하지 않는다.
+- 800×600은 배치 좌표의 기준이다. 화면 안에 보이는 노드와 관계 이름은 음수 좌표나 기준 영역 바깥에서도 같은 순서와 변환을 적용해 입력을 받는다. 실제 화면 밖의 입력은 받지 않는다.
 - Viewport resize는 layout을 다시 정의하지 않고 기존 camera 중심을 새 viewport 중심에 맞춘다.
 - Edge stroke와 dash/dot/arrowhead 같은 edge rendering metric은 screen-space 기준값을 유지하도록 rendering 단계에서 camera scale의 역수로 보정한다. 이 보정은 layout result, cache identity, graph data, camera transform을 변경하지 않는다.
 - Graph node border와 peripheral selected node outer ring 두께는 해당 node 정책의 실효 화면 scale을 기준으로 역보정해 screen-space 기준값을 유지한다.
 - Peripheral node label은 raw camera scale 기반 LOD로 정보량을 바꾸며, node 시각 확대 상한과 독립된 책임을 가진다.
-- 실제 peripheral word node의 spelling font는 `E_peripheral` 역보정값을 기본 font size의 75%~135% 범위로 제한한다. Strong·language·transliteration·primary meaning line은 기본 font size의 80%~125% 범위로 제한한다.
+- 실제 peripheral word node의 spelling font는 `E_peripheral` 역보정값을 기본 font size의 75%~135% 범위로 제한한다. Strong·language·transliteration·의미 줄은 기본 font size의 80%~125% 범위로 제한한다.
 
 ### 4.1 Node 시각 확대 상한
 
@@ -61,7 +62,7 @@ Layout cache identity에는 다음 항목만 포함한다.
 
 - LOD 1은 Strong 1줄을 표시하고, Strong이 없을 때만 representative spelling 1줄을 표시한다.
 - LOD 2는 `language → Strong → representative spelling` 순서로 표시한다. Strong이 없으면 `language → spelling` 순서다.
-- LOD 3은 `language → Strong → representative spelling → representative transliteration → primary meaning` 순서로 표시한다.
+- LOD 3은 `language → Strong → representative spelling → representative transliteration → 의미 최대 3줄 → 추가 개수` 순서로 표시한다.
 - 초기 진입은 `S < 1.15`에서 LOD 1, `1.15 <= S < 1.80`에서 LOD 2, `S >= 1.80`에서 LOD 3을 선택한다.
 - 전환 hysteresis는 LOD 1→2에서 `S >= 1.20`, LOD 2→1에서 `S < 1.10`, LOD 2→3에서 `S >= 1.85`, LOD 3→2에서 `S < 1.75`를 적용한다. 한 번의 큰 scale 변화는 중간 상태를 event별로 지연하지 않고 최종 적합 LOD로 직접 전환한다.
 - Language는 `GraphNode.languageCode`가 아니라 graph label batch query가 제공하는 실제 `WORD_TABLE.언어` 표시값이다.
@@ -88,8 +89,8 @@ PyVis-like interaction은 이 layout/viewport 경계 위에서 별도 단계로 
 ### 6.1 현재 구현 상태
 
 - Peripheral node는 raw camera scale에 따라 3단계 label LOD를 적용한다. 각 단계의 line 순서와 전환 기준은 4.2절을 따른다.
-- Center node는 zoom과 무관한 고정 semantic anchor다. `language · Strong → spelling → representative transliteration → primary meaning` 순서로 표시하고, spelling이 없으면 `wordId`를 사용한다.
-- 관계 chip은 `S >= 1.15`의 visible zoom 구간에서 parallel offset이 적용된 실제 visible edge segment 위 또는 매우 가까운 위치에 배치한다. Obstacle 회피는 edge와의 시각적 소속성을 해치지 않는 제한 범위에서 수행하며, 충돌 면적을 조금 줄이기 위해 chip을 edge에서 멀리 분리하지 않는다.
+- Center node는 zoom과 무관한 고정 semantic anchor다. `language · Strong → spelling → representative transliteration → 의미 최대 3줄 → 추가 개수` 순서로 표시하고, spelling이 없으면 `wordId`를 사용한다.
+- 관계 chip은 `S >= 1.15`에서 평행 이동을 반영한 실제 선분의 중앙과 인접 후보를 우선한다. 선택된 후보의 전체 클릭 영역이 배율을 적용한 노드 또는 앞서 배치한 관계 이름과 실제로 겹치면 선분 중앙에서 가장 가까운 빈 위치를 찾는다. 단순한 여백 부족만으로 멀리 옮기지 않는다.
 - 관계 chip은 relation detail popup을 여는 clickable control이며, 기존 popup 진입 경로를 유지한다.
 - `S < 1.15`에서 관계 chip을 숨기는 zoom-out visibility 정책은 유지한다.
 - 관계선 모양은 `WORD_RELATION.status_code`를 따른다. 확정은 실선, 가설·이견·불확실은 파선, 미정·기존 데이터 기반·부정됨 및 미설정·미정의 상태는 점선이다. 한 선에 여러 상태가 묶이면 점선, 파선, 실선 순으로 적용한다. `+N more` 안내 연결은 실선이다.
@@ -111,16 +112,18 @@ PyVis-like interaction은 이 layout/viewport 경계 위에서 별도 단계로 
 
 ### 6.3 기본 graph node 정보 계층
 
+중심과 주변 LOD 3에는 등록 순서대로 내용이 있는 의미 필드를 최대 3개까지 한 줄씩 표시한다. 공백뿐인 필드는 제외하고 반복과 구두점은 유지한다. 4개 이상이면 남은 필드 수를 ‘의미 +N’으로 따로 표시한다. 긴 줄은 개별 말줄임 처리하고 전체 내용은 상세에서 확인한다. 중심·1단계·2단계의 기본 지름은 각각 220·112·104다.
+
 - Strong 번호와 spelling은 graph node의 core identity pair다. Peripheral node의 표시 순서는 현재 LOD에 따라 달라지고 center node는 고정 semantic-anchor 정보 계층을 유지한다.
 - 실제 Strong 값이 있으면 항상 표시한다. 값이 없으면 임의 값을 만들지 않고 Strong 줄을 생략한다.
 - spelling이 없으면 기존 `wordId` fallback을 유지한다.
 - Center metadata는 trim된 language와 Strong을 가운데점으로 결합한다. 둘 중 하나만 있으면 해당 값만 표시하고, 둘 다 없으면 metadata 줄 전체를 생략한다.
-- Center는 metadata 다음에 spelling 또는 `wordId` fallback, representative transliteration, primary meaning을 순서대로 표시한다. 빈 transliteration과 meaning은 placeholder나 빈 간격 없이 해당 줄 전체를 생략한다.
+- Center는 metadata 다음에 spelling 또는 `wordId` fallback, representative transliteration, 등록 의미와 추가 개수를 순서대로 표시한다. 빈 transliteration과 meaning은 placeholder나 빈 간격 없이 해당 줄 전체를 생략한다.
 - Center의 모든 정보 줄은 중앙 정렬한 한 줄 ellipsis다. Pronunciation은 표시하지 않고 detail surface 책임으로 유지한다.
 - Center와 peripheral은 동일한 정보량일 필요가 없다. Center는 peripheral 3단계 LOD와 독립된 고정 정보량을 유지하며 zoom별 정보량 전환을 하지 않는다.
 - Center node의 중요성은 더 큰 크기, 중심 위치, 강조색, 선택·중심 affordance로 유지한다.
-- Peripheral LOD 2·3의 language는 실제 DB 표시값을 최상단에 두며, LOD 3은 representative transliteration과 primary meaning을 추가한다.
-- Center와 LOD 3에서 Strong과 primary meaning은 언어·음역보다 굵게 표시한다. meaning의 가운데점 양옆에는 노드 표시용 좁은 여백을 두고, 음역과 meaning이 모두 있을 때 두 줄 사이에도 여백을 더한다.
+- Peripheral LOD 2·3의 language는 실제 DB 표시값을 최상단에 두며, LOD 3은 representative transliteration과 등록 의미와 추가 개수를 표시한다.
+- Center와 LOD 3에서 Strong과 등록 의미는 언어·음역보다 굵게 표시한다. meaning의 가운데점 양옆에는 노드 표시용 좁은 여백을 두고, 음역과 meaning이 모두 있을 때 두 줄 사이에도 여백을 더한다.
 - Center node와 mobile selected-node preview의 정보량은 peripheral LOD에 연동하지 않는다.
 - Center 전체의 visual cap `V` 적용, border의 실효 화면 scale `E` 기준 보정, center label 역보정 비적용 책임은 4.1절을 그대로 따른다.
 

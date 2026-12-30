@@ -35,12 +35,14 @@ void main() {
       repoRootPath,
       sourceWorkDbPath,
     );
-    Directory.current = isolatedRoot!.path;
+    DatabaseService.setDataRootOverrideForTest(
+      p.join(isolatedRoot!.path, 'data'),
+    );
   });
 
   tearDown(() async {
     await DatabaseService.closeDatabase();
-    Directory.current = repoRootPath;
+    DatabaseService.setDataRootOverrideForTest(null);
 
     if (isolatedRoot != null && isolatedRoot!.existsSync()) {
       await isolatedRoot!.delete(recursive: true);
@@ -53,16 +55,14 @@ void main() {
       () async {
         final repository = WordRepository();
         final db = await DatabaseService.openDatabaseFile();
-        const centerWordId = 'T9000_H9_GRAPH_CENTER';
-        const childWordId = 'T9000_H9_GRAPH_CHILD';
+        const centerWordId = '70000005-0000-4000-8000-000000000001';
+        const childWordId = '70000005-0000-4000-8000-000000000002';
 
         await _insertWord(
           db,
           id: centerWordId,
           language: ' center language ',
           primaryMeaning: ' center meaning ',
-          legacySpelling: 'legacy-center',
-          legacyTransliteration: 'legacy-center-translit',
           expressionRows: const [
             {
               'seq': 1,
@@ -78,8 +78,6 @@ void main() {
           language: ' actual display language ',
           primaryMeaning: ' primary child meaning ',
           strongNumber: 'h00042',
-          legacySpelling: 'legacy-child-title',
-          legacyTransliteration: 'legacy-child-translit',
           expressionRows: const [
             {
               'seq': 1,
@@ -147,14 +145,12 @@ void main() {
       () async {
         final repository = WordRepository();
         final db = await DatabaseService.openDatabaseFile();
-        const centerWordId = 'T9000_H9_GRAPH_FALLBACK_CENTER';
-        const childWordId = 'T9000_H9_GRAPH_FALLBACK_CHILD';
+        const centerWordId = '70000005-0000-4000-8000-000000000003';
+        const childWordId = '70000005-0000-4000-8000-000000000004';
 
         await _insertWord(
           db,
           id: centerWordId,
-          legacySpelling: 'fallback-center',
-          legacyTransliteration: 'fallback-center-translit',
           expressionRows: const [
             {
               'seq': 1,
@@ -169,8 +165,6 @@ void main() {
           id: childWordId,
           language: '   ',
           primaryMeaning: '   ',
-          legacySpelling: 'legacy-fallback-child',
-          legacyTransliteration: 'legacy-fallback-translit',
           expressionRows: const [
             {
               'seq': 2,
@@ -210,23 +204,15 @@ void main() {
       () async {
         final repository = WordRepository();
         final db = await DatabaseService.openDatabaseFile();
-        const centerWordId = 'T9000_H9_GRAPH_LEGACY_CENTER';
-        const childWordId = 'T9000_H9_GRAPH_LEGACY_CHILD';
+        const centerWordId = '70000005-0000-4000-8000-000000000005';
+        const childWordId = '70000005-0000-4000-8000-000000000006';
 
-        await _insertWord(
-          db,
-          id: centerWordId,
-          legacySpelling: 'legacy-center',
-          legacyTransliteration: 'legacy-center-translit',
-          expressionRows: const [],
-        );
+        await _insertWord(db, id: centerWordId, expressionRows: const []);
         await _insertWord(
           db,
           id: childWordId,
           language: ' legacy language ',
           primaryMeaning: ' legacy meaning ',
-          legacySpelling: 'legacy-child',
-          legacyTransliteration: 'legacy-child-translit',
           expressionRows: const [],
         );
         await _insertRelation(db, wordId1: centerWordId, wordId2: childWordId);
@@ -319,17 +305,12 @@ Future<void> _insertWord(
   String language = 'test',
   String? primaryMeaning,
   String? strongNumber,
-  required String legacySpelling,
-  required String legacyTransliteration,
   required List<Map<String, Object?>> expressionRows,
 }) async {
   await db.insert('WORD_TABLE', {
     'id': id,
     '\uC5B8\uC5B4': language,
     '\uC2A4\uD2B8\uB871\uB118\uBC84': strongNumber,
-    '\uD45C\uAE301': legacySpelling,
-    '\uC74C\uC5ED1': legacyTransliteration,
-    '\uC758\uBBF81': primaryMeaning,
   });
 
   for (final row in expressionRows) {

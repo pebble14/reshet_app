@@ -55,14 +55,14 @@ class RadialLayoutStrategy implements GraphLayoutStrategy {
   final double crossRingNodeGap;
 
   const RadialLayoutStrategy({
-    this.centerNodeDiameter = 180.0,
-    this.nodeDiameter = 80.0,
+    this.centerNodeDiameter = GraphNodeSize.center,
+    this.nodeDiameter = GraphNodeSize.first,
     this.layoutSpacePadding = 28.0,
     this.preferredNodeGap = 28.0,
     this.minimumNodeGap = 12.0,
     this.preferredCenterGap = 18.0,
     this.minimumCenterGap = 8.0,
-    this.ringSpacing = 92.0,
+    this.ringSpacing = GraphNodeSize.first + 12,
     this.overlapAdjustmentPasses = 6,
     this.maxAngleShift = pi / 18,
     this.maxRadialShift = 12.0,
