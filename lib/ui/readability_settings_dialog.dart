@@ -39,7 +39,12 @@ class _SettingsState extends State<ReadabilitySettingsDialog> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(area.label, style: Theme.of(context).textTheme.titleSmall),
+          Text(
+            area.label,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+          ),
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 8,
@@ -55,11 +60,14 @@ class _SettingsState extends State<ReadabilitySettingsDialog> {
                 key: ValueKey('size-${area.name}'),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
-              TextButton(
-                onPressed: busy
-                    ? null
-                    : () => change(area.read(const ReadingSizes())),
-                child: const Text('기본값'),
+              Tooltip(
+                message: '${area.label} 크기만 기본값으로',
+                child: TextButton(
+                  onPressed: busy
+                      ? null
+                      : () => change(area.read(const ReadingSizes())),
+                  child: const Text('기본값'),
+                ),
               ),
             ],
           ),
@@ -108,7 +116,10 @@ class _SettingsState extends State<ReadabilitySettingsDialog> {
                 '설명서에서 크기를 조절하면 일반 화면도 함께 바뀝니다.',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
-              for (final area in ReadingArea.values) row(area),
+              for (final area in ReadingArea.values) ...[
+                if (area != ReadingArea.general) const Divider(height: 12),
+                row(area),
+              ],
               DecoratedBox(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
@@ -159,6 +170,10 @@ class _SettingsState extends State<ReadabilitySettingsDialog> {
                     ? null
                     : () => setState(() => draft = const ReadingSizes()),
                 child: const Text('글자 크기 모두 초기화'),
+              ),
+              Text(
+                '변경한 크기와 테마는 적용을 누르면 저장됩니다.',
+                style: Theme.of(context).textTheme.bodySmall,
               ),
               if (failure != null)
                 Text(failure!, style: Readability.warning(context)),

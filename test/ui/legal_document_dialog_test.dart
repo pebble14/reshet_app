@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reshet_app/ui/legal_document_dialog.dart';
@@ -44,10 +45,15 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect(find.byType(SelectableText), findsOneWidget);
-      expect(
-        tester.widget<SelectableText>(find.byType(SelectableText)).data,
-        contains(document.$3),
+      final selectable = tester.widget<SelectableText>(
+        find.byType(SelectableText),
       );
+      final displayed = selectable.textSpan?.toPlainText() ?? selectable.data;
+      expect(displayed, contains(document.$3));
+      final source = await tester.runAsync(
+        () => rootBundle.loadString(document.$2),
+      );
+      expect(displayed, source);
       expect(find.byType(SingleChildScrollView), findsWidgets);
       expect(tester.takeException(), isNull);
       await tester.tap(find.text('닫기'));

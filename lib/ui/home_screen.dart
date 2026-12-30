@@ -18,14 +18,13 @@ import '../database/database_backup_service.dart';
 import '../database/database_restore_service.dart';
 import '../domain/expression/home_word_display_summary.dart';
 import '../domain/home/home_default_strong_list_item.dart';
-import '../domain/home/work_database_info.dart';
 import '../domain/home/home_search_result_display_item.dart';
 import '../database/database_service.dart';
 import 'word_detail_route_result.dart';
 import 'word_detail_screen.dart';
 import '../data/repositories/word_repository.dart';
 import 'responsive_layout.dart';
-import 'legal_document_dialog.dart';
+import 'support_dialogs.dart';
 import 'user_manual.dart';
 import 'word_graph_cache.dart';
 import 'word_graph_screen.dart';
@@ -509,68 +508,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final request = _repository.readWorkDatabaseInfo();
     await showDialog<void>(
       context: context,
-      builder: (dialogContext) => FutureBuilder<WorkDatabaseInfo>(
-        future: request,
-        builder: (context, snapshot) {
-          final info = snapshot.data;
-          return AlertDialog(
-            scrollable: true,
-            title: const Text('데이터베이스 정보'),
-            content: snapshot.hasError
-                ? const Text('현재 데이터베이스 정보를 읽을 수 없습니다.')
-                : info == null
-                ? const LinearProgressIndicator()
-                : SizedBox(
-                    width: 460,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(switch (info.mode) {
-                          WorkDatabaseMode.portable => 'Windows 포터블',
-                          WorkDatabaseMode.windows => 'Windows 일반 설치',
-                          WorkDatabaseMode.development => '개발 환경',
-                          WorkDatabaseMode.app => '앱 저장소',
-                        }, style: Theme.of(context).textTheme.titleMedium),
-                        const SizedBox(height: 12),
-                        Text('어휘 ${info.words}개  ·  관계 ${info.relations}건'),
-                        const SizedBox(height: 20),
-                        Text(
-                          '현재 작업 DB',
-                          style: Theme.of(context).textTheme.labelLarge,
-                        ),
-                        const SizedBox(height: 4),
-                        SelectableText(info.path),
-                      ],
-                    ),
-                  ),
-            actions: [
-              if (info != null)
-                TextButton.icon(
-                  icon: const Icon(Icons.copy_outlined),
-                  label: const Text('경로 복사'),
-                  onPressed: () async {
-                    String message;
-                    try {
-                      await Clipboard.setData(ClipboardData(text: info.path));
-                      message = '작업 DB 경로를 복사했습니다.';
-                    } catch (_) {
-                      message = '경로를 복사하지 못했습니다. 경로를 직접 선택해 주세요.';
-                    }
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(
-                        context,
-                      ).showSnackBar(SnackBar(content: Text(message)));
-                    }
-                  },
-                ),
-              FilledButton(
-                onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('닫기'),
-              ),
-            ],
-          );
-        },
-      ),
+      builder: (_) => DatabaseInfoDialog(request: request),
     );
   }
 
@@ -904,99 +842,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _showAboutDialog() async {
-    final theme = Theme.of(context);
-    final isDarkMode = theme.brightness == Brightness.dark;
-
     await showDialog<void>(
       context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          scrollable: true,
-          titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-          contentPadding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-          title: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'רשת',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: 0.6,
-                  color: isDarkMode
-                      ? Colors.white.withValues(alpha: 0.9)
-                      : Colors.black87,
-                  fontFamilyFallback: const [
-                    'Noto Sans Hebrew',
-                    'Noto Sans',
-                    'Segoe UI',
-                    'Arial',
-                  ],
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Reshet (레셰트)',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-          content: SizedBox(
-            width: 320,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('히브리어로 "그물"을 뜻합니다.', style: theme.textTheme.bodyMedium),
-                const SizedBox(height: 12),
-                Text(
-                  'Reshet은 성서 단어와 단어의 관계를 그물처럼 연결해 탐색하는 도구입니다.',
-                  style: theme.textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 16),
-                Text('버전 $_aboutVersion', style: theme.textTheme.bodySmall),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => showUserManual(dialogContext),
-              child: const Text('사용 설명서'),
-            ),
-            TextButton(
-              onPressed: () => showLegalDocumentDialog(
-                context,
-                title: '개인정보처리방침',
-                assetPath: 'docs/legal/privacy_policy.md',
-              ),
-              child: const Text('개인정보처리방침'),
-            ),
-            TextButton(
-              onPressed: () => showLegalDocumentDialog(
-                context,
-                title: '자료 출처',
-                assetPath: 'docs/legal/data_attributions.md',
-              ),
-              child: const Text('자료 출처'),
-            ),
-            TextButton(
-              onPressed: () => showLicensePage(
-                context: context,
-                applicationName: 'Reshet',
-                applicationVersion: _aboutVersion,
-              ),
-              child: const Text('소프트웨어 라이선스'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('닫기'),
-            ),
-          ],
-        );
-      },
+      builder: (_) => const ProgramInfoDialog(version: _aboutVersion),
     );
   }
 
@@ -1022,17 +870,23 @@ class _HomeScreenState extends State<HomeScreen> {
             child: SizedBox(
               width: 20,
               height: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                semanticsLabel: '스트롱 번호를 읽는 중입니다.',
+              ),
             ),
           );
         }
 
         if (snapshot.hasError) {
           return Center(
-            child: Icon(
-              Icons.error_outline,
-              color: theme.colorScheme.error,
-              size: 20,
+            child: Tooltip(
+              message: '스트롱 번호를 읽을 수 없습니다.',
+              child: Icon(
+                Icons.error_outline,
+                color: theme.colorScheme.error,
+                size: 20,
+              ),
             ),
           );
         }
@@ -1140,18 +994,25 @@ class _HomeScreenState extends State<HomeScreen> {
       future: _defaultStrongListFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
+          return const PanelMessage(
+            title: Text('단어 목록을 읽는 중입니다.'),
+            loading: true,
+          );
         }
 
         if (snapshot.hasError) {
-          return Center(child: Text('에러 발생: ${snapshot.error}'));
+          return PanelMessage(
+            title: Text('단어 목록을 읽을 수 없습니다.'),
+            hint: '잠시 후 다시 시도해 주세요.',
+            error: snapshot.error,
+          );
         }
 
         final items = snapshot.data ?? const <HomeDefaultStrongListItem>[];
         _currentDefaultStrongItems = items;
 
         if (items.isEmpty) {
-          return const Center(child: Text('검색 결과 없음'));
+          return const PanelMessage(title: Text('단어 목록이 비어 있습니다.'));
         }
 
         return ListView.builder(
@@ -1352,22 +1213,28 @@ class _HomeScreenState extends State<HomeScreen> {
                 future: _searchWordsFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(
+                    return const PanelMessage(
                       key: Key('large-screen-transient-search-result-loading'),
-                      child: CircularProgressIndicator(),
+                      title: Text('검색 중입니다.'),
+                      loading: true,
                     );
                   }
 
                   if (snapshot.hasError) {
-                    return Center(child: Text('에러 발생: ${snapshot.error}'));
+                    return PanelMessage(
+                      title: Text('검색 결과를 읽을 수 없습니다.'),
+                      hint: '잠시 후 다시 시도해 주세요.',
+                      error: snapshot.error,
+                    );
                   }
 
                   final words =
                       snapshot.data ?? const <HomeSearchResultDisplayItem>[];
                   if (words.isEmpty) {
-                    return const Center(
+                    return const PanelMessage(
                       key: Key('large-screen-transient-search-result-empty'),
-                      child: Text('검색 결과 없음'),
+                      title: Text('검색 결과 없음'),
+                      hint: '검색어나 승인 상태 필터를 확인해 주세요.',
                     );
                   }
 
@@ -1531,6 +1398,7 @@ class _HomeScreenState extends State<HomeScreen> {
             tooltip: '프로그램 정보',
           ),
           PopupMenuButton<String>(
+            tooltip: '원문 읽기 및 자료 관리',
             enabled:
                 !_isDatabaseMaintenanceInProgress &&
                 !_isLoading &&
@@ -1583,7 +1451,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const PanelMessage(title: Text('자료를 여는 중입니다.'), loading: true)
           : _dbErrorMessage != null
           ? _buildDatabaseErrorView(_dbErrorMessage!)
           : LayoutBuilder(
@@ -1700,21 +1568,27 @@ class _HomeScreenState extends State<HomeScreen> {
                         builder: (context, snapshot) {
                           if (snapshot.connectionState ==
                               ConnectionState.waiting) {
-                            return const Center(
-                              child: CircularProgressIndicator(),
+                            return const PanelMessage(
+                              title: Text('검색 중입니다.'),
+                              loading: true,
                             );
                           }
 
                           if (snapshot.hasError) {
-                            return Center(
-                              child: Text('에러 발생: ${snapshot.error}'),
+                            return PanelMessage(
+                              title: Text('검색 결과를 읽을 수 없습니다.'),
+                              hint: '잠시 후 다시 시도해 주세요.',
+                              error: snapshot.error,
                             );
                           }
 
                           final words = snapshot.data ?? [];
 
                           if (words.isEmpty) {
-                            return const Center(child: Text('검색 결과 없음'));
+                            return const PanelMessage(
+                              title: Text('검색 결과 없음'),
+                              hint: '검색어나 승인 상태 필터를 확인해 주세요.',
+                            );
                           }
 
                           Widget buildWordTile(

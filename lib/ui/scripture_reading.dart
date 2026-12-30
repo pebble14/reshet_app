@@ -130,7 +130,17 @@ class EditionSource extends StatelessWidget {
         SelectableText(credits(book.edition, book.schema)),
         const SizedBox(height: 12),
         Text('원자료', style: heading),
-        SelectableText(book.source),
+        Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surfaceContainerLowest,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: SelectableText(
+            book.source,
+            style: Readability.technical(context),
+          ),
+        ),
         ExpansionTile(
           tilePadding: EdgeInsets.zero,
           title: const Text('기술 정보'),
