@@ -293,9 +293,14 @@ void main() {
         ReaderController(ScriptureRepository(folder), preferences: prefs);
     final a = fresh();
     await a.start();
-    await a.open(1, 'WEB', 'PSA');
+    // 창을 추가하기 전에 동기화를 꺼서 첫 창의 장절을 따라가지 않게 한다.
     await a.toggle();
-    final i = a.state.panes.last.book.find('119', 'd', 22);
+    await a.open(1, 'WEB', 'PSA');
+    final psalms = a.state.panes.last.book;
+    expect(psalms.code, 'PSA');
+    final i = psalms.find('119', 'd', 22);
+    expect(i, greaterThanOrEqualTo(0));
+    expect(psalms.rows[i].occurrence, 22);
     await a.select(1, i, start: 0, end: 1);
     await a.persist();
     a.dispose();

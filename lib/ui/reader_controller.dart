@@ -270,6 +270,15 @@ Future<ReaderPane> syncedPane(
   final book = source.book;
   final edition = old.book.edition;
   final key = readerBookKey(book.code);
+  final ot = book.edition == 'OSHB' || edition == 'OSHB';
+  if (ot) {
+    final sources = repo
+        .books(book.edition)
+        .where((code) => readerBookKey(code) == key);
+    if (sources.length != 1 || sources.single != book.code) {
+      return old.clear('출발 책 미확인 · 위치 유지');
+    }
+  }
   final options = repo
       .books(edition)
       .where((code) => readerBookKey(code) == key)
@@ -287,6 +296,17 @@ Future<ReaderPane> syncedPane(
     final row = uniqueAddress(target, verse);
     if (uniqueAddress(book, verse) != m.row || row == -1) {
       return old.clear('중복 주소 · 위치 유지');
+    }
+    // 구약은 범위 중 하나라도 보류하면 일부 주소로만 이동하지 않는다.
+    if (ot) {
+      if (!allowsOtAddress(book, target, verse)) {
+        return old.clear('구약 장절 대조 필요 · 위치 유지');
+      }
+      if (row == null ||
+          verse.units.isEmpty ||
+          target.rows[row].units.isEmpty) {
+        return old.clear('해당 장절 없음 · 위치 유지');
+      }
     }
     // comparePassage에서 확인·부분 대응·후보가 없더라도 등록 구간
     // 밖의 선택을 같은 절 전체에 대한 안내로 바꾸지 않는다.

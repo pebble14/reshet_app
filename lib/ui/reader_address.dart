@@ -1,5 +1,7 @@
 import '../data/repositories/scripture_repository.dart';
 
+part 'reader_ot_address.dart';
+
 // 판본별 코드를 직접 대응한다. 같은 책이어도 절 대응은 별도로 검증한다.
 const _aliases = {
   'EXOD': 'EXO',
@@ -177,6 +179,7 @@ const webVersion =
     'b9d3c346ca744451a0061599d800125107ac5ffbfda0a45cbb3a068e3c00c003';
 
 bool addressVersionMatches(ReadingBook b) => switch (b.edition) {
+  'OSHB' => _otBooks[b.code]?.version == b.version && b.parsing.isEmpty,
   'RP' => _rpVersions[b.code] == (b.version, b.parsing),
   'SBL' => b.version == sblVersion && b.parsing.isEmpty,
   'WEB' => b.version == webVersion && b.parsing.isEmpty,
@@ -184,6 +187,10 @@ bool addressVersionMatches(ReadingBook b) => switch (b.edition) {
 };
 
 bool supportsAddressSync(String source, String target) {
+  if ((source == 'OSHB' && target == 'WEB') ||
+      (source == 'WEB' && target == 'OSHB')) {
+    return true;
+  }
   const editions = {'SBL', 'RP', 'WEB'};
   return source != target &&
       editions.contains(source) &&

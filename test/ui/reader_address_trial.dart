@@ -197,7 +197,13 @@ void main() {
     expect(c.state.panes.last.addressRows, isEmpty);
     expect(c.state.panes.last.current.ref, '13:14');
     await c.open(0, 'OSHB', 'Gen');
-    expect(c.state.panes.last.current.ref, '13:14');
+    final target = c.state.panes.last;
+    expect(target.book.edition, 'WEB');
+    expect(target.book.code, 'GEN');
+    expect(target.current.ref, '1:1');
+    expect(target.status, addressOnlyStatus);
+    expect(target.addressRows, {0});
+    expect(target.marks, isEmpty);
   });
 
   test('버전 변경과 중복 주소는 자동 이동을 보류한다', () async {
