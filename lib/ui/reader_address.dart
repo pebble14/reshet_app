@@ -171,17 +171,32 @@ const _rpVersions = {
   ),
 };
 
+const sblVersion =
+    '45182a81b099112149b7f8194f2c5ec7bcb1b2fc6990540877ae37fa3f0767c3';
 const webVersion =
     'b9d3c346ca744451a0061599d800125107ac5ffbfda0a45cbb3a068e3c00c003';
 
 bool addressVersionMatches(ReadingBook b) => switch (b.edition) {
   'RP' => _rpVersions[b.code] == (b.version, b.parsing),
+  'SBL' => b.version == sblVersion && b.parsing.isEmpty,
   'WEB' => b.version == webVersion && b.parsing.isEmpty,
   _ => false,
 };
 
-bool supportsAddressSync(String source, String target) =>
-    (source == 'RP' && target == 'WEB') || (source == 'WEB' && target == 'RP');
+bool supportsAddressSync(String source, String target) {
+  const editions = {'SBL', 'RP', 'WEB'};
+  return source != target &&
+      editions.contains(source) &&
+      editions.contains(target);
+}
+
+// TAG_SBL과 WEB의 분절 연결을 SBLGNT에 대신 적용하지 않는다.
+bool hasSplitAddress(ReadingBook book, Passage v, String target) =>
+    ((book.edition == 'SBL' && target == 'WEB') ||
+        (book.edition == 'WEB' && target == 'SBL')) &&
+    readerBookKey(book.code) == '2CO' &&
+    v.chapter == '13' &&
+    (v.verse == '12' || v.verse == '13');
 
 // 같은 주소가 여러 번 있는 판본에서 첫 행을 임의로 고르지 않는다.
 typedef _Address = (String, String);

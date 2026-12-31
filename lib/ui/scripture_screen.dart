@@ -89,7 +89,7 @@ class _ScriptureScreenState extends State<ScriptureScreen> {
             const Padding(
               padding: EdgeInsets.fromLTRB(24, 4, 24, 12),
               child: Text(
-                '기존의 확인된 대응만 사용하고 있습니다. RP 기본판과 WEB 신약은 같은 장절로도 이동할 수 있습니다.',
+                '현재 확인된 대응만 사용합니다. SBLGNT·RP 기본판·WEB 신약은 같은 장절로도 이동할 수 있습니다.',
               ),
             ),
           for (final mode in ReaderSync.values)
@@ -116,7 +116,7 @@ class _ScriptureScreenState extends State<ScriptureScreen> {
                           ReaderSync.off => '판본마다 따로 읽습니다.',
                           ReaderSync.verified => '본문 대응을 확인한 구간으로만 이동합니다.',
                           ReaderSync.address =>
-                            '확인된 대응을 우선합니다. RP 기본판과 WEB 신약은 대응을 모를 때도 같은 장절을 보여 줍니다. 단어는 자동 선택하지 않습니다.',
+                            'SBLGNT·RP 기본판·WEB 신약에서 확인된 대응을 먼저 찾습니다. 같은 장절은 위치만 표시합니다. 절 구분이 달라 이동을 보류할 수 있습니다.',
                         }),
                       ],
                     ),

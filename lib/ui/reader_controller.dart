@@ -21,7 +21,7 @@ const _versions = {
   'TAG_SBL': '524e32375361e6d3fa2f7ef00b87605fdc4317a762f395651a05fdc31ad031b7',
   'LXX': 'a3c01a5facdc49ae7d10663919c3f9207062a0d7b0b77338e80885ba26163576',
   'WEB': webVersion,
-  'SBL': '45182a81b099112149b7f8194f2c5ec7bcb1b2fc6990540877ae37fa3f0767c3',
+  'SBL': sblVersion,
 };
 bool _pinned(ReadingBook b) =>
     b.version == (_versions[b.edition] ?? _versions[b.code]);
@@ -287,6 +287,22 @@ Future<ReaderPane> syncedPane(
     final row = uniqueAddress(target, verse);
     if (uniqueAddress(book, verse) != m.row || row == -1) {
       return old.clear('중복 주소 · 위치 유지');
+    }
+    // comparePassage에서 확인·부분 대응·후보가 없더라도 등록 구간
+    // 밖의 선택을 같은 절 전체에 대한 안내로 바꾸지 않는다.
+    if (hasSplitAddress(book, verse, edition)) {
+      return old.clear('절 구분이 다름 · 위치 유지');
+    }
+    if (book.edition == 'SBL' || edition == 'SBL') {
+      final ref =
+          '${book.edition}.${book.code}.${verse.chapter}.${verse.verse}';
+      if (_links.any(
+        (link) =>
+            (link.a.ref == ref && link.b.ref.startsWith('$edition.')) ||
+            (link.b.ref == ref && link.a.ref.startsWith('$edition.')),
+      )) {
+        return old.clear('확인된 대응 범위 밖 · 위치 유지');
+      }
     }
     if (row == null) {
       missing++;

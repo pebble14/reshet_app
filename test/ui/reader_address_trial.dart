@@ -168,7 +168,13 @@ void main() {
     expect(c.state, before);
     await c.open(2, 'SBL', 'Matt');
     await c.select(0, 7);
+    expect(c.state.panes.last.addressRows, {7});
+    expect(c.state.panes.last.current.ref, '1:8');
+    expect(c.state.panes.last.marks, isEmpty);
+    await c.open(2, 'RP_var', 'MAT');
+    await c.select(0, 7);
     expect(c.state.panes.last.addressRows, isEmpty);
+    expect(c.state.panes.last.current.ref, '1:1');
     await c.open(2, 'WEB');
     expect(c.state.panes.last.current.ref, '1:8');
     expect(c.state.panes.first.marks.single.row, 7);
