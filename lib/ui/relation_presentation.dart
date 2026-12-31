@@ -1,9 +1,17 @@
+import 'strong_number_display.dart';
 import 'package:flutter/material.dart';
 import '../data/repositories/word_repository.dart';
 import '../domain/word/relation_approval.dart';
 
 /// 저장 코드는 비교에만 쓰고, 표시 언어별 명칭은 화면을 열 때 한 번 받는다.
 class RelationPresentation {
+  static String endpoint(RelationApproval state, String id) {
+    final code = id == state.value.a ? state.strongA : state.strongB;
+    return code == null || code.trim().isEmpty
+        ? state.endpoint(id)
+        : displayStrong(code);
+  }
+
   final Map<String, String> categories, types, statuses;
   const RelationPresentation({
     required this.categories,
@@ -39,7 +47,7 @@ class RelationPresentation {
   }
 
   String direction(RelationApproval state, RelationValue v) {
-    final a = state.endpoint(v.a), b = state.endpoint(v.b);
+    final a = endpoint(state, v.a), b = endpoint(state, v.b);
     return switch (v.direction) {
       'w1_to_w2' => '$a → $b',
       'w2_to_w1' => '$b → $a',

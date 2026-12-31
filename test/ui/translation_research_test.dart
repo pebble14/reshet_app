@@ -261,7 +261,7 @@ void main() {
           await tap(t, find.byTooltip(command));
         }
         await until(t, find.text('번역 근거 확인'));
-        expect(find.text('관련 어휘 · G0976'), findsOneWidget);
+        expect(find.text('관련 어휘 · G976'), findsOneWidget);
         await tap(t, find.text('취소'));
       } else {
         expect(find.text('관련 어휘 추가'), findsOneWidget);

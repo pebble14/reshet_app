@@ -158,7 +158,8 @@ void main() {
         final names = await RelationPresentation.korean(words);
         final pair = await live(8);
         expect(pair.strongA, isNull);
-        expect(names.direction(pair, pair.value), 'אַבָּא · 아빠 → G0005');
+        expect(pair.strongB, 'G0005');
+        expect(names.direction(pair, pair.value), 'אַבָּא · 아빠 → G5');
         final both = await live(48);
         expect(both.strongA, isNull);
         expect(both.strongB, isNull);

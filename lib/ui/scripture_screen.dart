@@ -67,7 +67,76 @@ class _ScriptureScreenState extends State<ScriptureScreen> {
     reader = ReaderController(
       widget.repository ?? ScriptureRepository.portable(),
       preferences: widget.repository == null ? ReaderPreferences() : null,
-    )..start();
+    );
+    _start();
+  }
+
+  Future<void> _start() async {
+    await reader.start();
+    if (mounted && reader.offerSyncChoice) {
+      await _chooseSync(upgrade: true);
+    }
+  }
+
+  Future<void> _chooseSync({bool upgrade = false}) async {
+    final result = await showDialog<ReaderSync>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: Text(upgrade ? '동기화 방식 안내' : '동기화 방식'),
+        insetPadding: const EdgeInsets.all(16),
+        children: [
+          if (upgrade)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(24, 4, 24, 12),
+              child: Text(
+                '기존의 확인된 대응만 사용하고 있습니다. RP 기본판과 WEB 신약은 같은 장절로도 이동할 수 있습니다.',
+              ),
+            ),
+          for (final mode in ReaderSync.values)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, mode),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    reader.state.mode == mode
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_off,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          mode.label,
+                          style: Theme.of(ctx).textTheme.titleMedium,
+                        ),
+                        Text(switch (mode) {
+                          ReaderSync.off => '판본마다 따로 읽습니다.',
+                          ReaderSync.verified => '본문 대응을 확인한 구간으로만 이동합니다.',
+                          ReaderSync.address =>
+                            '확인된 대응을 우선합니다. RP 기본판과 WEB 신약은 대응을 모를 때도 같은 장절을 보여 줍니다. 단어는 자동 선택하지 않습니다.',
+                        }),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('닫기'),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (mounted && (upgrade || result != null)) {
+      await reader.setSync(result ?? reader.state.mode);
+    }
   }
 
   @override
@@ -151,7 +220,7 @@ class _ScriptureScreenState extends State<ScriptureScreen> {
                         children: [
                           Text(reader.error!),
                           TextButton(
-                            onPressed: reader.start,
+                            onPressed: _start,
                             child: const Text('다시 읽기'),
                           ),
                         ],
@@ -182,10 +251,20 @@ class _ScriptureScreenState extends State<ScriptureScreen> {
                         scrollDirection: Axis.horizontal,
                         child: Row(
                           children: [
-                            FilterChip(
-                              label: const Text('동기화'),
-                              selected: reader.state.sync,
-                              onSelected: (_) => reader.toggle(),
+                            ActionChip(
+                              tooltip: '동기화 방식 선택',
+                              avatar: Icon(
+                                reader.state.sync
+                                    ? Icons.sync
+                                    : Icons.sync_disabled,
+                                size: 18,
+                              ),
+                              label: Text(
+                                reader.state.sync
+                                    ? '동기화 · ${reader.state.mode.label}'
+                                    : reader.state.mode.label,
+                              ),
+                              onPressed: () => _chooseSync(),
                             ),
                             const SizedBox(width: 12),
                             for (final (i, p) in panes.indexed)
@@ -459,6 +538,16 @@ class _BookPane extends StatelessWidget {
                 child: Column(
                   children: [
                     if (p.status.isNotEmpty) PassageStatus(p.status),
+                    if (p.addressRows.length > 1)
+                      Wrap(
+                        children: [
+                          for (final r in p.addressRows)
+                            TextButton(
+                              onPressed: () => reader.focusAddress(i, r),
+                              child: Text(b.rows[r].ref),
+                            ),
+                        ],
+                      ),
                     if (p.status == '대응 미확인')
                       const Text('확인된 연결이 없어 현재 위치를 유지합니다.'),
                     if (p.status == '부분 대응') const Text('확인된 범위만 강조했습니다.'),
@@ -714,6 +803,16 @@ class _Verse extends StatelessWidget {
                 ? Alignment.centerRight
                 : Alignment.centerLeft,
             child: TextButton(
+              style: p.addressRows.contains(row)
+                  ? TextButton.styleFrom(
+                      side: BorderSide(
+                        color: Theme.of(context).colorScheme.outline,
+                      ),
+                      backgroundColor: Theme.of(
+                        context,
+                      ).colorScheme.surfaceContainerHigh,
+                    )
+                  : null,
               onPressed: () =>
                   reader.select(index, row, append: keyboard.isControlPressed),
               child: Text(

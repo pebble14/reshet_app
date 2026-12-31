@@ -1,3 +1,5 @@
+import 'strong_number_display.dart';
+
 class WordNavigationHistoryTooltipDisplay {
   final String wordId;
   final String representativeSpelling;
@@ -14,7 +16,7 @@ class WordNavigationHistoryTooltipDisplay {
   List<String> get tooltipLines {
     final spelling = representativeSpelling.trim();
     final transliteration = representativeTransliteration.trim();
-    final strongNumber = displayStrongNumber.trim();
+    final strongNumber = displayStrong(displayStrongNumber);
 
     return <String>[
       if (spelling.isNotEmpty) spelling,

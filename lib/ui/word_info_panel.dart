@@ -1,3 +1,4 @@
+import 'strong_number_display.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -9,21 +10,7 @@ import 'occurrence_screen.dart';
 import 'meaning_approval_section.dart';
 import 'relation_approval_section.dart';
 
-String formatWordDisplayStrong(String strong) {
-  final trimmed = strong.trim();
-  final match = RegExp(r'^([A-Za-z])(\d+)$').firstMatch(trimmed);
-  if (match == null) {
-    return trimmed;
-  }
-
-  final prefix = match.group(1)!.toUpperCase();
-  final numericPart = int.tryParse(match.group(2)!);
-  if (numericPart == null) {
-    return trimmed;
-  }
-
-  return '$prefix$numericPart';
-}
+String formatWordDisplayStrong(String strong) => displayStrong(strong);
 
 class WordInfoPanel extends StatelessWidget {
   final String? wordId;
@@ -69,7 +56,7 @@ class WordInfoPanel extends StatelessWidget {
       if (_hasText(displayItem.displayStrongNumber))
         _WordInfoSection(
           label: '스트롱 번호',
-          values: [displayItem.displayStrongNumber!.trim()],
+          values: [displayStrong(displayItem.displayStrongNumber!)],
         ),
       if (_hasText(displayItem.language))
         _WordInfoSection(label: '언어', values: [displayItem.language!.trim()]),

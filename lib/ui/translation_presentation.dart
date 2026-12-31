@@ -1,3 +1,4 @@
+import 'strong_number_display.dart';
 import 'package:flutter/material.dart';
 import '../data/models/translation.dart';
 import 'readability.dart';
@@ -208,7 +209,8 @@ class EvidenceCard extends StatelessWidget {
                     [
                       if (number != null) '근거 $number',
                       kind,
-                      if (e.strong?.trim().isNotEmpty == true) e.strong!,
+                      if (e.strong?.trim().isNotEmpty == true)
+                        displayStrong(e.strong!),
                     ].join(' · '),
                     style: Theme.of(context).textTheme.titleMedium,
                   ),

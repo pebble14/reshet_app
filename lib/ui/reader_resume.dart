@@ -6,6 +6,7 @@ class _Resume {
   static String encode(ReaderController c) => jsonEncode({
     'active': c.state.active,
     'sync': c.state.sync,
+    if (!c.offerSyncChoice) 'syncMode': c.state.mode.name,
     'tab': c.tab,
     'size': c.size,
     'panes': [

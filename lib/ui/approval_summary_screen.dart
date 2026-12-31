@@ -472,7 +472,9 @@ class _ApprovalSummaryScreenState extends State<ApprovalSummaryScreen> {
                       for (final id in [row.value.a, row.value.b])
                         TextButton(
                           onPressed: () => _open(id),
-                          child: Text('${row.endpoint(id)} 상세'),
+                          child: Text(
+                            '${RelationPresentation.endpoint(row, id)} 상세',
+                          ),
                         ),
                     ],
                   ),

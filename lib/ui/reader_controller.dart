@@ -1,3 +1,4 @@
+import 'reader_address.dart';
 import 'dart:convert';
 import '../data/repositories/reader_preferences.dart';
 import 'package:flutter/foundation.dart';
@@ -19,7 +20,7 @@ const _versions = {
   'TAG_Byz': '524e32375361e6d3fa2f7ef00b87605fdc4317a762f395651a05fdc31ad031b7',
   'TAG_SBL': '524e32375361e6d3fa2f7ef00b87605fdc4317a762f395651a05fdc31ad031b7',
   'LXX': 'a3c01a5facdc49ae7d10663919c3f9207062a0d7b0b77338e80885ba26163576',
-  'WEB': 'b9d3c346ca744451a0061599d800125107ac5ffbfda0a45cbb3a068e3c00c003',
+  'WEB': webVersion,
   'SBL': '45182a81b099112149b7f8194f2c5ec7bcb1b2fc6990540877ae37fa3f0767c3',
 };
 bool _pinned(ReadingBook b) =>
@@ -93,6 +94,7 @@ class ReaderPane {
     this.book,
     this.row, {
     this.marks = const [],
+    this.addressRows = const {},
     this.status = '',
     this.candidates = const [],
     this.proof = '',
@@ -102,6 +104,8 @@ class ReaderPane {
   final ReadingBook? candidateBook;
   final int row;
   final List<SpanRange> marks, candidates;
+  // 주소 안내는 단어 선택, 번역 범위와 근거에 포함하지 않는다.
+  final Set<int> addressRows;
   final String status, proof;
   Passage get current => book.rows[row];
   // 현재 장 전체와 다른 장에서 선택한 구간의 앞뒤 문맥을 함께 보여 준다.
@@ -110,11 +114,22 @@ class ReaderPane {
     for (final (j, v) in book.rows.indexed)
       if (v.chapter == current.chapter) j,
   }.toList()..sort());
+  ReaderPane atAddress(int index) {
+    if (!addressRows.contains(index)) throw ArgumentError('자동 이동 범위를 벗어난 주소');
+    return ReaderPane(
+      book,
+      index,
+      addressRows: addressRows,
+      status: status,
+      proof: proof,
+    );
+  }
+
   ReaderPane clear([String status = '']) =>
       ReaderPane(book, row, status: status);
   SpanRange whole(int i) => (row: i, start: 0, end: book.rows[i].units.length);
   List<int> get contextRows {
-    final positions = {row, ...marks.map((e) => e.row)};
+    final positions = {row, ...addressRows, ...marks.map((e) => e.row)};
     return ({
       for (final i in positions)
         for (int j = i - 1; j <= i + 1; j++)
@@ -214,7 +229,88 @@ Future<ReaderPane> comparePassage(
   );
 }
 
-typedef ReaderState = ({List<ReaderPane> panes, int active, bool sync});
+enum ReaderSync {
+  off('동기화 끄기'),
+  verified('확인된 대응만'),
+  address('같은 장절도 이동');
+
+  const ReaderSync(this.label);
+  final String label;
+}
+
+typedef ReaderState = ({List<ReaderPane> panes, int active, ReaderSync mode});
+
+extension ReaderSyncState on ReaderState {
+  bool get sync => mode != ReaderSync.off;
+}
+
+// 확인된 대응과 자동으로 찾아간 주소를 서로 다른 상태로 유지한다.
+Future<ReaderPane> syncedPane(
+  ScriptureRepository repo,
+  ReaderPane from,
+  ReaderPane old,
+  ReaderSync mode,
+) async {
+  if (mode == ReaderSync.off) return old.clear();
+  final allow =
+      mode == ReaderSync.address &&
+      supportsAddressSync(from.book.edition, old.book.edition);
+  final source = from.marks.isEmpty && allow
+      ? ReaderPane(from.book, from.row, marks: [from.whole(from.row)])
+      : from;
+  if (source.marks.isEmpty) return old.clear();
+  final resolved = await comparePassage(repo, source, old);
+  if (!allow ||
+      resolved.status != '대응 미확인' ||
+      resolved.proof.isNotEmpty ||
+      resolved.marks.isNotEmpty ||
+      resolved.candidates.isNotEmpty) {
+    return resolved;
+  }
+  final book = source.book;
+  final edition = old.book.edition;
+  final key = readerBookKey(book.code);
+  final options = repo
+      .books(edition)
+      .where((code) => readerBookKey(code) == key)
+      .toList();
+  if (options.length != 1) return old.clear('대상 책 미확인 · 위치 유지');
+  final target = await repo.load(edition, options.single);
+  if (!addressVersionMatches(book) || !addressVersionMatches(target)) {
+    return old.clear('판본 변경 · 재확인 필요');
+  }
+  final rows = <int>{};
+  int? focus;
+  int missing = 0;
+  for (final m in source.marks) {
+    final verse = book.rows[m.row];
+    final row = uniqueAddress(target, verse);
+    if (uniqueAddress(book, verse) != m.row || row == -1) {
+      return old.clear('중복 주소 · 위치 유지');
+    }
+    if (row == null) {
+      missing++;
+      continue;
+    }
+    rows.add(row);
+    if (m.row == source.row) focus = row;
+  }
+  if (rows.isEmpty) return old.clear('해당 장절 없음 · 위치 유지');
+  final pivot = focus ?? rows.first;
+  final unavailable = rows.where((i) => target.rows[i].units.isEmpty).length;
+  return ReaderPane(
+    target,
+    pivot,
+    addressRows: Set.unmodifiable(rows),
+    status: addressOnlyStatus,
+    proof: [
+      if (rows.length > 1) '같은 장절 ${rows.length}곳',
+      if (missing > 0) '대상에 없는 장절 $missing곳',
+      if (unavailable > 0)
+        rows.length == 1 ? target.rows[pivot].status : '본문 없는 장절 $unavailable곳',
+    ].join(' · '),
+  );
+}
 
 class ReaderController extends ChangeNotifier {
   ReaderController(this.repo, {this.preferences}) : entry = null;
@@ -223,7 +319,7 @@ class ReaderController extends ChangeNotifier {
   ReaderController.fromOccurrence(this.repo, ReaderPane initial)
     : entry = initial,
       preferences = null {
-    state = (panes: [initial], active: 0, sync: true);
+    state = (panes: [initial], active: 0, mode: ReaderSync.address);
   }
   final ReaderPane? entry;
   final ReaderPreferences? preferences;
@@ -231,6 +327,7 @@ class ReaderController extends ChangeNotifier {
   int tab = 0;
   double size = 21;
   bool blocked = false;
+  bool offerSyncChoice = false;
   bool _closed = false;
   String? restoreNotice;
   Future<void> persist() async {
@@ -273,20 +370,35 @@ class ReaderController extends ChangeNotifier {
     }
     if (panes.isEmpty) return null;
     final bool sync = data['sync'];
-    if (sync && failed.isEmpty && panes[active].marks.isNotEmpty) {
+    final String? saved = data['syncMode'];
+    final mode = !sync
+        ? ReaderSync.off
+        : saved == null
+        ? ReaderSync.verified
+        : ReaderSync.values.byName(saved);
+    offerSyncChoice = sync && saved == null && failed.isEmpty;
+    if (mode != ReaderSync.off &&
+        failed.isEmpty &&
+        (panes[active].marks.isNotEmpty || mode == ReaderSync.address)) {
       for (int i = 0; i < panes.length; i++) {
         if (i != active) {
           final old = panes[i];
-          panes[i] = await comparePassage(repo, panes[active], old);
-          offsets[panes[i]] = offsets[old];
+          var next = await syncedPane(repo, panes[active], old, mode);
+          if (old.book == next.book && next.addressRows.contains(old.row)) {
+            next = next.atAddress(old.row);
+          }
+          panes[i] = next;
+          if (old.book == next.book && old.row == next.row) {
+            offsets[next] = offsets[old];
+          }
         }
       }
     }
-    return (panes: panes, active: active, sync: sync);
+    return (panes: panes, active: active, mode: mode);
   }
 
   final ScriptureRepository repo;
-  ReaderState state = (panes: [], active: 0, sync: true);
+  ReaderState state = (panes: [], active: 0, mode: ReaderSync.address);
   final _history = <ReaderState>[];
   int _generation = 0;
   String? error;
@@ -327,7 +439,11 @@ class ReaderController extends ChangeNotifier {
       }
       if (first == null) throw const ReaderError('읽을 수 있는 원문이 없습니다.');
       if (request != _generation) return;
-      state = (panes: [ReaderPane(first, 0)], active: 0, sync: true);
+      state = (
+        panes: [ReaderPane(first, 0)],
+        active: 0,
+        mode: ReaderSync.address,
+      );
       error = null;
     } on ReaderError catch (e) {
       if (request != _generation) return;
@@ -368,7 +484,7 @@ class ReaderController extends ChangeNotifier {
     _save((
       panes: panes.map((p) => p.clear()).toList(),
       active: 0,
-      sync: state.sync,
+      mode: state.mode,
     ));
   }
 
@@ -381,9 +497,10 @@ class ReaderController extends ChangeNotifier {
         final panes = [...state.panes];
         final from = panes[state.active];
         var added = ReaderPane(book, 0);
-        if (state.sync && from.marks.isNotEmpty) {
+        if (state.sync &&
+            (from.marks.isNotEmpty || state.mode == ReaderSync.address)) {
           try {
-            added = await comparePassage(repo, from, added);
+            added = await syncedPane(repo, from, added, state.mode);
           } on ReaderError catch (e) {
             added = added.clear(e.message);
           }
@@ -392,8 +509,26 @@ class ReaderController extends ChangeNotifier {
           _save((
             panes: [...panes, added],
             active: state.active,
-            sync: state.sync,
+            mode: state.mode,
           ));
+        }
+      } else if (code == null &&
+          i != state.active &&
+          state.mode == ReaderSync.address &&
+          supportsAddressSync(
+            state.panes[state.active].book.edition,
+            edition,
+          )) {
+        // 비교 판본만 바꿀 때 출발 창의 선택과 활성 판본을 보존한다.
+        final panes = [...state.panes];
+        panes[i] = await syncedPane(
+          repo,
+          panes[state.active],
+          ReaderPane(book, 0),
+          state.mode,
+        );
+        if (request == _generation) {
+          _save((panes: panes, active: state.active, mode: state.mode));
         }
       } else {
         await select(i, row, book: book);
@@ -406,6 +541,15 @@ class ReaderController extends ChangeNotifier {
     }
   }
 
+  void focusAddress(int i, int row) {
+    final panes = [...state.panes];
+    final p = panes[i];
+    if (!p.addressRows.contains(row)) return;
+    _generation++;
+    panes[i] = p.atAddress(row);
+    _save((panes: panes, active: state.active, mode: state.mode), focus: i);
+  }
+
   Future<void> step(int i, int delta) async {
     final p = state.panes[i], next = p.row + delta;
     if (next >= 0 && next < p.book.rows.length) return select(i, next);
@@ -416,19 +560,27 @@ class ReaderController extends ChangeNotifier {
     }
   }
 
-  Future<void> toggle() async {
+  Future<void> toggle() =>
+      setSync(state.sync ? ReaderSync.off : ReaderSync.verified);
+
+  Future<void> setSync(ReaderSync mode) async {
+    offerSyncChoice = false;
+    if (mode == state.mode) {
+      await persist();
+      return;
+    }
     final i = state.active;
-    if (state.sync) {
+    if (mode == ReaderSync.off) {
       _generation++;
       _save((
         panes: [
           for (final (j, p) in state.panes.indexed) j == i ? p : p.clear(),
         ],
         active: i,
-        sync: false,
+        mode: mode,
       ));
     } else {
-      await select(i, state.panes[i].row, sync: true, keep: true);
+      await select(i, state.panes[i].row, mode: mode, keep: true);
     }
   }
 
@@ -465,7 +617,7 @@ class ReaderController extends ChangeNotifier {
     int? start,
     int? end,
     bool append = false,
-    bool? sync,
+    ReaderSync? mode,
     bool keep = false,
     bool focus = false,
     List<SpanRange>? selection,
@@ -486,14 +638,14 @@ class ReaderController extends ChangeNotifier {
       marks: selection ?? (keep && old.marks.isNotEmpty ? old.marks : marks),
     );
     panes[i] = from;
-    final linked = sync ?? state.sync;
-    if (linked) {
+    final linked = mode ?? state.mode;
+    if (linked != ReaderSync.off) {
       for (int j = 0; j < panes.length; j++) {
         if (j == i) continue;
         try {
           panes[j] = from.marks.isEmpty
               ? panes[j].clear()
-              : await comparePassage(repo, from, panes[j]);
+              : await syncedPane(repo, from, panes[j], linked);
         } on ReaderError catch (e) {
           panes[j] = panes[j].clear(e.message);
         }
@@ -503,7 +655,7 @@ class ReaderController extends ChangeNotifier {
     _save((
       panes: panes,
       active: i,
-      sync: linked,
+      mode: linked,
     ), focus: focus || selection != null ? i : null);
   }
 }

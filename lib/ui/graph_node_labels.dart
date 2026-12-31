@@ -1,3 +1,4 @@
+import 'strong_number_display.dart';
 import 'package:flutter/material.dart';
 import '../domain/graph/graph_center_word_display_item.dart';
 import '../domain/graph/graph_word_label_display_item.dart';
@@ -50,7 +51,7 @@ Widget graphCenterLabels(
   Color graphForeground,
 ) {
   final language = displayItem.language.trim();
-  final strongNumber = displayItem.displayStrongNumber.trim();
+  final strongNumber = displayStrong(displayItem.displayStrongNumber);
   final representativeSpelling = displayItem.representativeSpelling.trim();
   final spelling = representativeSpelling.isNotEmpty
       ? representativeSpelling
@@ -179,7 +180,7 @@ Widget graphPeripheralLabels(
   final isLod3 = level == PeripheralNodeLodLevel.lod3;
   final prefix = 'graph-peripheral-node-lod-line:${labelDisplay.wordId}';
   final spellingLabel = labelDisplay.peripheralTitleLabel;
-  final strongIdentityLabel = labelDisplay.displayStrongNumber.trim();
+  final strongIdentityLabel = displayStrong(labelDisplay.displayStrongNumber);
   final languageLabel = labelDisplay.language.trim();
   final transliterationLabel = labelDisplay.representativeTransliteration
       .trim();

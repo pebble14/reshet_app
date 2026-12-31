@@ -1,3 +1,4 @@
+import 'strong_number_display.dart';
 /*
   home_screen.dart
 
@@ -117,20 +118,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  String _formatDisplayStrong(String strong) {
-    final trimmed = strong.trim();
-    final match = RegExp(r'^([A-Za-z])(\d+)$').firstMatch(trimmed);
-    if (match == null) {
-      return trimmed;
-    }
-
-    final prefix = match.group(1)!.toUpperCase();
-    final numericPart = int.tryParse(match.group(2)!);
-    if (numericPart == null) {
-      return trimmed;
-    }
-    return '$prefix$numericPart';
-  }
+  String _formatDisplayStrong(String strong) => displayStrong(strong);
 
   String _normalizeStrongInput(String input) {
     final trimmed = input.trim();
@@ -417,7 +405,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   String _buildDefaultStrongListTitle(HomeDefaultStrongListItem item) {
     return buildStrongListTitle(
-      strong: item.displayStrongNumber,
+      strong: displayStrong(item.displayStrongNumber),
       summary: HomeWordDisplaySummary(
         representativeSpelling: item.representativeSpelling,
       ),

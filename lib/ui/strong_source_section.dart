@@ -1,3 +1,4 @@
+import 'strong_number_display.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
@@ -40,7 +41,7 @@ class _StrongSourceSectionState extends State<StrongSourceSection> {
   ) => showDialog<String>(
     context: context,
     builder: (context) => SimpleDialog(
-      title: Text('$target · 단어 선택'),
+      title: Text('${displayStrong(target)} · 단어 선택'),
       children: [
         for (final item in matches)
           SimpleDialogOption(
@@ -69,7 +70,7 @@ class _StrongSourceSectionState extends State<StrongSourceSection> {
       );
       if (!mounted) return;
       if (matches.isEmpty) {
-        _notice('$target · 등록된 단어가 없습니다.');
+        _notice('${displayStrong(target)} · 등록된 단어가 없습니다.');
         return;
       }
       final id = matches.length == 1
@@ -77,7 +78,7 @@ class _StrongSourceSectionState extends State<StrongSourceSection> {
           : await _choose(target, matches);
       if (!mounted || id == null) return;
       if (id == widget.wordId) {
-        _notice('$target · 현재 단어입니다.');
+        _notice('${displayStrong(target)} · 현재 단어입니다.');
         return;
       }
       final item = await repository
@@ -86,20 +87,20 @@ class _StrongSourceSectionState extends State<StrongSourceSection> {
       if (item == null ||
           StrongSourceRepository.normalize(item.displayStrongNumber ?? '') !=
               target) {
-        _notice('$target · 연결된 단어를 확인할 수 없습니다.');
+        _notice('${displayStrong(target)} · 연결된 단어를 확인할 수 없습니다.');
         return;
       }
       final panel = widget.detailBuilder(id, item);
       await Navigator.of(context).push<void>(
         MaterialPageRoute(
           builder: (_) => Scaffold(
-            appBar: AppBar(title: Text('$target · 단어 상세')),
+            appBar: AppBar(title: Text('${displayStrong(target)} · 단어 상세')),
             body: SafeArea(child: panel),
           ),
         ),
       );
     } catch (_) {
-      if (mounted) _notice('$target · 단어 조회에 실패했습니다.');
+      if (mounted) _notice('${displayStrong(target)} · 단어 조회에 실패했습니다.');
     } finally {
       _opening = false;
     }
@@ -132,7 +133,9 @@ class _StrongSourceSectionState extends State<StrongSourceSection> {
                 return const LinearProgressIndicator();
               }
               final pieces = snapshot.data;
-              if (pieces == null) return Text('$key · 해당 판본에 항목이 없습니다.');
+              if (pieces == null) {
+                return Text('${displayStrong(key)} · 해당 판본에 항목이 없습니다.');
+              }
               return _SourceText(
                 pieces: pieces,
                 onOpen: widget.onReference ?? _open,

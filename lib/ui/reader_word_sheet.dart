@@ -1,3 +1,4 @@
+import 'strong_number_display.dart';
 import 'package:flutter/material.dart';
 import 'scripture_reading.dart';
 import 'readability.dart';
@@ -109,7 +110,10 @@ class _ReaderWordSheetState extends State<ReaderWordSheet> {
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(number, style: Theme.of(context).textTheme.titleMedium),
+              Text(
+                displayStrong(number),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
               OccurrenceButton(
                 number,
                 edition: widget.link == null ? widget.book.edition : null,
@@ -207,7 +211,7 @@ class _ReaderWordSheetState extends State<ReaderWordSheet> {
             key: ValueKey(number),
             onReference: (key) => _push(
               Scaffold(
-                appBar: AppBar(title: Text('$key · 원자료 연결')),
+                appBar: AppBar(title: Text('${displayStrong(key)} · 원자료 연결')),
                 body: ReaderWordSheet(
                   book: widget.book,
                   row: widget.row,

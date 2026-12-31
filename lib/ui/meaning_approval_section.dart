@@ -1,3 +1,4 @@
+import 'strong_number_display.dart';
 import '../domain/word/word_detail_like_display_item.dart';
 import 'package:flutter/material.dart';
 import '../data/repositories/research_approval_repository.dart';
@@ -211,7 +212,7 @@ class _MeaningApprovalSectionState extends State<MeaningApprovalSection> {
 
   String _title(MeaningApproval state) {
     final strong = state.strong?.trim();
-    if (strong != null && strong.isNotEmpty) return strong;
+    if (strong != null && strong.isNotEmpty) return displayStrong(strong);
     final spelling = widget.display.representativeSpelling?.trim();
     return spelling == null || spelling.isEmpty ? '표기 없음' : spelling;
   }

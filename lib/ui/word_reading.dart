@@ -1,3 +1,4 @@
+import 'strong_number_display.dart';
 import 'package:flutter/material.dart';
 import '../domain/home/home_search_result_display_item.dart';
 import '../domain/word/approval_summary.dart';
@@ -38,7 +39,7 @@ class WordResultSummary extends StatefulWidget {
     final caption = row.caption;
     return WordResultSummary._(
       caption == null
-          ? row.title
+          ? (row.strong == null ? row.title : displayStrong(row.title))
           : (caption.spelling?.trim().isNotEmpty == true
                 ? caption.spelling!
                 : '표기 없음'),
@@ -106,7 +107,10 @@ class _WordResultSummaryState extends State<WordResultSummary> {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               if (widget.strong?.trim().isNotEmpty == true)
-                Text(widget.strong!, style: Readability.status(context)),
+                Text(
+                  displayStrong(widget.strong!),
+                  style: Readability.status(context),
+                ),
               if (widget.candidate != null)
                 Text(
                   '후보 ${widget.candidate}',
@@ -234,7 +238,7 @@ class DuplicateWordDialog extends StatelessWidget {
                         Text(
                           c.strongNumber.trim().isEmpty
                               ? 'Strong 번호 없음'
-                              : c.strongNumber,
+                              : displayStrong(c.strongNumber),
                         ),
                       ],
                     ),

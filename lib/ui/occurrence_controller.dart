@@ -1,65 +1,11 @@
+import 'reader_address.dart';
+import 'strong_number_display.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../data/repositories/occurrence_repository.dart';
 import '../data/repositories/scripture_repository.dart';
 import 'reader_controller.dart';
 import 'reader_book_names.dart';
-
-// 판본별 코드를 직접 대응한다. 같은 책이어도 절 대응은 별도로 검증한다.
-const _aliases = {
-  'EXOD': 'EXO',
-  'DEUT': 'DEU',
-  'JOSH': 'JOS',
-  'JUDG': 'JDG',
-  'RUTH': 'RUT',
-  '1SAM': '1SA',
-  '2SAM': '2SA',
-  '1KGS': '1KI',
-  '2KGS': '2KI',
-  '1CHR': '1CH',
-  '2CHR': '2CH',
-  'EZRA': 'EZR',
-  'ESTH': 'EST',
-  'PS': 'PSA',
-  'PROV': 'PRO',
-  'ECCL': 'ECC',
-  'SONG': 'SNG',
-  'EZEK': 'EZK',
-  'JOEL': 'JOL',
-  'AMOS': 'AMO',
-  'OBAD': 'OBA',
-  'JONAH': 'JON',
-  'NAH': 'NAM',
-  'ZEPH': 'ZEP',
-  'ZECH': 'ZEC',
-  'MATT': 'MAT',
-  'MAR': 'MRK',
-  'MARK': 'MRK',
-  'LUKE': 'LUK',
-  'JOHN': 'JHN',
-  'JOH': 'JHN',
-  'ACTS': 'ACT',
-  '1COR': '1CO',
-  '2COR': '2CO',
-  'PHIL': 'PHP',
-  '1THESS': '1TH',
-  '2THESS': '2TH',
-  '1TIM': '1TI',
-  '2TIM': '2TI',
-  'TITUS': 'TIT',
-  'PHLM': 'PHM',
-  'JAM': 'JAS',
-  '1PET': '1PE',
-  '2PET': '2PE',
-  '1JO': '1JN',
-  '2JO': '2JN',
-  '3JO': '3JN',
-  '1JOHN': '1JN',
-  '2JOHN': '2JN',
-  '3JOHN': '3JN',
-  'JUDE': 'JUD',
-};
-String _bookKey(String key) => _aliases[key.toUpperCase()] ?? key.toUpperCase();
 
 String occurrenceFailure(Object error) => switch (error) {
   OccurrenceError e => e.message,
@@ -94,8 +40,8 @@ class OccurrenceController extends ChangeNotifier {
       src.row,
       marks: [if (token != null) (row: src.row, start: token, end: token + 1)],
       status: token == null
-          ? '$code · 절 단위 낭독형 · 단어 위치 미확인'
-          : '$code · ${hit.reading} · ${token + 1}번째',
+          ? '${displayStrong(code)} · 절 단위 낭독형 · 단어 위치 미확인'
+          : '${displayStrong(code)} · ${hit.reading} · ${token + 1}번째',
     );
   }
 
@@ -200,7 +146,7 @@ class OccurrenceController extends ChangeNotifier {
     final v = b.rows[source.row];
     final keys = repo.scripture.books(target);
     final candidates = keys
-        .where((k) => _bookKey(k) == _bookKey(b.code))
+        .where((k) => readerBookKey(k) == readerBookKey(b.code))
         .toList();
     if (candidates.length != 1) {
       throw const OccurrenceError('대조할 책을 확인할 수 없습니다.');
@@ -237,7 +183,7 @@ class OccurrenceController extends ChangeNotifier {
     return ReaderPane(
       other,
       row,
-      status: '같은 주소 · 대응 미확인',
+      status: addressOnlyStatus,
       proof: '장절 표기만 같습니다. 본문 일치는 확인되지 않았습니다.',
     );
   }

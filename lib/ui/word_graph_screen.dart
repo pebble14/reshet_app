@@ -1,3 +1,4 @@
+import 'strong_number_display.dart';
 import 'word_reading.dart';
 import 'graph_node_labels.dart';
 export 'graph_node_labels.dart' show PeripheralNodeLodLevel;
@@ -2771,7 +2772,10 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (strong != null)
-                  Text(strong, style: Theme.of(context).textTheme.labelMedium),
+                  Text(
+                    displayStrong(strong),
+                    style: Theme.of(context).textTheme.labelMedium,
+                  ),
                 Text(
                   spelling,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -5648,11 +5652,12 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
     final wordId = entry.otherWordId.trim();
     final label = _graphWordLabelsById[wordId];
     final displayName = _wordDisplayName(wordId);
-    final strongNumber =
-        (label?.displayStrongNumber ??
-                _graphWordsById[wordId]?.fallbackStrongNumber ??
-                '')
-            .trim();
+    final strongNumber = displayStrong(
+      (label?.displayStrongNumber ??
+              _graphWordsById[wordId]?.fallbackStrongNumber ??
+              '')
+          .trim(),
+    );
     final title = strongNumber.isEmpty || displayName == strongNumber
         ? displayName
         : '$displayName · $strongNumber';
@@ -6266,7 +6271,10 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
 
         String endpointLabel(String id, String fallback) {
           final name = _wordDisplayName(id);
-          final caption = approval?.endpoint(id);
+          final current = approval;
+          final caption = current == null
+              ? null
+              : RelationPresentation.endpoint(current, id);
           if (name == id) return caption ?? fallback;
           if (caption == null || caption == name || name.contains(caption)) {
             return name;
@@ -7748,7 +7756,7 @@ class _WordGraphScreenState extends State<WordGraphScreen> {
                                   if (item.primaryMeaning.isNotEmpty)
                                     item.primaryMeaning,
                                   if (item.displayStrongNumber.isNotEmpty)
-                                    '스트롱 번호: ${item.displayStrongNumber}',
+                                    '스트롱 번호: ${displayStrong(item.displayStrongNumber)}',
                                 ];
                                 return ListTile(
                                   title: Text(

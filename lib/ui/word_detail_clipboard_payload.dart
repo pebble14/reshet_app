@@ -1,10 +1,15 @@
+import 'strong_number_display.dart';
 import '../domain/word/word_detail_like_display_item.dart';
 
 String buildWordDetailClipboardText(WordDetailLikeDisplayItem displayItem) {
   final lines = <String>[];
 
   _addScalarLine(lines, '대표 표기', displayItem.representativeSpelling);
-  _addScalarLine(lines, '스트롱 번호', displayItem.displayStrongNumber);
+  _addScalarLine(
+    lines,
+    '스트롱 번호',
+    displayStrong(displayItem.displayStrongNumber ?? ''),
+  );
   _addScalarLine(lines, '언어', displayItem.language);
   _addListSection(lines, '표기', displayItem.spellings);
   _addListSection(lines, '음역', displayItem.transliterations);

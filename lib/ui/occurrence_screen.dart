@@ -1,3 +1,4 @@
+import 'strong_number_display.dart';
 import 'package:flutter/material.dart';
 import 'scripture_reading.dart';
 import 'readability.dart';
@@ -94,7 +95,7 @@ class _OccurrenceScreenState extends State<OccurrenceScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Text('전체 용례 · ${widget.code}'),
+      title: Text('전체 용례 · ${displayStrong(widget.code)}'),
       actions: [
         IconButton(
           tooltip: '집계 기준',
@@ -454,7 +455,7 @@ class _ContextDialogState extends State<_ContextDialog> {
   @override
   Widget build(BuildContext context) => AlertDialog(
     insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 20),
-    title: Text('문맥과 대조 · ${widget.controller.code}'),
+    title: Text('문맥과 대조 · ${displayStrong(widget.controller.code)}'),
     content: SizedBox(
       width: 940,
       child: SingleChildScrollView(

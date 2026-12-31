@@ -1,3 +1,4 @@
+import 'strong_number_display.dart';
 import 'package:flutter/material.dart';
 import '../domain/word/word_detail_like_display_item.dart';
 import 'readability.dart';
@@ -178,7 +179,7 @@ class WordDeletion extends StatelessWidget {
         .firstOrNull;
     final identity = [
       spelling ?? '표기 없음',
-      word.displayStrongNumber,
+      if (word.displayStrongNumber case final String code) displayStrong(code),
       word.language,
     ].whereType<String>().where((s) => s.trim().isNotEmpty).join(' · ');
     final meanings = word.meanings
