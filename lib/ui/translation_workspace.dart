@@ -73,6 +73,7 @@ class TranslationWorkspace extends StatefulWidget {
     super.key,
     required this.reader,
     required this.appBar,
+    required this.translationPane,
     required this.body,
     this.repository = const TranslationRepository(),
   });
@@ -80,6 +81,7 @@ class TranslationWorkspace extends StatefulWidget {
   final PreferredSizeWidget Function(VoidCallback? start, VoidCallback? browse)
   appBar;
   final Widget body;
+  final int? Function() translationPane;
   final TranslationRepository repository;
   @override
   State<TranslationWorkspace> createState() => _WorkspaceState();
@@ -233,12 +235,9 @@ class _WorkspaceState extends State<TranslationWorkspace> {
   Future<void> start() async {
     final panes = reader.state.panes;
     if (panes.isEmpty || editor != null) return;
-    final narrow = MediaQuery.sizeOf(context).width < 880;
-    final selected = reader.tab.clamp(0, panes.length - 1);
-    final active = reader.state.active;
-    final i = narrow || active != 0 && active != (selected == 0 ? 1 : selected)
-        ? selected
-        : active;
+    // 실제 렌더링된 배치가 가리키는 창만 번역 원전으로 사용한다.
+    final i = widget.translationPane();
+    if (i == null || i < 0 || i >= panes.length) return;
     final pane = panes[i];
     try {
       final next = translationSelection(pane);
