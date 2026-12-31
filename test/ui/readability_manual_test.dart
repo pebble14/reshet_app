@@ -100,7 +100,7 @@ void main() {
         if (b.kind == ManualKind.heading) headings++;
       }
     }
-    expect(headings, 27);
+    expect(headings, 28);
     expect(kinds, containsAll(ManualKind.values));
   });
   test('단독 소제목과 알 수 없는 서식은 사라지지 않는다', () {
@@ -157,6 +157,37 @@ void main() {
     await t.pump();
     expect(clipboard, path);
   });
+  for (final narrow in [false, true]) {
+    testWidgets('검색과 관계 안내를 2장에서 3장으로 찾아간다 · 좁은 창 $narrow', (t) async {
+      await showManual(
+        t,
+        size: narrow ? const Size(390, 740) : const Size(1200, 800),
+        general: narrow ? 150 : 100,
+        dark: narrow,
+      );
+      Future<void> open(String query, String chapter) async {
+        await t.enterText(find.byType(TextField), query);
+        await t.pumpAndSettle();
+        await press(t, find.text(chapter));
+        final hit = find.byKey(const ValueKey('manual-hit'));
+        expect(
+          find.descendant(of: hit, matching: find.text(query)),
+          findsOneWidget,
+        );
+        expect(hit.hitTestable(), findsOneWidget);
+      }
+
+      await open('원하는 항목 열기', '2. 화면과 검색');
+      expect(blockWith('넓은 창에서는 검색 결과 행'), findsOneWidget);
+      expect(blockWith('‘상세’로 단어 정보를, ‘그래프’로'), findsOneWidget);
+      await press(t, find.byTooltip('목차로 돌아가기'));
+      await open('관계 정보 열기', '3. 단어 상세와 관계 그래프');
+      expect(blockWith('‘관계 보기’를 누르세요'), findsOneWidget);
+      expect(blockWith('관계 이름'), findsOneWidget);
+      expect(blockWith('선을 선택하면'), findsNothing);
+      expect(t.takeException(), isNull);
+    });
+  }
   testWidgets('검색 결과 문단으로 이동하고 확대와 2단·1단 전환 후 위치를 지킨다', (t) async {
     final c = await showManual(t, size: const Size(1000, 600));
     await t.enterText(find.byType(TextField), '월요일과 수요일');
