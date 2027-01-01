@@ -8,6 +8,7 @@ import 'approved_content_sha256.dart';
 import 'database_service.dart';
 import 'database_snapshot_service.dart';
 import 'seed_rmac_policy.dart';
+import 'alignment_schema.dart';
 import 'translation_schema.dart';
 
 typedef SeedRename = Future<void> Function(String from, String to);
@@ -151,6 +152,7 @@ final class SeedReleaseService {
     final db = await _open(file);
     try {
       await TranslationSchema.rejectPrivate(db);
+      await AlignmentSchema.rejectPrivate(db);
       await _hasStrongReference(db);
       await _validator.validateRuntimeConnection(db);
       if ((await db.rawQuery('PRAGMA foreign_key_check')).isNotEmpty) {

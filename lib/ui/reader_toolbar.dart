@@ -28,6 +28,10 @@ class _ReaderToolbar extends StatelessWidget {
         insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         title: Text('열린 판본 ${state.panes.length}'),
         children: [
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(ctx, -1),
+            child: const Text('장절 대응 관리'),
+          ),
           for (final i in Iterable.generate(state.panes.length))
             SimpleDialogOption(
               key: ValueKey('reader-option-$i'),
@@ -63,6 +67,10 @@ class _ReaderToolbar extends StatelessWidget {
     if (context.mounted &&
         selected != null &&
         reader.state.panes.length == state.panes.length) {
+      if (selected == -1) {
+        await showAlignment(context, reader);
+        return;
+      }
       onTab(selected);
     }
   }
@@ -213,6 +221,13 @@ class _ReaderToolbar extends StatelessWidget {
                   ),
                 ),
             add,
+            if (box.maxWidth >= 260)
+              control(
+                '장절 대응',
+                '장절 대응',
+                Icons.add_link,
+                () => showAlignment(context, reader),
+              ),
           ],
         );
       },

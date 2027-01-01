@@ -1,13 +1,15 @@
+import '../data/models/default_alignments.dart';
+import '../data/models/alignment.dart';
+import '../data/repositories/alignment_repository.dart';
 import 'reader_address.dart';
 import 'dart:convert';
 import '../data/repositories/reader_preferences.dart';
 import 'package:flutter/foundation.dart';
 import '../data/repositories/scripture_repository.dart';
 part 'reader_resume.dart';
+part 'alignment_navigation.dart';
 
 typedef SpanRange = ({int row, int start, int end});
-typedef Anchor = ({String ref, int start, int? end});
-typedef MatchPair = ({Anchor a, Anchor b, String proof});
 
 // 4단계에서 직접 대조한 입력에만 적용한다. 버전이 바뀌면 이동을 보류한다.
 const _versions = {
@@ -26,69 +28,6 @@ const _versions = {
 bool _pinned(ReadingBook b) =>
     b.version == (_versions[b.edition] ?? _versions[b.code]);
 
-final _links = () {
-  final links = <MatchPair>[];
-  void pair(
-    String a,
-    String b,
-    String proof, {
-    int start = 0,
-    int? end,
-    int target = 0,
-    int? stop,
-  }) {
-    links.add((
-      a: (ref: a, start: start, end: end),
-      b: (ref: b, start: target, end: stop),
-      proof: proof,
-    ));
-  }
-
-  for (final n in [29, 30]) {
-    pair('OSHB.Ps.104.$n', 'LXX.PSA.103.$n', '시편 장 번호 대조');
-  }
-  for (final n in [1, 2]) {
-    final why = n == 1 ? '표제' : '본문 시작';
-    pair('OSHB.Ps.42.$n', 'LXX.PSA.41.$n', why);
-    pair('OSHB.Ps.42.$n', 'WEB.PSA.42.${n == 1 ? "d" : "1"}', why);
-    pair('OSHB.Joel.3.$n', 'WEB.JOL.2.${27 + n}', 'OSHB 대체 주소 및 WEB 본문');
-    pair(
-      'OSHB.Deut.23.${24 + n}',
-      'WEB.DEU.23.${23 + n}',
-      'OSHB 대체 주소 및 WEB 본문',
-    );
-  }
-  for (final (a, b) in [
-    ('45.1', '51.31'),
-    ('46.2', '26.2'),
-    ('49.35', '25.15'),
-    ('46.25', '26.25'),
-    ('46.27', '26.27'),
-  ]) {
-    pair('OSHB.Jer.$a', 'LXX.JER.$b', '예레미야 단락 경계 대조');
-  }
-  for (final (i, n) in [(0, 12), (5, 13)]) {
-    pair('SBL.2Cor.13.12', 'RP.2CO.13.$n', '인사말 분절', start: i, end: i + 5);
-    pair('TAG_SBL.2Co.13.12', 'WEB.2CO.13.$n', '인사말 분절', start: i, end: i + 5);
-  }
-  pair('SBL.2Cor.13.13', 'RP.2CO.13.14', '축도 공통 20개', stop: 20);
-  pair('RP.2CO.13.14', 'WEB.2CO.13.14', '축도와 아멘');
-  pair('SBL.1Pet.1.22', 'TAG_SBL.1Pe.1.22', '해당 절의 SBL 표지와 본문 대조');
-  pair('RP.1PE.1.22', 'TAG_Byz.1Pe.1.22', '해당 절의 Byz 표지와 본문 대조');
-  for (final (a, b, c) in [(0, 9, 0), (11, 15, 9), (16, 20, 13)]) {
-    pair(
-      'RP.1PE.1.22',
-      'SBL.1Pet.1.22',
-      'TAGNT 출현 번호 대조',
-      start: a,
-      end: b,
-      target: c,
-      stop: c + b - a,
-    );
-  }
-  return links;
-}();
-
 class ReaderPane {
   const ReaderPane(
     this.book,
@@ -99,9 +38,13 @@ class ReaderPane {
     this.candidates = const [],
     this.proof = '',
     this.candidateBook,
+    this.groups = const [],
+    this.manualOnly = false,
   });
   final ReadingBook book;
   final ReadingBook? candidateBook;
+  final List<ComparisonGroup> groups;
+  final bool manualOnly;
   final int row;
   final List<SpanRange> marks, candidates;
   // 주소 안내는 단어 선택, 번역 범위와 근거에 포함하지 않는다.
@@ -126,10 +69,15 @@ class ReaderPane {
   }
 
   ReaderPane clear([String status = '']) =>
-      ReaderPane(book, row, status: status);
+      ReaderPane(book, row, status: status, manualOnly: manualOnly);
   SpanRange whole(int i) => (row: i, start: 0, end: book.rows[i].units.length);
   List<int> get contextRows {
-    final positions = {row, ...addressRows, ...marks.map((e) => e.row)};
+    final positions = {
+      row,
+      ...addressRows,
+      ...marks.map((e) => e.row),
+      ...highlights.map((e) => e.row),
+    };
     return ({
       for (final i in positions)
         for (int j = i - 1; j <= i + 1; j++)
@@ -159,14 +107,14 @@ Future<ReaderPane> comparePassage(
       if (!_pinned(jer)) return old.clear('판본 변경 · 재확인 필요');
       proofs.add('Brenton 26:1 주소는 판본상 부재 · 본문 대응은 미확인');
     }
-    if (key == 'OSHB.Jer.46.26' && edition == 'LXX' && _pinned(book)) {
+    if (key == absentSource && edition == absentTarget && _pinned(book)) {
       final jer = await repo.load('LXX', 'JER');
       if (!_pinned(jer)) return old.clear('판본 변경 · 재확인 필요');
       absent = true;
-      proofs.add('Brenton 26:25 끝과 27 시작 사이에 독립 구간 없음');
+      proofs.add(absentProof);
     }
     var covered = 0;
-    for (final link in _links) {
+    for (final link in defaultPairs) {
       final (src, dst) = link.a.ref == key
           ? (link.a, link.b)
           : (link.b, link.a);
@@ -249,9 +197,14 @@ Future<ReaderPane> syncedPane(
   ScriptureRepository repo,
   ReaderPane from,
   ReaderPane old,
-  ReaderSync mode,
-) async {
-  if (mode == ReaderSync.off) return old.clear();
+  ReaderSync mode, {
+  AlignmentNavigation? user,
+}) async {
+  if (mode == ReaderSync.off || from.manualOnly) return old.clear();
+  if (user != null && (from.marks.isNotEmpty || mode == ReaderSync.address)) {
+    final personal = await user.compare(from, old, old.book.edition);
+    if (personal != null) return personal;
+  }
   final allow =
       mode == ReaderSync.address &&
       supportsAddressSync(from.book.edition, old.book.edition);
@@ -316,7 +269,7 @@ Future<ReaderPane> syncedPane(
     if (book.edition == 'SBL' || edition == 'SBL') {
       final ref =
           '${book.edition}.${book.code}.${verse.chapter}.${verse.verse}';
-      if (_links.any(
+      if (defaultPairs.any(
         (link) =>
             (link.a.ref == ref && link.b.ref.startsWith('$edition.')) ||
             (link.b.ref == ref && link.a.ref.startsWith('$edition.')),
@@ -419,7 +372,13 @@ class ReaderController extends ChangeNotifier {
       for (int i = 0; i < panes.length; i++) {
         if (i != active) {
           final old = panes[i];
-          var next = await syncedPane(repo, panes[active], old, mode);
+          var next = await syncedPane(
+            repo,
+            panes[active],
+            old,
+            mode,
+            user: alignments,
+          );
           if (old.book == next.book && next.addressRows.contains(old.row)) {
             next = next.atAddress(old.row);
           }
@@ -434,6 +393,7 @@ class ReaderController extends ChangeNotifier {
   }
 
   final ScriptureRepository repo;
+  late final alignments = AlignmentNavigation(AlignmentRepository(repo));
   ReaderState state = (panes: [], active: 0, mode: ReaderSync.address);
   final _history = <ReaderState>[];
   int _generation = 0;
@@ -536,7 +496,13 @@ class ReaderController extends ChangeNotifier {
         if (state.sync &&
             (from.marks.isNotEmpty || state.mode == ReaderSync.address)) {
           try {
-            added = await syncedPane(repo, from, added, state.mode);
+            added = await syncedPane(
+              repo,
+              from,
+              added,
+              state.mode,
+              user: alignments,
+            );
           } on ReaderError catch (e) {
             added = added.clear(e.message);
           }
@@ -548,21 +514,31 @@ class ReaderController extends ChangeNotifier {
             mode: state.mode,
           ));
         }
-      } else if (code == null &&
-          i != state.active &&
-          state.mode == ReaderSync.address &&
-          supportsAddressSync(
-            state.panes[state.active].book.edition,
-            edition,
-          )) {
+      } else if (code == null && i != state.active && state.sync) {
+        final source = state.panes[state.active];
+        final usual =
+            state.mode == ReaderSync.address &&
+            supportsAddressSync(source.book.edition, edition);
+        final personal =
+            usual || source.marks.isEmpty && state.mode == ReaderSync.verified
+            ? null
+            : await alignments.compare(source, ReaderPane(book, 0), edition);
+        if (request != _generation) return;
+        if (!usual && personal == null) {
+          await select(i, row, book: book);
+          return;
+        }
         // 비교 판본만 바꿀 때 출발 창의 선택과 활성 판본을 보존한다.
         final panes = [...state.panes];
-        panes[i] = await syncedPane(
-          repo,
-          panes[state.active],
-          ReaderPane(book, 0),
-          state.mode,
-        );
+        panes[i] =
+            personal ??
+            await syncedPane(
+              repo,
+              panes[state.active],
+              ReaderPane(book, 0),
+              state.mode,
+              user: alignments,
+            );
         if (request == _generation) {
           _save((panes: panes, active: state.active, mode: state.mode));
         }
@@ -575,6 +551,62 @@ class ReaderController extends ChangeNotifier {
         notifyListeners();
       }
     }
+  }
+
+  void showGroup(int i, int group) {
+    _generation++;
+    final panes = [...state.panes];
+    panes[i] = panes[i].atGroup(group);
+    _save((panes: panes, active: state.active, mode: state.mode), focus: i);
+  }
+
+  // 기존 기록으로 돌아가도 무효화된 강조가 다시 나타나지 않도록 한다.
+  Future<void> refreshAlignments() async {
+    if (_closed) return;
+    final request = ++_generation;
+    final previous = state;
+    final panes = [...previous.panes];
+    final from = panes[previous.active];
+    if (previous.sync && !from.manualOnly) {
+      for (final (i, p) in previous.panes.indexed) {
+        if (i == previous.active) continue;
+        try {
+          panes[i] = await syncedPane(
+            repo,
+            from,
+            p,
+            previous.mode,
+            user: alignments,
+          );
+        } on ReaderError catch (e) {
+          panes[i] = p.clear(e.message);
+        }
+        if (request != _generation) return;
+      }
+    }
+    // 탐색 기록의 직접 선택과 위치는 남기고 이전 자동 비교 결과만 무효화한다.
+    for (final (n, h) in _history.indexed) {
+      if (!h.sync) continue;
+      _history[n] = (
+        active: h.active,
+        mode: h.mode,
+        panes: [
+          for (final (i, p) in h.panes.indexed)
+            i == h.active
+                ? p
+                : ReaderPane(
+                    p.book,
+                    p.row,
+                    manualOnly: true,
+                    status: '대응 변경 · 출발 원문을 다시 선택하세요.',
+                  ),
+        ],
+      );
+    }
+    if (panes.length < 2 || !previous.sync) return;
+    state = (panes: panes, active: previous.active, mode: previous.mode);
+    notifyListeners();
+    await persist();
   }
 
   void focusAddress(int i, int row) {
@@ -663,6 +695,10 @@ class ReaderController extends ChangeNotifier {
     final old = panes[i];
     final b = book ?? old.book;
     if (row == -1) row = b.rows.length - 1;
+    if (keep && old.manualOnly) {
+      _save((panes: panes, active: i, mode: mode ?? state.mode));
+      return;
+    }
     final stop = end ?? b.rows[row].units.length;
     final marks = <SpanRange>[
       if (append && b == old.book) ...old.marks.where((s) => s.row != row),
@@ -681,7 +717,13 @@ class ReaderController extends ChangeNotifier {
         try {
           panes[j] = from.marks.isEmpty
               ? panes[j].clear()
-              : await syncedPane(repo, from, panes[j], linked);
+              : await syncedPane(
+                  repo,
+                  from,
+                  panes[j],
+                  linked,
+                  user: alignments,
+                );
         } on ReaderError catch (e) {
           panes[j] = panes[j].clear(e.message);
         }

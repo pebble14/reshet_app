@@ -217,7 +217,7 @@ void main() {
     input(t).value = TextEditingValue(text: body, selection: selection);
     await t.pump(const Duration(seconds: 2));
     await until(t, find.text('자동 저장됨'));
-    await reader.select(0, 0, start: 0, end: 1);
+    await t.runAsync(() => reader.select(0, 0, start: 0, end: 1));
     await t.pumpAndSettle();
     final original = reader.state.panes.first;
     final comparison = reader.state.panes[1];

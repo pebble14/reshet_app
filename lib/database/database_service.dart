@@ -15,7 +15,10 @@ import '../domain/home/work_database_info.dart';
 import 'approved_content_sha256.dart';
 import 'database_seed_asset_loader.dart';
 import 'database_bootstrap.dart';
+import 'database_restore_service.dart';
 import 'word_id_migration.dart';
+import 'alignment_schema.dart';
+import 'alignment_store.dart';
 import 'translation_schema.dart';
 import 'translation_store.dart';
 import 'word_language_schema.dart';
@@ -811,6 +814,7 @@ class DatabaseService {
         );
         try {
           await TranslationStore.validate(check);
+          await AlignmentStore.validate(check);
           await check.rawQuery('SELECT id FROM WORD_TABLE LIMIT 1');
           if ((await check.rawQuery(
                 'PRAGMA integrity_check',
@@ -839,7 +843,10 @@ class DatabaseService {
           throw Exception('초기 DB(seed)를 찾을 수 없습니다: $seedPath');
         }
       },
-      prepareDatabase: (db) => prepareAppDatabase(db, verifyReleaseFile: true),
+      prepareDatabase: (db) async {
+        await AlignmentSchema.rejectPrivate(db);
+        await prepareAppDatabase(db, verifyReleaseFile: true);
+      },
     );
 
     Database? openedDatabase;
@@ -914,62 +921,29 @@ class DatabaseService {
     }
   }
 
-  /// 작업용 DB를 초기(seed) 상태로 되돌린다.
-  /// - backup=true면 data/backups에 현재 작업용 DB를 복사해 둔다.
-  static Future<void> resetToSeed({bool backup = true}) =>
-      TranslationSchema.duringReplacement(() => _resetToSeed(backup));
-  static Future<void> _resetToSeed(bool backup) async {
-    final seedPath = await _seedDbPath();
-    final workPath = await _workDbPath();
-    if (await File(workPath).exists()) {
-      final current = await openDatabaseFile();
-      if (await TranslationSchema.exists(current)) {
-        throw StateError(
-          '개인 번역이 있어 직접 초기화할 수 없습니다. 백업을 저장하는 제공 데이터 전체 교체를 이용하세요.',
-        );
-      }
+  /// 직접 초기화도 일반 복원과 같은 임시 복구본과 교체 절차를 사용한다.
+  /// backup은 성공 후 보관할 별도 파일만 제어한다.
+  static Future<void> resetToSeed({bool backup = true}) async {
+    TranslationSchema.checkWritable();
+    // 원본 이동 직후 중단된 복원이 있다면 먼저 원래 작업본을 연다.
+    final current = await openDatabaseFile();
+    if (await AlignmentSchema.inspect(current) != null ||
+        await TranslationSchema.exists(current)) {
+      throw StateError(
+        '개인 번역 또는 장절 대응이 있어 직접 초기화할 수 없습니다. 보존용 백업을 저장하는 제공 데이터 전체 교체를 이용하세요.',
+      );
     }
-    final seedFile = await _ensureSeedDbFile(seedPath);
-    // 열려있으면 닫기
-    await closeDatabase();
-
-    // 백업
-    final workFile = File(workPath);
-    if (backup && workFile.existsSync()) {
-      final backupsDir = Directory(join(await _dataDirPath(), 'backups'));
-      if (!backupsDir.existsSync()) {
-        backupsDir.createSync(recursive: true);
-      }
-      final ts = DateTime.now()
-          .toIso8601String()
-          .replaceAll(':', '')
-          .replaceAll('-', '')
-          .replaceAll('.', '');
-      final backupPath = join(backupsDir.path, 'reshet_backup_$ts.db');
-      await workFile.copy(backupPath);
+    final seed = await _ensureSeedDbFile(await _seedDbPath());
+    final result = await const DatabaseRestoreService().resetLocalSeed(
+      seed,
+      backup: backup,
+    );
+    if (result is RestoreFailed) {
+      throw StateError(
+        '초기화 실패 (${result.stage.name}, 원복 ${result.rollbackStatus.name}) · ${result.error}',
+      );
     }
-
-    // work를 seed로 덮어쓰기
-    if (workFile.existsSync()) {
-      await workFile.delete();
-    }
-    await Directory(dirname(workPath)).create(recursive: true);
-    await seedFile.copy(workPath);
-
-    // 다시 열기(이후 쿼리 즉시 가능)
-    Database? openedDatabase;
-    try {
-      openedDatabase = await databaseFactory.openDatabase(workPath);
-      await ensureWordLanguageSchema(openedDatabase);
-      await ensureRuntimeSchema(openedDatabase);
-      _database = openedDatabase;
-    } catch (_) {
-      if (openedDatabase != null && openedDatabase.isOpen) {
-        await openedDatabase.close();
-      }
-      _database = null;
-      rethrow;
-    }
+    if (result is! RestoreSucceeded) throw StateError('초기 데이터 검증 실패');
   }
 
   /// 이미 열린 임의의 DB connection에 현재 runtime schema 보정을 적용한다.
@@ -981,6 +955,7 @@ class DatabaseService {
     bool verifyReleaseFile = false,
   }) async {
     await TranslationStore.validate(database);
+    await AlignmentStore.validate(database);
     final verifiedIds = verifyReleaseFile
         ? await _verifiedReleaseWordIds(database)
         : const <String, String>{};

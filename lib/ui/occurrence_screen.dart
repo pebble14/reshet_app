@@ -300,10 +300,13 @@ class _ContextDialog extends StatefulWidget {
 
 class _ContextDialogState extends State<_ContextDialog> {
   Occurrence get hit => widget.hit;
-  late final source = widget.controller.repo.contextFor(
-    widget.controller.code,
-    hit,
-  );
+  Set<String> additional = {};
+  late final source = widget.controller.repo
+      .contextFor(widget.controller.code, hit)
+      .then((src) async {
+        additional = await widget.controller.personalEditions(src);
+        return src;
+      });
   Future<ReaderPane>? comparison;
   String? target;
   bool manual = false;
@@ -446,6 +449,12 @@ class _ContextDialogState extends State<_ContextDialog> {
             onPressed: () => setState(() => manual = true),
             child: const Text('같은 장절 직접 보기'),
           ),
+        for (final group in result.groups) ...[
+          Text(
+            '${readerBookName(group.book.code)} · 비교 구간입니다. 단어 대응을 뜻하지 않습니다.',
+          ),
+          passage(group.book, group.ranges.first.row, {}, marks: group.ranges),
+        ],
         if (verified || sameAddress && manual)
           passage(result.book, result.row, {}, marks: result.marks),
       ],
@@ -542,7 +551,7 @@ class _ContextDialogState extends State<_ContextDialog> {
                   value: target,
                   hint: const Text('대조 판본 선택'),
                   items: [
-                    for (final e in editions)
+                    for (final e in {...editions, ...additional})
                       if (e != hit.profile)
                         DropdownMenuItem(
                           value: e,

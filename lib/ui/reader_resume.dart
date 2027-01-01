@@ -17,6 +17,7 @@ class _Resume {
           'version': p.book.version,
           'parsing': p.book.parsing,
           'at': location(p.current),
+          if (p.manualOnly) 'comparisonOnly': true,
           'offset': c.offsets[p] ?? 0,
           'ranges': [
             for (final r in p.marks)
@@ -54,6 +55,13 @@ class _Resume {
       }
       marks.add((row: i, start: start, end: end));
     }
-    return ReaderPane(book, index(data['at']), marks: marks);
+    final locked = data['comparisonOnly'] == true;
+    return ReaderPane(
+      book,
+      index(data['at']),
+      marks: locked ? const [] : marks,
+      manualOnly: locked,
+      status: locked ? '비교 위치 · 원문을 직접 선택하세요.' : '',
+    );
   }
 }

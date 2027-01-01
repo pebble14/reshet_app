@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'alignment_store.dart';
 import 'translation_store.dart';
 
 import 'package:path/path.dart' as p;
@@ -392,10 +393,11 @@ class DatabaseRestoreSchemaValidator {
     try {
       await validateResearchBackup(database);
       await TranslationStore.validate(database);
+      await AlignmentStore.validate(database);
     } catch (error) {
       throw DatabaseValidationException(
         DatabaseValidationFailure.integrityInvalid,
-        '연구 승인 또는 번역 기록 검증 실패: $error',
+        '연구 승인·번역·장절 대응 기록 검증 실패: $error',
       );
     }
     await database.rawQuery('SELECT COUNT(*) AS row_count FROM WORD_TABLE');

@@ -100,7 +100,7 @@ void main() {
         if (b.kind == ManualKind.heading) headings++;
       }
     }
-    expect(headings, 28);
+    expect(headings, 37);
     expect(kinds, containsAll(ManualKind.values));
   });
   test('단독 소제목과 알 수 없는 서식은 사라지지 않는다', () {

@@ -5,6 +5,7 @@ import 'reader_book_names.dart';
 import 'package:flutter/services.dart';
 import '../data/repositories/scripture_repository.dart';
 import 'reader_controller.dart';
+import 'alignment_screen.dart';
 import 'reader_layout.dart';
 import '../data/repositories/reader_preferences.dart';
 import 'reader_word_sheet.dart';
@@ -635,6 +636,23 @@ class _BookPane extends StatelessWidget {
                               children: [
                                 if (p.status.isNotEmpty)
                                   PassageStatus(p.status),
+                                if (p.groups.isNotEmpty) ...[
+                                  const Text('비교용 강조입니다. 번역할 원문을 직접 선택하세요.'),
+                                  if (p.groups.length > 1)
+                                    Wrap(
+                                      children: [
+                                        for (final (n, g) in p.groups.indexed)
+                                          TextButton(
+                                            onPressed: g.book == p.book
+                                                ? null
+                                                : () => reader.showGroup(i, n),
+                                            child: Text(
+                                              '${readerBookName(g.book.code)} · ${g.ranges.length}구간',
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                ],
                                 if (p.addressRows.length > 1)
                                   Wrap(
                                     children: [
@@ -904,6 +922,7 @@ class _Verse extends StatelessWidget {
     final v = p.book.rows[row];
     final direction = editionDirection(p.book.edition);
     final marks = p.marks.where((m) => m.row == row);
+    final comparison = p.highlights.where((m) => m.row == row);
     final keyboard = HardwareKeyboard.instance;
     void select(int token) {
       int start = token, end = token + 1;
@@ -978,6 +997,8 @@ class _Verse extends StatelessWidget {
                           ? p.row == row
                                 ? TokenMark.selected
                                 : TokenMark.related
+                          : comparison.any((m) => m.start <= j && j < m.end)
+                          ? TokenMark.related
                           : TokenMark.none,
                       size: size,
                       tapKey: ValueKey('token-$index-$row-$j'),

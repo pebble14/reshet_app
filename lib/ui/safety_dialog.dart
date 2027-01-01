@@ -110,7 +110,7 @@ class DataConfirmation extends StatelessWidget {
       sections: [
         SafetySection(
           '백업에 포함되는 자료',
-          '단어, 관계, 메모와 변경 이력, 개인 번역 초안·확정본·개정 이력과 근거가 포함됩니다.',
+          '단어, 관계, 메모와 변경 이력, 개인 번역 초안·확정본·개정 이력과 근거, 장절 대응과 이력이 포함됩니다.',
         ),
         SafetySection('저장 위치', 'Windows에서는 앱 데이터 폴더 밖에 새 .db 파일로 저장하세요.'),
         SafetySection(
@@ -127,7 +127,7 @@ class DataConfirmation extends StatelessWidget {
       sections: [
         SafetySection(
           '개인 자료가 작업 DB에서 사라집니다',
-          '앱에 포함된 제공 데이터로 현재 자료 전체를 바꿉니다. 편집한 단어, 관계, 개인 번역과 이력은 합쳐지지 않습니다.',
+          '앱에 포함된 제공 데이터로 현재 자료 전체를 바꿉니다. 편집한 단어, 관계, 개인 번역과 이력은 합쳐지지 않습니다. 장절 대응도 교체됩니다.',
           warning: true,
         ),
         SafetySection(
@@ -146,12 +146,12 @@ class DataConfirmation extends StatelessWidget {
       sections: [
         const SafetySection(
           '현재 데이터가 교체됩니다',
-          '선택한 백업의 내용으로 전체를 바꿉니다. 백업에 없는 단어, 관계, 개인 번역과 이력은 작업 DB에서 사라집니다. 복원 후 검색과 작업 화면이 초기화될 수 있습니다.',
+          '선택한 백업의 내용으로 전체를 바꿉니다. 백업에 없는 단어, 관계, 개인 번역과 이력은 작업 DB에서 사라집니다. 장절 대응과 이력도 교체됩니다. 복원 후 검색과 작업 화면이 초기화될 수 있습니다.',
           warning: true,
         ),
         const SafetySection(
           '현재 자료 보존',
-          '미리 현재 자료를 따로 백업하세요. 개인 번역이 있으면 복원 직전 보존용 백업이 필수입니다. Windows에서는 복원할 파일이 있는 폴더와 앱 데이터 폴더를 모두 피해서 새 파일로 저장하세요.',
+          '미리 현재 자료를 따로 백업하세요. 개인 번역이나 장절 대응이 있으면 복원 직전 보존용 백업이 필수입니다. Windows에서는 복원할 파일이 있는 폴더와 앱 데이터 폴더를 모두 피해서 새 파일로 저장하세요.',
         ),
         const SafetySection(
           '취소와 보관',

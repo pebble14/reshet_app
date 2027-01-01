@@ -21,6 +21,9 @@ List<TranslationRange> translationSelection(ReaderPane pane) {
   if (b.edition == 'WEB') {
     throw const ReaderError('WEB은 비교용입니다. 원문 판본에서 범위를 선택하세요.');
   }
+  if (pane.manualOnly) {
+    throw const ReaderError('사용자 대응의 비교 위치입니다. 번역할 원문 절이나 단어를 직접 선택하세요.');
+  }
   if (pane.addressRows.isNotEmpty) {
     throw const ReaderError('같은 장절로 이동한 위치입니다. 번역할 원문 절이나 단어를 직접 선택하세요.');
   }

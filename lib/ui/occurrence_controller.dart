@@ -1,4 +1,5 @@
 import 'reader_address.dart';
+import '../data/repositories/alignment_repository.dart';
 import 'strong_number_display.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
@@ -137,6 +138,39 @@ class OccurrenceController extends ChangeNotifier {
     }
   }
 
+  late final alignments = AlignmentNavigation(
+    AlignmentRepository(repo.scripture),
+  );
+
+  Future<Set<String>> personalEditions(OccurrenceContext source) async {
+    final b = source.book, v = b.rows[source.row];
+    final result = <String>{};
+    try {
+      final index = await alignments.repository.comparisonIndex();
+      for (final r in index.active) {
+        final d = r.data;
+        if (d.spans.any(
+          (s) =>
+              s.id ==
+              (
+                edition: b.edition,
+                book: b.code,
+                chapter: v.chapter,
+                verse: v.verse,
+                occurrence: v.occurrence,
+              ),
+        )) {
+          result.add(
+            d.leftEdition == b.edition ? d.rightEdition : d.leftEdition,
+          );
+        }
+      }
+    } catch (_) {
+      // 원행은 계속 제공하고 비교 요청에서 재검토 사유를 안내한다.
+    }
+    return result;
+  }
+
   Future<ReaderPane> compare(
     OccurrenceContext source,
     Occurrence hit,
@@ -144,6 +178,16 @@ class OccurrenceController extends ChangeNotifier {
   ) async {
     final b = source.book;
     final v = b.rows[source.row];
+    // 용례 단어는 해당 구간을 찾는 데만 쓴다. 대상 단어를 추정하지 않는다.
+    final start = ReaderPane(b, source.row);
+    final from = ReaderPane(b, source.row, marks: [start.whole(source.row)]);
+    final user = await alignments.compare(
+      from,
+      start,
+      target,
+      occurrenceToken: hit.token,
+    );
+    if (user != null) return user;
     final keys = repo.scripture.books(target);
     final candidates = keys
         .where((k) => readerBookKey(k) == readerBookKey(b.code))
@@ -166,8 +210,6 @@ class OccurrenceController extends ChangeNotifier {
       }
       throw const OccurrenceError('이 판본 조건에 같은 TAGNT 원자료 행이 없습니다.');
     }
-    final start = ReaderPane(b, source.row);
-    final from = ReaderPane(b, source.row, marks: [start.whole(source.row)]);
     final pair = await comparePassage(
       repo.scripture,
       from,

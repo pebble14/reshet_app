@@ -293,6 +293,25 @@ class ScriptureRepository {
     }
   }
 
+  // 대응 없음은 상대 절 대신 비교 대상 판본 목록과 버전을 고정한다.
+  String editionStamp(String edition) {
+    final entries = _index[edition];
+    if (entries == null || entries.isEmpty) throw const ReaderError('판본 미설치');
+    return ApprovedContentSha256.bytes(
+      utf8.encode(
+        jsonEncode([
+          for (final code in entries.keys.toList()..sort())
+            [
+              code,
+              entries[code]!.version,
+              entries[code]!.parsing,
+              entries[code]!.hash,
+            ],
+        ]),
+      ),
+    );
+  }
+
   List<String> books(String edition) => _index[edition]!.keys.toList();
   Future<ReadingBook> load(String edition, [String? book]) async {
     try {

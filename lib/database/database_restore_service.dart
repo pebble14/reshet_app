@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'database_service.dart';
+import 'alignment_schema.dart';
 import 'translation_schema.dart';
 import 'approved_content_sha256.dart';
 import 'database_backup_service.dart';
@@ -329,6 +330,16 @@ class DatabaseRestoreService
     }
   }
 
+  /// 개발용 직접 초기화. 파일 교체 잠금 안에서 개인 자료 유무를 다시 검사한다.
+  Future<RestoreResult> resetLocalSeed(File seed, {required bool backup}) =>
+      TranslationSchema.duringReplacement(
+        () => _replace(
+          RestoreCandidate(path: seed.path),
+          false,
+          directBackup: backup,
+        ),
+      );
+
   Future<RestoreResult> _restoreCandidate(
     RestoreCandidate candidate, {
     bool requireUserBackup = false,
@@ -338,8 +349,9 @@ class DatabaseRestoreService
 
   Future<RestoreResult> _replace(
     RestoreCandidate candidate,
-    bool requireUserBackup,
-  ) async {
+    bool requireUserBackup, {
+    bool? directBackup,
+  }) async {
     try {
       await validator.validateFile(candidate.path);
     } on DatabaseValidationException catch (error) {
@@ -386,6 +398,13 @@ class DatabaseRestoreService
         () => _workPathGetter?.call() ?? DatabaseService.workDatabasePath(),
       );
       workPath = resolvedWorkPath;
+      if (directBackup != null &&
+          !p.equals(
+            p.normalize(p.absolute(candidate.path)),
+            p.normalize(p.absolute(p.join(dataDirectory, 'reshet_seed.db'))),
+          )) {
+        throw StateError('직접 초기화는 정해진 seed 파일만 허용합니다.');
+      }
       if (p.equals(
         p.normalize(p.absolute(candidate.path)),
         p.normalize(p.absolute(resolvedWorkPath)),
@@ -437,6 +456,10 @@ class DatabaseRestoreService
                 options: OpenDatabaseOptions(singleInstance: false),
               ),
         );
+        if (requireUserBackup || directBackup != null) {
+          await AlignmentSchema.rejectPrivate(stagedDatabase!);
+          await TranslationSchema.rejectPrivate(stagedDatabase);
+        }
         await _runStage(
           RestoreFailureStage.runtimeEnsure,
           () =>
@@ -456,8 +479,27 @@ class DatabaseRestoreService
         () => validator.validateRuntimeFile(stagedPath!),
       );
 
-      final privateData = await TranslationSchema.exists(liveDatabase);
-      if (requireUserBackup || privateData) {
+      final privateData =
+          await TranslationSchema.exists(liveDatabase) ||
+          await AlignmentSchema.inspect(liveDatabase) != null;
+      if (directBackup != null) {
+        await _runStage(RestoreFailureStage.userBackupSave, () async {
+          if (privateData) throw StateError('개인 자료가 있어 직접 초기화할 수 없습니다.');
+          if (directBackup) {
+            final folder = await Directory(
+              p.join(dataDirectory, 'backups'),
+            ).create(recursive: true);
+            final file = File(p.join(folder.path, 'reshet_backup_$token.db'));
+            await file.create(exclusive: true);
+            final snapshot = rollbackSnapshot!.file;
+            await file.writeAsBytes(await snapshot.readAsBytes(), flush: true);
+            if (await ApprovedContentSha256.file(file) !=
+                await ApprovedContentSha256.file(snapshot)) {
+              throw StateError('초기화 보존본 검증 실패');
+            }
+          }
+        });
+      } else if (requireUserBackup || privateData) {
         final writer =
             userBackupWriter ??
             PlatformBackupDestinationWriter(
@@ -488,7 +530,7 @@ class DatabaseRestoreService
           await _runStage(RestoreFailureStage.userBackupSave, () async {
             if (await ApprovedContentSha256.file(File(destination)) !=
                 await ApprovedContentSha256.file(rollbackSnapshot!.file)) {
-              throw StateError('개인 번역 보존본 확인 실패');
+              throw StateError('개인 자료 보존본 확인 실패');
             }
           });
         }
