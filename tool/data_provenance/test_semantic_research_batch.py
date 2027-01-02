@@ -322,7 +322,10 @@ class SemanticResearchBatchTest(unittest.TestCase):
         self.assertTrue(first_data_row.startswith("| H103 | ERROR"))
 
         main_output = self.root / "main_failure"
-        with self._patch_runtime(packet_builder=MagicMock(side_effect=fail_one)):
+        # 가상 자료에는 사용자의 실제 환경 설정을 로드하지 않는다.
+        with self._patch_runtime(packet_builder=MagicMock(side_effect=fail_one)), patch.object(
+            batch.environment, "bind"
+        ):
             exit_code = batch.main(
                 [
                     "H100",
@@ -330,6 +333,8 @@ class SemanticResearchBatchTest(unittest.TestCase):
                     str(self.local_sources),
                     "--output-dir",
                     str(main_output),
+                    "--cache-dir",
+                    str(self.root / "cache"),
                     "--work-db",
                     str(self.work_db),
                 ]

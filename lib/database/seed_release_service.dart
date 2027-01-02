@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'research_path_guard.dart';
 
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -98,6 +99,9 @@ final class SeedReleaseService {
   }
 
   Future<T> _locked<T>(Future<T> Function() action) async {
+    for (final path in [work.path, seed.path, output.path]) {
+      ResearchPathGuard.check(path);
+    }
     await output.create(recursive: true);
     final handle = await File(
       p.join(output.path, 'release.lock'),

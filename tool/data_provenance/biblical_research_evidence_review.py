@@ -303,7 +303,13 @@ def validate_packet(value: object) -> dict[str, Any]:
         _required(summary, "translation_expressions", "packet.summary"),
         "packet.summary.translation_expressions",
     )
-    for source_id, _ in LOCAL_SOURCE_ORDER:
+    scope = _object(packet.get("scope", {}), "packet.scope")
+    canonical_only = scope.get("canonical_only") is True
+    if canonical_only and ("lexical_reference" in packet or translation_expressions
+                           or summary.get("local_join") != {}):
+        raise EvidenceReviewError("원자료 전용 패킷에 참고 자료 혼입")
+    sources = () if canonical_only else LOCAL_SOURCE_ORDER
+    for source_id, _ in sources:
         rows = _list(
             _required(
                 translation_expressions,
@@ -389,7 +395,9 @@ def validate_packet(value: object) -> dict[str, Any]:
             _required(occurrence, "local_references", occurrence_path),
             f"{occurrence_path}.local_references",
         )
-        for source_id, _ in LOCAL_SOURCE_ORDER:
+        if canonical_only and local_references:
+            raise EvidenceReviewError("원자료 전용 용례에 참고 자료 혼입")
+        for source_id, _ in sources:
             _validate_local_reference(
                 _required(local_references, source_id, f"{occurrence_path}.local_references"),
                 f"{occurrence_path}.local_references.{source_id}",
@@ -400,6 +408,9 @@ def validate_packet(value: object) -> dict[str, Any]:
     )
     for key in ("strong_sources", "occurrence_sources", "local_reference_sources"):
         _list(_required(provenance, key, "packet.provenance"), f"packet.provenance.{key}")
+    if canonical_only and (provenance["local_reference_sources"]
+                           or provenance.get("local_sources_argument") is not None):
+        raise EvidenceReviewError("원자료 전용 패킷에 참고 경로 혼입")
     work_database = _object(
         _required(provenance, "work_database", "packet.provenance"),
         "packet.provenance.work_database",
@@ -1008,10 +1019,14 @@ def _render_occurrence_details(lines: list[str], packet: dict[str, Any]) -> None
         lines.append("표시할 정본 구절이 없다.")
         return
 
-    lines.append("비교표의 장절 링크를 누르면 구절별 판본 대조표로 이동한다.")
+    canonical_only = packet.get("scope", {}).get("canonical_only")
+    if not canonical_only:
+        lines.append("비교표의 장절 링크를 누르면 구절별 판본 대조표로 이동한다.")
     for verse, occurrences in verses.items():
         lines.extend(["", f"### {_inline(verse)}", ""])
         _render_verse_tokens(lines, verse, occurrences)
+        if canonical_only:
+            continue
         lines.extend(
             [
                 "",
@@ -1063,7 +1078,8 @@ def _render_provenance(lines: list[str], packet: dict[str, Any]) -> None:
             "- Occurrence source verified: "
             f"{_yes_no(_verified_occurrence_sources(provenance))}",
             "- Local reference source hashes verified: "
-            f"{_yes_no(_verified_local_sources(provenance))}",
+            + ("해당 없음" if packet.get("scope", {}).get("canonical_only")
+               else _yes_no(_verified_local_sources(provenance))),
             f"- Work DB unchanged: {_yes_no(work_unchanged)}",
             "",
             "> 이 Review는 사람이 읽기 위한 파생 view다. 전체 machine-readable evidence와 정확한 provenance는 입력 JSON을 참조한다.",
@@ -1090,8 +1106,11 @@ def render_review(
     if validated_relation_context is not None:
         _render_relation_context(lines, validated_relation_context)
     _render_strong_window(lines, packet)
-    _render_translation_frequencies(lines, packet)
-    _render_occurrence_table(lines, packet)
+    if packet.get("scope", {}).get("canonical_only"):
+        lines.insert(1, "\n> 원자료 전용 · 로컬 사전, 번역 대조, 원전분해 및 번역 표현 집계를 제외했습니다. 사람이 근거를 검토해야 합니다.")
+    else:
+        _render_translation_frequencies(lines, packet)
+        _render_occurrence_table(lines, packet)
     _render_occurrence_details(lines, packet)
     _render_provenance(lines, packet)
     return "\n".join(lines) + "\n"

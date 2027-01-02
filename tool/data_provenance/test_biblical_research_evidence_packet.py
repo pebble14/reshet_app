@@ -1768,7 +1768,13 @@ from the same as <strongsref language="GREEK" strongs="106"/>.
         )
 
     def test_semantic_hold_ledger_is_separate_from_completion(self) -> None:
-        entries = evidence.load_semantic_research_dispositions()
+        # 원장 개정 전 당시의 보류 문구와 현재 해제 상태를 각각 확인한다.
+        previous = self.root / "previous_ledger.json"
+        previous.write_bytes(subprocess.check_output(
+            ["git", "show", "8b6d0d82:tool/data_provenance/manifests/semantic_research_dispositions.json"],
+            cwd=evidence.REPOSITORY_ROOT,
+        ))
+        entries = evidence.load_semantic_research_dispositions(previous)
         self.assertEqual(
             next(row for row in entries if row["strong_number"] == "H1833"),
             {
@@ -1792,7 +1798,8 @@ from the same as <strongsref language="GREEK" strongs="106"/>.
             },
         )
         hold_strongs = evidence.semantic_hold_strongs()
-        self.assertIn("H1833", hold_strongs)
+        self.assertIn("H1833", evidence.semantic_hold_strongs(previous))
+        self.assertNotIn("H1833", hold_strongs)
         self.assertIsNone(
             evidence.APPROVED_MANIFEST_FILENAME_RE.fullmatch(
                 evidence.DEFAULT_SEMANTIC_RESEARCH_DISPOSITIONS.name

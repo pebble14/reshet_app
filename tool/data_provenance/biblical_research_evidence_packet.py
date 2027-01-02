@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import argparse
+import research_environment as environment
+import research_approval_state as approvals
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 import hashlib
@@ -293,6 +295,7 @@ class CompletionGateAuthority:
     source_only_manifest: Path
     source_only_entries: dict[str, dict[str, object]]
     word_ids: _ResearchWordIds | None = None
+    current: approvals.Current | None = None
 
 
 def _read_json_object(path: Path, label: str) -> dict[str, object]:
@@ -2784,6 +2787,7 @@ def load_completion_gate_authority(
         source_only_manifest=source_only_manifest,
         source_only_entries=source_only_entries,
         word_ids=word_ids,
+        current=approvals.load(work_db) if work_db else None,
     )
 
 
@@ -2794,6 +2798,8 @@ def completion_gate_state_from_authority(
 ) -> dict[str, object]:
     """준비된 authority로 기존 completion gate 의미를 그대로 계산한다."""
 
+    if authority.current is not None:
+        return authority.current.gate(target)
     return _completion_gate_state_with_target_approvals(
         target,
         projection,
@@ -2812,7 +2818,11 @@ def completion_gate_state(
     *,
     work_db: Path | None = None,
 ) -> dict[str, object]:
-    """단일 Strong용 기존 completion gate 호출 계약."""
+    """판단 DB가 있으면 명세보다 먼저 조회한다."""
+    if work_db:
+        current = approvals.load(work_db)
+        if current is not None:
+            return current.gate(target)
 
     word_ids = _load_research_word_ids(work_db)
     approved_manifests = _load_approved_manifests(
@@ -2884,8 +2894,8 @@ def _assert_local_hashes_unchanged(
 def build_evidence_packet(
     requested_strong: str,
     *,
-    local_sources: Path,
-    work_db: Path = DEFAULT_WORK_DB,
+    local_sources: Path | None,
+    work_db: Path,
     strong_manifest: Path = DEFAULT_STRONG_MANIFEST,
     occurrence_manifest: Path = DEFAULT_OCCURRENCE_MANIFEST,
     local_manifest: Path = DEFAULT_LOCAL_MANIFEST,
@@ -2894,6 +2904,8 @@ def build_evidence_packet(
     cache_dir: Path = DEFAULT_CACHE,
     allow_fetch: bool = True,
 ) -> dict[str, object]:
+    if local_sources is None:
+        allow_fetch = False
     normalized = legacy.normalize_strong_number(requested_strong)
     if normalized is None:
         raise EvidencePacketError(
@@ -2952,21 +2964,25 @@ def build_evidence_packet(
             occurrence_paths[occurrence_source.id], normalized
         )
 
-    _, local_specs, local_provenance = validate_local_sources(
-        local_manifest, local_sources
-    )
-    lexicon_spec = next(
-        spec
-        for spec in local_specs
-        if spec.parser_contract == "lexicon_scode_dtext_v1"
-    )
-    lexical_reference = load_lexical_reference(
-        lexicon_spec, local_sources, normalized
-    )
-    attached_occurrences, join_stats, translation_expressions = attach_local_references(
-        occurrences, local_specs, local_sources, normalized
-    )
-    _assert_local_hashes_unchanged(local_specs, local_sources)
+    if local_sources is None:
+        local_provenance, join_stats, translation_expressions = [], {}, {}
+        attached_occurrences = [dict(row, local_references={}) for row in occurrences]
+    else:
+        _, local_specs, local_provenance = validate_local_sources(
+            local_manifest, local_sources
+        )
+        lexicon_spec = next(
+            spec
+            for spec in local_specs
+            if spec.parser_contract == "lexicon_scode_dtext_v1"
+        )
+        lexical_reference = load_lexical_reference(
+            lexicon_spec, local_sources, normalized
+        )
+        attached_occurrences, join_stats, translation_expressions = attach_local_references(
+            occurrences, local_specs, local_sources, normalized
+        )
+        _assert_local_hashes_unchanged(local_specs, local_sources)
 
     target_source = _source_entry_payload(entries.get(normalized))
     source_entry = entries.get(normalized)
@@ -3040,7 +3056,7 @@ def build_evidence_packet(
         "target": target,
         "strong_window": strong_window,
         "direct_references": direct_references,
-        "lexical_reference": lexical_reference,
+        **({"lexical_reference": lexical_reference} if local_sources is not None else {}),
         "canonical_occurrences": attached_occurrences,
         "summary": build_summary(
             attached_occurrences, join_stats, translation_expressions
@@ -3053,16 +3069,22 @@ def build_evidence_packet(
             "manifests": [
                 _manifest_provenance(strong_manifest),
                 _manifest_provenance(occurrence_manifest),
-                _manifest_provenance(local_manifest),
+                *([_manifest_provenance(local_manifest)] if local_sources is not None else []),
                 *[
                     _manifest_provenance(path)
                     for path in approved_manifests
                 ],
                 _manifest_provenance(source_only_manifest),
             ],
-            "local_sources_argument": str(local_sources),
+            "local_sources_argument": str(local_sources) if local_sources is not None else None,
         },
     }
+    if local_sources is None:
+        scope = packet["scope"]
+        scope["canonical_only"] = True
+        scope["omitted"] = ["local_lexicon", "local_reference_verse_join",
+                            "occurrence_translation_expression_summary"]
+        scope["included"] = [item for item in scope["included"] if item not in scope["omitted"]]
     return packet
 
 
@@ -3077,14 +3099,17 @@ def build_parser() -> argparse.ArgumentParser:
         description="Strong 하나의 결정적 성경 연구 Evidence Packet JSON을 생성합니다."
     )
     parser.add_argument("strong", help="G32, G1225, H32 같은 standard Strong 번호")
-    parser.add_argument(
+    sources = parser.add_mutually_exclusive_group(required=True)
+    sources.add_argument("--canonical-only", action="store_true",
+                         help="오프라인 원자료와 연구 DB만 사용하고 참고 파일은 열지 않음")
+    sources.add_argument(
         "--local-sources",
         type=Path,
-        required=True,
         help="승인된 로컬 연구 참고자료 6개가 있는 디렉터리",
     )
-    parser.add_argument("--work-db", type=Path, default=DEFAULT_WORK_DB)
-    parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE)
+    parser.add_argument("--environment", type=Path, default=environment.CONFIG)
+    parser.add_argument("--work-db", type=Path)
+    parser.add_argument("--cache-dir", type=Path)
     parser.add_argument("--strong-manifest", type=Path, default=DEFAULT_STRONG_MANIFEST)
     parser.add_argument(
         "--occurrence-manifest", type=Path, default=DEFAULT_OCCURRENCE_MANIFEST
@@ -3101,6 +3126,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
+        environment.bind(args, "packet")
         packet = build_evidence_packet(
             args.strong,
             local_sources=args.local_sources,
@@ -3116,6 +3142,7 @@ def main(argv: list[str] | None = None) -> int:
         FileNotFoundError,
         strong_mapping.ManifestError,
         legacy.SourceSchemaError,
+        ValueError, OSError,
     ) as error:
         sys.stderr.reconfigure(encoding="utf-8", errors="strict", newline="\n")
         print(f"오류: {error}", file=sys.stderr)

@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import argparse
+import research_environment as environment
+import research_approval_state as approvals
 from collections import Counter, defaultdict
 import csv
 import hashlib
@@ -23,7 +25,7 @@ import strong_source_mapping as strong_mapping
 
 
 TOOL_NAME = "Reshet Semantic Progress Report"
-TOOL_VERSION = "1.3.0"
+TOOL_VERSION = "1.4.0"
 SCHEMA_VERSION = 2
 JSON_FILENAME = "semantic_progress.json"
 CSV_FILENAME = "semantic_progress.csv"
@@ -548,7 +550,8 @@ def assemble_progress_snapshot(
         completion_gate = evidence.completion_gate_state_from_authority(
             strong, projection, completion_authority
         )
-        disposition = disposition_by_strong.get(strong)
+        disposition = (completion_gate.get("disposition") if completion_authority.current
+                       else disposition_by_strong.get(strong))
         semantic_status = research_batch.semantic_status_from_authority(
             strong, completion_gate, disposition
         )
@@ -567,6 +570,8 @@ def assemble_progress_snapshot(
             progress_detail = "approved"
         elif semantic_status == "hold":
             progress_detail = "hold"
+        elif completion_gate["state"] == "review":
+            progress_detail = "review"
         elif projection_summary["current_meaning_count"]:
             progress_detail = "unapproved_with_meaning"
         else:
@@ -714,7 +719,7 @@ def assemble_progress_snapshot(
 
 def collect_progress_snapshot(
     *,
-    work_db: Path = evidence.DEFAULT_WORK_DB,
+    work_db: Path,
     cache_dir: Path = evidence.DEFAULT_CACHE,
     strong_manifest: Path = evidence.DEFAULT_STRONG_MANIFEST,
     occurrence_manifest: Path = evidence.DEFAULT_OCCURRENCE_MANIFEST,
@@ -789,6 +794,18 @@ def collect_progress_snapshot(
         source_fingerprints=source_fingerprints,
         work_database=work_database,
     )
+    current = completion_authority.current
+    if current:
+        snapshot["contracts"]["authority_boundary"] = "DB 유효 판단과 현재 값. 명세와 보류 원장은 이전 근거."
+        snapshot["contracts"]["progress_detail"].append("review")
+        snapshot["summary"]["review"] = sum(r["completion_gate"]["state"] == "review" for r in snapshot["rows"])
+        snapshot["summary"]["registered_missing"] = sum(not r["db_present"] for r in snapshot["rows"])
+        snapshot["current_relations"] = current.relations
+        snapshot["current_notes"] = current.notes
+        snapshot["current_words"] = current.words
+        snapshot["effective_decisions"] = {
+            k: v["id"] if v else None for k, v in current.events.items()
+        }
     _assert_inputs_unchanged(input_hashes)
     return snapshot, input_hashes
 
@@ -889,9 +906,9 @@ def render_markdown(snapshot: dict[str, object]) -> bytes:
     lines = [
         "# Reshet Semantic Progress",
         "",
-        "> 이 문서는 read-only derivative progress view다. semantic approval input이 아니며, "
-        "승인 manifest·현재 work DB exact projection·completion gate·hold ledger가 "
-        "authority다.",
+        ("> 현재 판단은 DB 이력과 실제 값에서 계산합니다. 과거 명세와 보류 원장은 대조 자료입니다."
+         if "effective_decisions" in snapshot else
+         "> 구형 대조 자료입니다. 현재 승인 또는 연구 재개에 사용하지 마세요."),
         "",
         "## Snapshot",
         "",
@@ -918,6 +935,8 @@ def render_markdown(snapshot: dict[str, object]) -> bytes:
         f"| unapproved_with_meaning | {int(summary['unapproved_with_meaning']):,} |",
         "| unapproved_without_meaning | "
         f"{int(summary['unapproved_without_meaning']):,} |",
+        *([f"| 재검토 (미승인에 포함) | {summary['review']} |",
+           f"| 미등록 | {summary['registered_missing']} |"] if "review" in summary else []),
         f"| anomaly | {int(summary['anomaly_count']):,} |",
         "",
         "anomaly canonical row도 `semantic_status` 3상태를 유지하며, "
@@ -1042,9 +1061,23 @@ def generate_progress_report(
         CSV_FILENAME: render_csv(snapshot),
         MARKDOWN_FILENAME: render_markdown(snapshot),
     }
-    for filename, content in rendered.items():
-        _atomic_replace(output_dir / filename, content)
     _assert_inputs_unchanged(input_hashes)
+    # 세 형식 중 하나라도 실패하면 이전 세트로 돌린다.
+    prior = {name: (output_dir / name).read_bytes() if (output_dir / name).is_file() else None
+             for name in rendered}
+    published = []
+    try:
+        for filename, content in rendered.items():
+            _atomic_replace(output_dir / filename, content)
+            published.append(filename)
+        _assert_inputs_unchanged(input_hashes)
+    except Exception:
+        for name in reversed(published):
+            if prior[name] is None:
+                (output_dir / name).unlink()
+            else:
+                _atomic_replace(output_dir / name, prior[name])
+        raise
     row_count = len(snapshot["rows"])
     artifacts = [
         {
@@ -1066,9 +1099,10 @@ def build_parser() -> argparse.ArgumentParser:
             " 고정 source cache가 누락되면 다운로드하지 않고 fail-closed한다."
         )
     )
-    parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
-    parser.add_argument("--work-db", type=Path, default=evidence.DEFAULT_WORK_DB)
-    parser.add_argument("--cache-dir", type=Path, default=evidence.DEFAULT_CACHE)
+    parser.add_argument("--output-dir", type=Path)
+    parser.add_argument("--environment", type=Path, default=environment.CONFIG)
+    parser.add_argument("--work-db", type=Path)
+    parser.add_argument("--cache-dir", type=Path)
     parser.add_argument(
         "--strong-manifest", type=Path, default=evidence.DEFAULT_STRONG_MANIFEST
     )
@@ -1093,6 +1127,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
+        environment.bind(args, "progress")
         snapshot, artifacts = generate_progress_report(
             args.output_dir,
             work_db=args.work_db,

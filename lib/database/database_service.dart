@@ -7,6 +7,7 @@
 
 import 'dart:convert';
 import 'dart:io';
+import 'research_path_guard.dart';
 import 'package:path/path.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -723,7 +724,11 @@ class DatabaseService {
   }
 
   static Future<String> _workDbPath() async {
-    return join(await _dataDirPath(), _workDbFileName);
+    final path = join(await _dataDirPath(), _workDbFileName);
+    ResearchPathGuard.checkOpen(path, development: _dataRootOverrideForTest != null ||
+        (!const bool.fromEnvironment('dart.vm.product') &&
+            !const bool.fromEnvironment('dart.vm.profile')));
+    return path;
   }
 
   /// 복원 staging 파일을 현재 work DB와 같은 filesystem에 배치하기 위한 제한적 경계다.
@@ -924,6 +929,7 @@ class DatabaseService {
   /// 직접 초기화도 일반 복원과 같은 임시 복구본과 교체 절차를 사용한다.
   /// backup은 성공 후 보관할 별도 파일만 제어한다.
   static Future<void> resetToSeed({bool backup = true}) async {
+    ResearchPathGuard.check(await _workDbPath());
     TranslationSchema.checkWritable();
     // 원본 이동 직후 중단된 복원이 있다면 먼저 원래 작업본을 연다.
     final current = await openDatabaseFile();

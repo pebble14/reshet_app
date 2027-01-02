@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import argparse
+import research_environment as environment
+import research_approval_state as approvals
 import hashlib
 import json
 import os
@@ -130,7 +132,7 @@ def _resolved_path(path: Path) -> str:
 def _run_options(
     *,
     output_dir: Path,
-    local_sources: Path,
+    local_sources: Path | None,
     work_db: Path,
     cache_dir: Path,
     strong_manifest: Path,
@@ -142,12 +144,12 @@ def _run_options(
 ) -> dict[str, object]:
     return {
         "output_dir": _resolved_path(output_dir),
-        "local_sources": _resolved_path(local_sources),
+        "local_sources": _resolved_path(local_sources) if local_sources is not None else None,
         "work_db": _resolved_path(work_db),
         "cache_dir": _resolved_path(cache_dir),
         "strong_manifest": _resolved_path(strong_manifest),
         "occurrence_manifest": _resolved_path(occurrence_manifest),
-        "local_manifest": _resolved_path(local_manifest),
+        "local_manifest": _resolved_path(local_manifest) if local_sources is not None else None,
         "source_only_manifest": _resolved_path(source_only_manifest),
         "dispositions_manifest": _resolved_path(dispositions_manifest),
         "allow_fetch": allow_fetch,
@@ -166,7 +168,7 @@ def _manifest_fingerprint(path: Path) -> dict[str, str]:
 
 def _load_sources_and_authority(
     *,
-    local_sources: Path,
+    local_sources: Path | None,
     work_db: Path,
     cache_dir: Path,
     strong_manifest: Path,
@@ -194,9 +196,12 @@ def _load_sources_and_authority(
     ) = evidence.ensure_occurrence_sources(
         occurrence_manifest, cache_dir, allow_fetch=allow_fetch
     )
-    _, local_specs, local_provenance = evidence.validate_local_sources(
-        local_manifest, local_sources
-    )
+    if local_sources is None:
+        local_specs, local_provenance = [], []
+    else:
+        _, local_specs, local_provenance = evidence.validate_local_sources(
+            local_manifest, local_sources
+        )
     if not work_db.is_file():
         raise FileNotFoundError(f"work DB를 찾을 수 없음: {work_db}")
     work_sha256 = evidence.sha256_file(work_db)
@@ -205,7 +210,7 @@ def _load_sources_and_authority(
         "strong_sources": _json_safe(strong_provenance),
         "occurrence_manifest": _manifest_fingerprint(occurrence_manifest),
         "occurrence_sources": _json_safe(occurrence_provenance),
-        "local_manifest": _manifest_fingerprint(local_manifest),
+        "local_manifest": _manifest_fingerprint(local_manifest) if local_sources is not None else None,
         "local_reference_sources": _json_safe(local_provenance),
         "approved_content_manifests": [
             _manifest_fingerprint(path) for path in approved_manifests
@@ -220,6 +225,7 @@ def _load_sources_and_authority(
         },
     }
     return {
+        "current": approvals.load(work_db),
         "entries": entries,
         "outgoing": outgoing,
         "incoming": incoming,
@@ -236,7 +242,7 @@ def _load_sources_and_authority(
 def _assert_run_sources_unchanged(
     *,
     bundle: dict[str, object],
-    local_sources: Path,
+    local_sources: Path | None,
     work_db: Path,
 ) -> None:
     fingerprints = bundle["source_fingerprints"]
@@ -250,6 +256,8 @@ def _assert_run_sources_unchanged(
     local_rows = fingerprints.get("local_reference_sources")
     if not isinstance(local_rows, list):
         raise SemanticResearchBatchError("local source fingerprint 계약 불일치")
+    if local_sources is None and local_rows:
+        raise SemanticResearchBatchError("원자료 전용 모드의 참고 자료 혼입")
     for row in local_rows:
         if not isinstance(row, dict):
             raise SemanticResearchBatchError("local source fingerprint row 불일치")
@@ -444,17 +452,20 @@ def _classify_nodes(
         for row in raw_dispositions
         if isinstance(row, dict)
     }
+    current = bundle.get("current")
     for node in nodes.values():
         strong = str(node["strong"])
         projection, _ = evidence.load_reshet_projection(work_db, strong)
-        completion_gate = evidence.completion_gate_state(
+        completion_gate = current.gate(strong) if current else evidence.completion_gate_state(
             strong,
             projection,
             list(approved_manifests),
             source_only_manifest,
             work_db=work_db,
         )
-        disposition = dispositions.get(strong)
+        if current and completion_gate["state"] in ("ambiguous", "missing"):
+            raise SemanticResearchBatchError(f"대상 식별 필요: {strong}")
+        disposition = completion_gate.get("disposition") if current else dispositions.get(strong)
         classification = semantic_status_from_authority(
             strong, completion_gate, disposition
         )
@@ -642,13 +653,15 @@ def render_review_queue(state: dict[str, object]) -> bytes:
     lines = [
         "# Semantic research review queue",
         "",
-        "> 이 파일은 automation derivative이며 semantic authority가 아니다. 승인 manifest, completion gate, disposition ledger와 canonical DB가 authority다.",
+        "> 이 파일은 automation derivative이며 semantic authority가 아니다. 현재 판단은 DB에서 확인한다. 과거 명세·보류 원장은 대조 근거다.",
         "",
         "READY는 research preparation 완료 및 human semantic review 대기 상태만 뜻한다.",
         "",
         "| Strong | preparation | disposition | completion_gate | discovery | artifacts/error |",
         "|---|---|---|---|---|---|",
     ]
+    if state.get("options", {}).get("local_sources", "unknown") is None:
+        lines.insert(2, "> 원자료 전용 · 로컬 사전과 번역 대조 자료는 사용하지 않았습니다.")
     for node in sorted(nodes, key=queue_key):
         preparation = node["preparation"]
         if not isinstance(preparation, dict):
@@ -773,9 +786,9 @@ def _finalize_state(state: dict[str, object]) -> None:
 def run_batch(
     seeds: list[str] | tuple[str, ...],
     *,
-    local_sources: Path,
+    local_sources: Path | None,
     output_dir: Path,
-    work_db: Path = evidence.DEFAULT_WORK_DB,
+    work_db: Path,
     cache_dir: Path = evidence.DEFAULT_CACHE,
     strong_manifest: Path = evidence.DEFAULT_STRONG_MANIFEST,
     occurrence_manifest: Path = evidence.DEFAULT_OCCURRENCE_MANIFEST,
@@ -788,6 +801,8 @@ def run_batch(
 ) -> dict[str, object]:
     if max_nodes is not None and (type(max_nodes) is not int or max_nodes < 1):
         raise SemanticResearchBatchError("max nodes는 1 이상의 정수여야 함")
+    if local_sources is None:
+        allow_fetch = False
     normalized_seeds = normalize_seeds(seeds)
     options = _run_options(
         output_dir=output_dir,
@@ -1010,15 +1025,18 @@ def build_parser() -> argparse.ArgumentParser:
         )
     )
     parser.add_argument("strong", nargs="+", help="출발 Strong 하나 이상")
-    parser.add_argument(
+    sources = parser.add_mutually_exclusive_group(required=True)
+    sources.add_argument("--canonical-only", action="store_true",
+                         help="오프라인 원자료와 연구 DB만 사용하고 참고 파일은 열지 않음")
+    sources.add_argument(
         "--local-sources",
         type=Path,
-        required=True,
         help="승인된 로컬 연구 참고자료 6개가 있는 디렉터리",
     )
     parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--work-db", type=Path, default=evidence.DEFAULT_WORK_DB)
-    parser.add_argument("--cache-dir", type=Path, default=evidence.DEFAULT_CACHE)
+    parser.add_argument("--environment", type=Path, default=environment.CONFIG)
+    parser.add_argument("--work-db", type=Path)
+    parser.add_argument("--cache-dir", type=Path)
     parser.add_argument(
         "--strong-manifest", type=Path, default=evidence.DEFAULT_STRONG_MANIFEST
     )
@@ -1062,6 +1080,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
+        environment.bind(args, "batch")
         state = run_batch(
             args.strong,
             local_sources=args.local_sources,
@@ -1083,6 +1102,7 @@ def main(argv: list[str] | None = None) -> int:
         FileNotFoundError,
         strong_mapping.ManifestError,
         legacy.SourceSchemaError,
+        ValueError, OSError,
     ) as error:
         sys.stderr.reconfigure(encoding="utf-8", errors="strict", newline="\n")
         print(f"오류: {error}", file=sys.stderr)

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'research_path_guard.dart';
 import 'dart:typed_data';
 
 import 'package:path/path.dart' as p;
@@ -707,6 +708,8 @@ final class ApprovedContentBatchRunner {
     File? requestedDatabaseFile,
   }) async {
     final workFile = canonicalWorkDatabase;
+    ResearchPathGuard.check(workFile.path);
+    ResearchPathGuard.check(canonicalSeedDatabase.path);
     final seedFile = canonicalSeedDatabase;
     await _validateLiveTarget(
       requestedDatabaseFile: requestedDatabaseFile,
